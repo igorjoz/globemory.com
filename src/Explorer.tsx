@@ -1,0 +1,650 @@
+import { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react'
+import { Navigate, useParams, Link } from 'react-router-dom'
+import {
+  ArrowLeft,
+  BookOpen,
+  ChevronDown,
+  Globe2,
+  Images,
+  Map as MapIcon,
+  Minus,
+  Moon,
+  Palette,
+  Plus,
+  SlidersHorizontal,
+  Sun,
+  LocateFixed,
+  Layers,
+} from 'lucide-react'
+import { World, type Controls } from './globe/World'
+import { journal } from './data/journal'
+import {
+  themes,
+  type Camera,
+  type ColoringMode,
+  type Photo,
+  type PrototypeTheme,
+  type Trip,
+} from './domain/model'
+import {
+  defaultFilters,
+  filterTrips,
+  statistics,
+  timeSlice,
+  yearOf,
+  yearsOf,
+} from './domain/history'
+import { Memory, Reader, Picture } from './components/Memory'
+import { AtlasTimeline } from './components/AtlasTimeline'
+import { ModernAtlas } from './prototypes/modern-atlas/ModernAtlas'
+import { LivingAtlas } from './prototypes/living-atlas/LivingAtlas'
+import { AtlasSheet } from './components/AtlasSheet'
+import { useAtlasNavigation } from './hooks/useAtlasNavigation'
+import { useReplay } from './hooks/useReplay'
+import { monthSlice } from './domain/atlas'
+import { Timeline, type TimelineProps } from './components/Timeline'
+import { Dialog } from './components/Dialog'
+import { Journeys, ColorPicker, FilterForm } from './components/Tools'
+import { directions } from './lab/directions'
+import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/dm-sans'
+import './styles/explorer.css'
+import './styles/responsive.css'
+import '@fontsource-variable/caveat'
+import './styles/atlas.css'
+import './styles/atlas-mobile.css'
+const PhotoStory = lazy(() =>
+  import('./prototypes/living-atlas/PhotoStory').then((m) => ({ default: m.PhotoStory })),
+)
+
+const Gallery = lazy(() => import('./components/Gallery'))
+const starts: Record<PrototypeTheme, number> = {
+  'modern-atlas': 13,
+  'cinematic-earth': 11,
+  'expedition-journal': 15,
+  'living-atlas': 16,
+}
+type Panel = 'Designs' | 'Journeys' | 'Filters' | 'Map colors' | 'Album'
+export default function Explorer() {
+  const { theme } = useParams()
+  const [data, setData] = useState<Trip[]>()
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    journal
+      .listTrips()
+      .then(setData)
+      .catch(() => setError(true))
+  }, [])
+  const variant = themes.find((t) => t === theme)
+  if (!variant) return <Navigate to="/" replace />
+  if (error)
+    return (
+      <div className="loading">
+        Journal unavailable. <Link to="/">Back to Design Lab</Link>
+      </div>
+    )
+  if (data && !data.length)
+    return (
+      <div className="loading">
+        No journeys yet. <Link to="/">Back to Design Lab</Link>
+      </div>
+    )
+  return data ? (
+    <Experience initial={data} theme={variant} />
+  ) : (
+    <div className="loading">Opening journal…</div>
+  )
+}
+function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme }) {
+  const cinema = theme === 'cinematic-earth',
+    living = theme === 'living-atlas',
+    field = theme === 'expedition-journal'
+  const modern = theme === 'modern-atlas'
+  const atlas = modern || living
+  const [month, setMonth] = useState(12)
+  const [story, setStory] = useState<DOMRect>()
+  const [night, setNight] = useState(() => {
+    try {
+      return localStorage.getItem('blue-hour') === 'true'
+    } catch {
+      return false
+    }
+  })
+  const [tools, setTools] = useState(false)
+  function changeLight() {
+    setNight(!night)
+    try {
+      localStorage.setItem('blue-hour', String(!night))
+    } catch {
+      /* Preferences remain in memory. */
+    }
+  }
+  const dark = cinema || (living && night)
+  const [trips, setTrips] = useState(initial)
+  const years = useMemo(() => yearsOf(trips), [trips])
+  const [chosenYear, setYear] = useState(years.at(-1)!)
+  const [onlyYear, setOnlyYear] = useState(false)
+  const [filters, setFilters] = useState(defaultFilters)
+  const [mode, setMode] = useState<ColoringMode>('Memory Fade')
+  const [flat, setFlat] = useState(false)
+  const [pin, setPin] = useState(() => (trips[starts[theme]] ?? trips[0]).cover)
+  const [panel, setPanel] = useState<Panel>()
+  const [photo, setPhoto] = useState<Photo>()
+  const [reading, setReading] = useState(false)
+
+  const [failed, setFailed] = useState(false)
+  const map = useRef<Controls>(null)
+  const previous = useRef<Camera>(undefined)
+
+  const filtered = useMemo(() => filterTrips(trips, filters), [trips, filters])
+  const { replay, setReplay, changeReplay, pause, phase, routeDuration } = useReplay(
+    filtered,
+    theme,
+    map,
+  )
+  const cursor = replay?.index
+  const active = useMemo(
+    () =>
+      cursor === undefined
+        ? monthSlice(filtered, chosenYear, modern ? month : 12, onlyYear)
+        : filtered.slice(0, cursor + 1),
+    [cursor, filtered, chosenYear, onlyYear, month, modern],
+  )
+  const selected =
+    cursor === undefined
+      ? (active.find((t) => t.id === pin.tripId) ?? active.at(-1))
+      : active.at(-1)
+  const focused = selected?.id === pin.tripId && !replay ? pin : selected?.cover
+  const year = replay ? (selected ? yearOf(selected.startDate) : years[0] - 1) : chosenYear
+  const nav = useAtlasNavigation(map, active, focused ?? pin, setPin)
+  const country = modern && !reading && !replay ? nav.country?.country.code : undefined
+  const traveling = !!replay && phase === 'flying'
+  const finished = !!replay && phase === 'finished'
+  const scene = useMemo(
+    () => ({
+      trips: traveling ? active.slice(0, -1) : active,
+      theme,
+      year,
+      dark,
+      mode,
+      selected: traveling || finished ? undefined : selected,
+      pin: traveling || finished ? undefined : focused,
+      country,
+      routeDuration,
+    }),
+    [
+      active,
+      theme,
+      year,
+      dark,
+      mode,
+      selected,
+      focused,
+      country,
+      routeDuration,
+      traveling,
+      finished,
+    ],
+  )
+  const stats = useMemo(() => statistics(active), [active])
+  const filtering = Object.values(filters).some(Boolean)
+  const timeline: TimelineProps = {
+    years,
+    year,
+    onlyYear,
+    available: filtered,
+    replay,
+    change: changeReplay,
+    selectYear,
+    toggle: (only) => {
+      setOnlyYear(only)
+      nav.clear()
+      map.current?.reset()
+    },
+  }
+  function onMonth(m: number) {
+    nav.clear()
+    setMonth(m)
+    const last = monthSlice(filtered, year, m, onlyYear).at(-1)
+    if (last) setPin(last.cover)
+  }
+  function step(delta: number) {
+    if (replay) {
+      changeReplay({
+        ...replay,
+        index: (replay.index + delta + filtered.length) % filtered.length,
+        playing: false,
+      })
+    } else if (active.length) choose(active[(index + delta + active.length) % active.length])
+  }
+  function world() {
+    pause()
+    nav.clear()
+    map.current?.reset()
+  }
+  function returnFromStory() {
+    setStory(undefined)
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.print-cover')?.focus())
+  }
+  function selectYear(value: number) {
+    if (replay) {
+      const index = filtered.findLastIndex((t) => yearOf(t.startDate) === value)
+      changeReplay({ ...replay, index, playing: false })
+    } else {
+      nav.clear()
+      setMonth(12)
+      setYear(value)
+      map.current?.reset()
+      setPin(timeSlice(filtered, value, onlyYear).at(-1)?.cover ?? pin)
+    }
+  }
+  function show(panel: Panel, photo?: Photo) {
+    pause()
+    setPhoto(photo)
+    setPanel(panel)
+  }
+  function reset() {
+    nav.clear()
+    setMonth(12)
+    setFilters(defaultFilters)
+    setYear(years.at(-1)!)
+    setOnlyYear(false)
+    setReplay(undefined)
+    map.current?.reset()
+  }
+  function locate(p: Photo, zoom = 6) {
+    nav.clear()
+    if (replay) {
+      setMonth(12)
+      setReplay(undefined)
+      setYear(year)
+      setOnlyYear(false)
+    }
+    setPanel(undefined)
+    setPin(p)
+    map.current?.fly({ center: p.place.position, zoom })
+  }
+  function choose(t: Trip, p = t.cover, zoom?: number) {
+    if (reading && selected?.id !== t.id) setReading(false)
+    if (modern && !replay && !reading) {
+      setPanel(undefined)
+      if ((nav.level === 'trip' || nav.level === 'place') && selected?.id === t.id) nav.openPlace(p)
+      else nav.openTrip(t, p)
+      return
+    }
+    locate(p, zoom ?? (cinema ? 3.4 : living ? 3.5 : 4.7))
+  }
+  function openChapter() {
+    if (!selected) return
+    if (living) {
+      pause()
+      const origin = document.querySelector('.print-cover img')?.getBoundingClientRect()
+      if (origin) setStory(origin)
+      return
+    }
+    previous.current = map.current?.read()
+    pause()
+    setReading(true)
+    map.current?.frame(selected.route.points)
+  }
+  function closeChapter() {
+    setReading(false)
+    if (previous.current) map.current?.fly(previous.current)
+  }
+  function favorite() {
+    if (!selected) return
+    if (replay) {
+      nav.clear()
+      setMonth(12)
+      setReplay(undefined)
+      setOnlyYear(false)
+      setYear(year)
+      setPin(selected.cover)
+    }
+    setTrips(trips.map((t) => (t.id === selected.id ? { ...t, favorite: !t.favorite } : t)))
+  }
+  const index = selected ? active.indexOf(selected) : -1
+  const close = () => setPanel(undefined)
+  return (
+    <main
+      style={
+        living
+          ? ({
+              backgroundColor: 'var(--paper)',
+              '--photo-light': focused?.tone,
+            } as React.CSSProperties)
+          : undefined
+      }
+      className={[
+        'explorer',
+        theme,
+        atlas ? 'atlas-v2' : '',
+        tools ? 'map-tools-open' : '',
+        replay ? 'phase-' + phase : '',
+        dark ? 'night' : '',
+        reading ? 'reading' : '',
+        replay ? 'replaying' : '',
+      ].join(' ')}
+    >
+      <header className="toolbar">
+        <div className="trail">
+          <Link to="/" title="Design Lab" aria-label="Back to Design Lab">
+            {atlas ? (
+              <>
+                <img src="/mark.svg" width="32" alt="" />
+                <span>Globemory</span>
+              </>
+            ) : (
+              <>
+                <ArrowLeft size={17} />
+                <span>Design Lab</span>
+              </>
+            )}
+          </Link>
+          <button onClick={() => show('Designs')}>
+            {directions[theme].name}
+            <ChevronDown size={16} />
+          </button>
+        </div>
+        <div className="tools">
+          <button aria-label="Journeys" onClick={() => show('Journeys')}>
+            <BookOpen />
+            <span>Journeys</span>
+          </button>
+          <button aria-label="Album" onClick={() => show('Album')}>
+            <Images />
+            <span>Album</span>
+          </button>
+          {!replay && !reading && (
+            <button
+              aria-label="Filters"
+              className={filtering ? 'filtered' : ''}
+              onClick={() => show('Filters')}
+            >
+              <SlidersHorizontal />
+              <span>Filters</span>
+            </button>
+          )}
+          {living && (
+            <button
+              aria-label={night ? 'Light mode' : 'Dark mode'}
+              title={night ? 'Leave blue hour' : 'Blue hour'}
+              onClick={changeLight}
+            >
+              {night ? <Sun /> : <Moon />}
+            </button>
+          )}
+        </div>
+      </header>
+      <section className="stage">
+        <div className="map-frame">
+          <World
+            ref={map}
+            scene={scene}
+            flat={flat}
+            choose={choose}
+            interrupt={pause}
+            country={modern && !reading && !replay ? nav.openCountry : undefined}
+            failed={() => setFailed(true)}
+          />
+          {!failed && (
+            <>
+              {atlas && (
+                <button
+                  className="map-toggle round"
+                  aria-expanded={tools}
+                  aria-label="Map controls"
+                  onClick={() => setTools(!tools)}
+                >
+                  <Layers size={18} />
+                </button>
+              )}
+              <div className="map-buttons">
+                <button title="Zoom in" aria-label="Zoom in" onClick={() => map.current?.zoom(1)}>
+                  <Plus />
+                </button>
+                <button
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                  onClick={() => map.current?.zoom(-1)}
+                >
+                  <Minus />
+                </button>
+                <button title="World view" aria-label="World view" onClick={world}>
+                  <LocateFixed />
+                </button>
+                <button
+                  title={flat ? '3D globe' : '2D map'}
+                  aria-label={flat ? '3D globe' : '2D map'}
+                  onClick={() => {
+                    pause()
+                    setFlat(!flat)
+                  }}
+                >
+                  {flat ? <Globe2 /> : <MapIcon />}
+                  <small>{flat ? '3D' : '2D'}</small>
+                </button>
+              </div>
+              <button className="colors" onClick={() => show('Map colors')} aria-label="Map colors">
+                <Palette />
+                <span>{mode}</span>
+                <ChevronDown size={14} />
+              </button>
+            </>
+          )}
+          {!reading && (
+            <button className="summary" onClick={() => show('Journeys')}>
+              {stats.Journeys} {stats.Journeys === 1 ? 'journey' : 'journeys'} <b>·</b>{' '}
+              {stats.Countries} {stats.Countries === 1 ? 'country' : 'countries'} <b>·</b>{' '}
+              {stats.Photos} photos
+            </button>
+          )}
+        </div>
+        {finished ? (
+          <div className="replay-end">
+            <div className="mono">
+              {yearsOf(active)[0]} — {year}
+            </div>
+            <h1>
+              Every journey leaves <em>a trace.</em>
+            </h1>
+            <p>
+              {stats.Journeys} journeys · {stats.Countries} countries · {stats.Continents}{' '}
+              continents
+            </p>
+            <button className="primary" onClick={() => changeReplay()}>
+              Return to atlas
+            </button>
+          </div>
+        ) : selected && focused ? (
+          reading ? (
+            <Reader
+              trip={selected}
+              open={(p) => show('Album', p)}
+              locate={(p) => locate(p, 8)}
+              close={closeChapter}
+            />
+          ) : atlas ? (
+            <AtlasSheet onStep={step}>
+              {modern ? (
+                <ModernAtlas
+                  trip={selected}
+                  pin={focused}
+                  nav={
+                    replay
+                      ? {
+                          ...nav,
+                          country: undefined,
+                          level: 'world',
+                          openPlace: (p) => locate(p, 8),
+                          openCountry: () => locate(focused),
+                        }
+                      : nav
+                  }
+                  index={trips.indexOf(selected)}
+                  count={replay ? filtered.length : active.length}
+                  replay={!!replay}
+                  read={openChapter}
+                  open={(p) => show('Album', p)}
+                  step={step}
+                  favorite={favorite}
+                />
+              ) : (
+                <LivingAtlas
+                  trip={selected}
+                  pin={focused}
+                  trips={active}
+                  replay={!!replay}
+                  read={openChapter}
+                  step={step}
+                  favorite={favorite}
+                  select={(p) => locate(p, 4)}
+                />
+              )}
+            </AtlasSheet>
+          ) : (
+            <Memory
+              trip={selected}
+              theme={theme}
+              pin={focused}
+              index={index}
+              count={active.length}
+              replay={!!replay}
+              read={openChapter}
+              locate={(p) => locate(p, 7)}
+              open={(p) => show('Album', p)}
+              step={step}
+              favorite={favorite}
+            />
+          )
+        ) : (
+          <div className="empty">
+            {replay ? (
+              'The journey begins…'
+            ) : (
+              <>
+                <h2>No journeys here</h2>
+                <button className="primary" onClick={reset}>
+                  Reset filters and year
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {!reading && field && selected && (
+          <div className="filmstrip">
+            {selected.entries
+              .map((e) => e.photo)
+              .map((p) => (
+                <button
+                  key={p.id}
+                  title={p.place.name}
+                  onClick={() => show('Album', p)}
+                  aria-pressed={p.id === focused?.id}
+                >
+                  <Picture photo={p} />
+                </button>
+              ))}
+          </div>
+        )}
+      </section>
+      {!reading &&
+        (atlas && !replay ? (
+          <AtlasTimeline
+            {...timeline}
+            living={living}
+            selected={selected}
+            month={living ? 12 : month}
+            setMonth={onMonth}
+            choose={(t) => {
+              setMonth(12)
+              choose(t)
+            }}
+          />
+        ) : (
+          <Timeline {...timeline} />
+        ))}
+      {living && story && selected && focused && (
+        <Suspense fallback={<div className="map-status">Opening story…</div>}>
+          <PhotoStory
+            trip={selected}
+            photo={focused}
+            origin={story}
+            close={returnFromStory}
+            locate={(p) => {
+              setStory(undefined)
+              locate(p, 8)
+            }}
+            open={(p) => show('Album', p)}
+          />
+        </Suspense>
+      )}
+      {panel === 'Album' ? (
+        <Suspense fallback={<div className="map-status">Opening album…</div>}>
+          <Gallery
+            trips={(reading || story) && selected ? [selected] : active}
+            initial={photo}
+            close={close}
+            locate={(p) => {
+              setReading(false)
+              setStory(undefined)
+              locate(p, 7)
+            }}
+          />
+        </Suspense>
+      ) : (
+        panel && (
+          <Dialog title={panel} close={close}>
+            {panel === 'Designs' && (
+              <>
+                <h2>Switch design</h2>
+                {themes.map((key) => (
+                  <Link className="trip-row" key={key} to={'/' + key} onClick={close}>
+                    <img src={'/cover' + themes.indexOf(key) + '.webp'} alt="" />
+                    <h3>{directions[key].name}</h3>
+                    {key === theme && <Layers size={16} />}
+                  </Link>
+                ))}
+                <Link to="/" className="back">
+                  <ArrowLeft size={16} />
+                  Design Lab
+                </Link>
+              </>
+            )}
+            {panel === 'Journeys' && (
+              <Journeys
+                trips={active}
+                choose={(t) => {
+                  setReading(false)
+                  choose(t)
+                }}
+              />
+            )}
+            {panel === 'Filters' && (
+              <FilterForm
+                trips={trips}
+                value={filters}
+                count={active.length}
+                update={(f) => {
+                  nav.clear()
+                  setFilters(f)
+                }}
+                reset={reset}
+                close={close}
+              />
+            )}
+            {panel === 'Map colors' && (
+              <ColorPicker
+                mode={mode}
+                theme={theme}
+                years={yearsOf(active)}
+                year={year}
+                change={setMode}
+              />
+            )}
+          </Dialog>
+        )
+      )}
+    </main>
+  )
+}

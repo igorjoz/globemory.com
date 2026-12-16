@@ -1,0 +1,464 @@
+@media (min-width: 901px) and (max-height: 820px) {
+  .explorer {
+    --bar: 64px;
+  }
+  .memory .cover img {
+    height: 25vh;
+  }
+  .memory-nav {
+    margin-bottom: 8px;
+  }
+  .memory-text {
+    padding-top: 4px;
+  }
+  .memory-actions {
+    padding-top: 5px;
+  }
+  .date {
+    font-size: 11px;
+  }
+  .memory p {
+    margin: 10px 0;
+  }
+  .expedition-journal .memory .cover img {
+    height: 19vh;
+  }
+  .expedition-journal .memory {
+    padding-block: 10px;
+  }
+  .expedition-journal h1 {
+    font-size: 31px;
+  }
+  .profile {
+    padding: 9px 0;
+  }
+  .profile > svg {
+    height: 38px;
+  }
+  .timeline {
+    height: 78px;
+  }
+}
+@media (max-width: 1050px) {
+  .tools {
+    gap: 15px;
+  }
+  .trail a span {
+    display: none;
+  }
+  .trail a {
+    padding-right: 10px;
+    margin-right: 10px;
+  }
+  .trail button {
+    font-size: 20px;
+  }
+  .timeline {
+    gap: 2vw;
+  }
+  .date {
+    font-size: 11px;
+  }
+  .tools button,
+  .toolbar a {
+    min-width: 34px;
+    justify-content: center;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .explorer {
+    --bar: 66px;
+    --gap: 20px;
+    --memory: 246px;
+    --strip: 0px;
+    --panel: 100%;
+  }
+  .expedition-journal {
+    --strip: 68px;
+  }
+  .explorer.reading {
+    --memory: 51%;
+    --strip: 0px;
+  }
+  .explorer .map-frame,
+  .explorer.reading .map-frame {
+    inset: 0 0 calc(var(--memory) + var(--strip));
+  }
+  .explorer .memory,
+  .explorer .reader,
+  .explorer .empty {
+    top: auto;
+    bottom: var(--strip);
+    height: var(--memory);
+    max-height: none;
+    left: var(--gap);
+    right: var(--gap);
+    translate: none;
+    width: auto;
+    padding: 14px 0;
+    border-radius: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: none;
+  }
+  .explorer .memory {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 18px;
+  }
+  .explorer .memory-nav {
+    grid-column: 2;
+    position: static;
+    background: none;
+    color: var(--accent);
+    padding: 0;
+    margin: 0;
+  }
+  .memory-nav button,
+  .cinematic-earth .memory-nav button {
+    background: transparent;
+    border: 0;
+    width: 38px;
+    height: 38px;
+  }
+  .memory-nav svg {
+    width: 21px;
+    height: 21px;
+  }
+  .explorer .memory .cover {
+    grid-column: 1;
+    grid-row: 1/4;
+    height: 100%;
+    border-radius: 8px;
+  }
+  .explorer .memory .cover img {
+    height: 100%;
+  }
+  .explorer .memory-text {
+    grid-column: 2;
+    padding: 0;
+  }
+  .explorer .memory h1 {
+    font-size: 28px;
+    margin: 2px 0 7px;
+  }
+  .memory-text .location {
+    min-height: 26px;
+  }
+  .explorer .memory p {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  .memory-actions {
+    border: none;
+    padding: 0;
+  }
+  .expedition-journal .memory p,
+  .expedition-journal .memory .mono:not(.memory-nav span) {
+    display: none;
+  }
+  .expedition-journal .profile {
+    padding: 6px 0 0;
+  }
+  .profile > svg {
+    height: 34px;
+    margin-top: 3px;
+  }
+  .explorer .filmstrip {
+    inset: auto var(--gap) 0;
+    height: var(--strip);
+    display: flex;
+    justify-content: safe center;
+    padding: 6px 4px;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .explorer .filmstrip img {
+    height: 50px;
+    width: 78px;
+  }
+  .explorer .reader {
+    padding-top: 0;
+  }
+  .explorer .reader .cover img {
+    height: 26vh;
+  }
+  .explorer .reader .back {
+    height: 44px;
+    background: var(--paper);
+  }
+  .map-buttons,
+  .explorer .colors,
+  .explorer.reading .colors,
+  .explorer.reading .map-buttons {
+    left: auto;
+    right: 12px;
+  }
+  .map-buttons {
+    padding: 0;
+    top: 52%;
+  }
+  .map-buttons button {
+    width: 40px;
+  }
+  .explorer .colors {
+    top: 12px;
+    padding: 0;
+    justify-content: center;
+    width: 42px;
+  }
+  .colors span,
+  .colors svg:last-child {
+    display: none;
+  }
+  .explorer .summary {
+    left: 10px;
+    right: auto;
+    bottom: 7px;
+  }
+  .timeline {
+    height: 110px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 56px 50px;
+    gap: 0;
+    align-items: center;
+  }
+  .timeline nav {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .replay,
+  .range {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .range {
+    justify-self: end;
+  }
+  .playback {
+    grid-column: 1/-1;
+    justify-self: center;
+    gap: 14px;
+  }
+  .timeline nav button {
+    min-width: 9.9%;
+    font-size: 12px;
+  }
+  .hint {
+    display: none;
+  }
+}
+@media (max-width: 670px) {
+  .explorer {
+    --bar: 56px;
+    --gap: 13px;
+    --memory: 202px;
+  }
+  .expedition-journal {
+    --memory: 232px;
+    --strip: 0px;
+  }
+  .tools button span,
+  .expedition-journal .filmstrip {
+    display: none;
+  }
+  .trail button {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .toolbar .trail a {
+    min-width: 26px;
+    padding: 0;
+    border: none;
+    margin-right: 5px;
+  }
+  .tools {
+    gap: 1px;
+  }
+  .tools button {
+    width: 36px;
+  }
+  .explorer .memory {
+    grid-template-columns: 32% 1fr;
+    column-gap: 13px;
+    padding: 9px 0;
+  }
+  .explorer .memory h1 {
+    font-size: 22px;
+  }
+  .memory-nav .mono {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .memory-nav button {
+    width: 32px;
+  }
+  .explorer .memory p {
+    display: none;
+  }
+  .explorer.replaying .memory p {
+    display: block;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .explorer.replaying .memory .location,
+  .explorer.replaying .memory .profile {
+    display: none;
+  }
+  .explorer.replaying {
+    --memory: 235px;
+  }
+  .memory .location {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .date {
+    font: 11px var(--sans);
+  }
+  .memory .read {
+    font-size: 13px;
+  }
+  .explorer .filmstrip img {
+    height: 40px;
+    width: 56px;
+  }
+  .profile {
+    font-size: 11px;
+  }
+  .profile span {
+    gap: 3px;
+  }
+  .summary {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .map-buttons {
+    top: 54%;
+  }
+  .timeline nav button {
+    min-width: 10%;
+    font-size: 11px;
+  }
+  .range {
+    font-size: 12px;
+  }
+  .photo-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats {
+    font-size: 10px;
+  }
+  .stats dd {
+    font-size: 20px;
+  }
+  .viewer .round {
+    background: #121c2999;
+    color: white;
+  }
+  .reader section img {
+    width: 90px;
+  }
+  .explorer .reader .cover img {
+    height: 170px;
+  }
+  .trip-row h3 {
+    font-size: 18px;
+  }
+  .viewer footer {
+    padding-bottom: 25px;
+  }
+}
+@media (max-width: 380px) {
+  .trail button {
+    font-size: 16px;
+  }
+  .tools button {
+    min-width: 30px;
+    width: 30px;
+  }
+  .timeline nav button {
+    font-size: 10px;
+  }
+  .explorer .memory h1 {
+    font-size: 20px;
+  }
+  .memory-nav .mono {
+    font-size: 9px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .explorer .map-buttons,
+  .explorer .colors {
+    right: 6px;
+  }
+  .explorer .colors {
+    top: 6px;
+  }
+  .explorer .map-buttons {
+    top: 59%;
+  }
+  .explorer .map-buttons button {
+    min-height: 36px;
+  }
+  .explorer .filmstrip {
+    display: none;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) and (min-width: 681px) {
+  .explorer {
+    --bar: 44px;
+    --panel: 32vw;
+  }
+  .timeline {
+    height: 60px;
+  }
+  .tools span,
+  .trail a span,
+  .summary,
+  .filmstrip {
+    display: none;
+  }
+  .explorer .map-frame {
+    bottom: 0;
+  }
+  .timeline nav button {
+    min-width: 45px;
+  }
+  .explorer .memory .cover img {
+    height: 118px;
+  }
+  .explorer h1 {
+    font-size: 23px;
+  }
+  .map-buttons {
+    flex-direction: row;
+    bottom: 5px;
+    top: auto;
+    transform: none;
+    padding: 0;
+  }
+  .explorer .colors {
+    top: 6px;
+  }
+}
+@media (max-width: 670px) {
+  .expedition-journal .memory {
+    padding-block: 5px;
+  }
+  .expedition-journal .profile > svg {
+    height: 30px;
+  }
+  .explorer .replay,
+  .range {
+    min-height: 44px;
+  }
+}
+@media (min-width: 671px) and (max-width: 900px) and (orientation: portrait) {
+  .explorer .memory {
+    padding-block: 8px;
+  }
+}

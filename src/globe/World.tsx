@@ -1,0 +1,342 @@
+import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
+import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { useReducedMotion } from 'motion/react'
+import { style, updateScene, type Scene } from './layers'
+import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
+import { mountAnnotations } from './annotations'
+import { routeCamera } from '../domain/camera'
+import type { Camera, Coordinates, Photo, Trip, PrototypeTheme } from '../domain/model'
+
+setWorkerUrl(workerUrl)
+export interface Controls {
+  stop: () => void
+  travel: (trip: Trip, theme: PrototypeTheme, speed: number) => Promise<void>
+  zoom: (step: number) => void
+  reset: () => void
+  fly: (camera: Camera) => void
+  frame: (points: Coordinates[]) => void
+  read: () => Camera | undefined
+}
+interface Props {
+  scene: Scene
+  flat: boolean
+  ref: Ref<Controls>
+  choose: (trip: Trip, photo: Photo, zoom?: number) => void
+  failed: () => void
+  country?: (code: string) => void
+  interrupt: () => void
+}
+interface Hint {
+  x: number
+  y: number
+  name: string
+  photo?: Photo
+  trip?: Trip
+}
+function overview(map: WorldMap, flat: boolean): Camera {
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  const target = Math.min(
+    w * 0.45,
+    h *
+      (map.getContainer().closest('.cinematic-earth:not(.reading)')
+        ? 0.49
+        : map.getContainer().closest('.living-atlas,.modern-atlas')
+          ? 0.463
+          : 0.442),
+  )
+  // Perspective at MapLibre’s default field of view, in CSS pixels.
+  const d = h * 1.5
+  const radius = target * (target / d + Math.sqrt(1 + (target / d) ** 2))
+  const zoom = Math.log2(
+    flat
+      ? Math.min(w, h * 1.65) / 512
+      : (radius * Math.cos((36 * Math.PI) / 180) * 2 * Math.PI) / 512,
+  )
+  return { center: flat ? [0, 10] : [12, 36], zoom }
+}
+export function World({ ref, scene, flat, choose, failed, country, interrupt }: Props) {
+  const annotations = useRef<HTMLDivElement>(null)
+  const node = useRef<HTMLDivElement>(null)
+  const [map, setMap] = useState<WorldMap>()
+  const [error, setError] = useState(false)
+  const [hint, setHint] = useState<Hint>()
+  const reduced = useReducedMotion()
+  const home = useRef(true)
+  const callbacks = useRef({ choose, failed, country, interrupt })
+  useEffect(() => {
+    callbacks.current = { choose, failed, country, interrupt }
+  }, [choose, failed, country, interrupt])
+  useEffect(() => {
+    const container = node.current!
+    let world: WorldMap
+    function fail() {
+      setError(true)
+      callbacks.current.failed()
+    }
+    const probe = document.createElement('canvas').getContext('webgl2')
+    if (!probe) {
+      fail()
+      return
+    }
+    probe.getExtension('WEBGL_lose_context')?.loseContext()
+    try {
+      world = new WorldMap({
+        container,
+        style: style(),
+        attributionControl: false,
+        trackResize: false,
+        minZoom: -1.5,
+        maxZoom: 10,
+        dragRotate: false,
+        pitchWithRotate: false,
+        maxPitch: 0,
+        pixelRatio: Math.min(devicePixelRatio, 2),
+        canvasContextAttributes: { antialias: false },
+        renderWorldCopies: false,
+      })
+    } catch {
+      fail()
+      return
+    }
+    world.touchZoomRotate.disableRotation()
+    world.jumpTo(overview(world, false))
+    world.on('error', (event) => {
+      // Optional tiles can fail without making the journal or vector globe unusable.
+      if (
+        'sourceId' in event &&
+        typeof event.sourceId === 'string' &&
+        event.sourceId !== 'countries'
+      ) {
+        console.warn('Optional map source unavailable', event.sourceId, event.error)
+        return
+      }
+      console.error(event.error)
+      fail()
+    })
+    world.on('load', () => setMap(world))
+    world.on('movestart', (event) => {
+      if (event.originalEvent) {
+        home.current = false
+        callbacks.current.interrupt()
+      }
+      setHint(undefined)
+    })
+    world.on('webglcontextlost', fail)
+    return () => {
+      world.remove()
+    }
+  }, [])
+  useEffect(() => {
+    if (!map) return
+    map.setProjection({ type: flat ? 'mercator' : 'globe' })
+    const container = map.getContainer()
+    const resize = () => {
+      // A detached map can receive one last observer notification.
+      if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
+      map.resize()
+      if (home.current) map.jumpTo(overview(map, flat))
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(container)
+    function shade() {
+      if (!map) return
+      if (!container.clientHeight) return
+      const d = container.clientHeight * 1.5
+      const radius =
+        (512 * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos((map.getCenter().lat * Math.PI) / 180))
+      const size = radius / Math.sqrt(1 + (2 * radius) / d)
+      container.parentElement!.style.setProperty(
+        '--diameter',
+        flat || size > container.clientWidth * 1.2 ? '0px' : 2 * size + 'px',
+      )
+    }
+    resize()
+    shade()
+    map.on('move', shade)
+    map.on('resize', shade)
+    return () => {
+      map.off('move', shade)
+      map.off('resize', shade)
+      observer.disconnect()
+    }
+  }, [map, flat])
+  useEffect(() => {
+    if (!map) return
+    const detach = mountAnnotations(map, annotations.current!, scene, (photo, zoom) => {
+      const trip = scene.trips.find((t) => t.id === photo.tripId)
+      if (trip) callbacks.current.choose(trip, photo, zoom)
+    })
+    const clear = updateScene(map, scene, !reduced)
+    const visits = latestVisits(scene.trips)
+    const photos = new Map(
+      scene.trips.flatMap((t) => t.entries.map((e) => [e.photo.id, e.photo] as const)),
+    )
+    let hoverId: number | undefined
+    const reset = () => {
+      if (hoverId !== undefined)
+        map.setFeatureState({ source: 'countries', id: hoverId }, { hover: false })
+      hoverId = undefined
+      map.getCanvas().style.cursor = ''
+      setHint(undefined)
+    }
+    function pick(event: MapMouseEvent, click = false) {
+      if (!map || map.isMoving() || (!click && matchMedia('(hover: none)').matches)) return
+      const { x, y } = event.point
+      const area = click ? 9 : 4
+      const point = map.queryRenderedFeatures(
+        [
+          [x - area, y - area],
+          [x + area, y + area],
+        ],
+        { layers: ['places'] },
+      )[0]
+      const country = map.queryRenderedFeatures(event.point, { layers: ['land'] })[0]
+      if (!point && !country) {
+        reset()
+        return
+      }
+      const photo = point ? photos.get(point.properties.id) : visits.get(country?.properties.code)
+      const trip = scene.trips.find((t) => t.id === photo?.tripId)
+      if (click) {
+        reset()
+        if (
+          trip &&
+          photo &&
+          callbacks.current.country &&
+          (!point || map.getZoom() < 3.7) &&
+          !scene.country
+        )
+          callbacks.current.country(photo.place.country.code)
+        else if (trip && photo) callbacks.current.choose(trip, photo)
+        else {
+          home.current = false
+          callbacks.current.interrupt()
+          map.easeTo({
+            center: event.lngLat,
+            zoom: Math.min(10, map.getZoom() + 1),
+            duration: reduced ? 0 : 500,
+          })
+        }
+        return
+      }
+      if (hoverId !== country?.id) {
+        reset()
+        if (country) {
+          hoverId = Number(country.id)
+          map.setFeatureState({ source: 'countries', id: hoverId }, { hover: true })
+        }
+      }
+      map.getCanvas().style.cursor = photo ? 'pointer' : 'zoom-in'
+      const { clientWidth: w, clientHeight: h } = map.getContainer()
+      setHint({
+        name: photo?.place.name ?? country?.properties.name,
+        x: Math.max(6, Math.min(w - 265, x + 280 > w ? x - 265 : x + 15)),
+        y: Math.max(5, Math.min(y + 12, h - (photo ? 305 : 56))),
+        photo,
+        trip,
+      })
+    }
+    const click = (event: MapMouseEvent) => pick(event, true)
+    map.on('mousemove', pick)
+    map.on('mouseout', reset)
+    map.on('click', click)
+    return () => {
+      detach()
+      clear()
+      reset()
+      map.off('mousemove', pick)
+      map.off('mouseout', reset)
+      map.off('click', click)
+    }
+  }, [map, scene, reduced])
+  useImperativeHandle(
+    ref,
+    () => ({
+      stop() {
+        map?.stop()
+      },
+      async travel(trip, theme, speed) {
+        if (!map) return
+        home.current = false
+        const destination = trip.cover.place.position
+        const delta = Math.abs(map.getCenter().lng - destination[0]) % 360
+        const distance = Math.hypot(
+          Math.min(delta, 360 - delta),
+          map.getCenter().lat - destination[1],
+        )
+        const frame = routeCamera(
+          trip.route.points,
+          map.getContainer().clientWidth,
+          map.getContainer().clientHeight,
+        )
+        const zoom = theme === 'modern-atlas' ? frame.zoom : theme === 'living-atlas' ? 4 : 2.6
+        const duration = reduced ? 0 : Math.min(2200, 800 + distance * 14) / speed
+        map.stop()
+        map.flyTo({ center: theme === 'modern-atlas' ? frame.center : destination, zoom, duration })
+        if (map.isMoving()) await map.once('moveend')
+      },
+      zoom(step) {
+        callbacks.current.interrupt()
+        home.current = false
+        map?.zoomTo(map.getZoom() + step)
+      },
+      reset() {
+        home.current = true
+        if (map) map.easeTo({ ...overview(map, flat), duration: reduced ? 0 : 900 })
+      },
+      read() {
+        return map ? { center: map.getCenter().toArray(), zoom: map.getZoom() } : undefined
+      },
+      frame(points) {
+        if (!map) return
+        home.current = false
+        const { clientWidth, clientHeight } = map.getContainer()
+        const viewport = routeCamera(points, clientWidth, clientHeight)
+        map.flyTo({ ...viewport, duration: reduced ? 0 : 1350 })
+      },
+      fly(camera) {
+        home.current = false
+        if (!map) return
+        const diff = Math.abs(map.getCenter().lng - camera.center[0]) % 360
+        const distance = Math.hypot(
+          Math.min(diff, 360 - diff),
+          map.getCenter().lat - camera.center[1],
+        )
+        map.flyTo({ ...camera, duration: reduced ? 0 : Math.min(2200, 800 + distance * 16) })
+      },
+    }),
+    [map, flat, reduced],
+  )
+  return (
+    <div className="earth">
+      <div className="world" ref={node} />
+      <div className="sphere" />
+      <div className="annotations" ref={annotations} />
+      {error ? (
+        <div className="map-status">
+          Map unavailable. Check WebGL or use Journeys, Album and the timeline.
+        </div>
+      ) : !map ? (
+        <div className="map-status">Drawing the world…</div>
+      ) : null}
+      {hint && (
+        <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>
+          {hint.photo && <img src={photoUrl(hint.trip?.cover ?? hint.photo)} alt="" />}
+          <strong>{hint.name}</strong>
+          {hint.trip && (
+            <>
+              <h3>{hint.trip.title}</h3>
+              <small>
+                {formatDate(hint.trip.startDate)} · {days(hint.trip)} days ·{' '}
+                {hint.trip.entries.length} photos
+              </small>
+              <p>{hint.trip.description}</p>
+            </>
+          )}
+        </aside>
+      )}
+    </div>
+  )
+}

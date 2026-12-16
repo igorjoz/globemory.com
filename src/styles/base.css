@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+:root {
+  --ink: #203e34;
+  --paper: #f9f8f2;
+  --surface: #fffefa;
+  --accent: #ac552f;
+  --line: color-mix(in srgb, currentColor 17%, transparent);
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --sans: 'Inter Variable', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  font: 15px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+}
+button,
+a,
+select {
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #d58b39;
+  outline-offset: 3px;
+}
+svg {
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 450;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+h2 {
+  font-size: 2rem;
+}
+h3 {
+  font-size: 1.4rem;
+}
+.mono {
+  font: 400 11px/1.5 var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.round {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  color: var(--ink);
+  flex: none;
+}
+.round:hover {
+  transform: scale(1.07);
+}
+.round svg {
+  width: 19px;
+}
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+  margin: auto;
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #07181988;
+  backdrop-filter: blur(5px);
+}
+.dialog-content {
+  padding: 32px;
+  position: relative;
+}
+.close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 3;
+  box-shadow: 0 2px 12px #112c2e1f;
+}
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+  font: 22px var(--serif);
+}
+@media (max-width: 600px) {
+  .dialog-content {
+    padding: 24px 18px;
+  }
+  .round {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

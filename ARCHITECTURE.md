@@ -1,0 +1,35 @@
+# Architecture
+
+## Application boundaries
+
+- `src/main.tsx` mounts React Router and Motion. The design lab is the initial bundle. All four slugs reuse one lazy explorer route. A parameter change preserves the mounted experience and WebGL canvas. Leaving it releases the map.
+- `src/lab` owns the covers, preference, palettes and design comparison. The preferred theme and Living Atlas blue hour setting use separate localStorage keys.
+- `src/Explorer.tsx` coordinates selections, filters, replay, reader state and camera snapshots. It derives a single scene for the renderer. The four compositions choose different presentation order, controls, photography and map layers.
+- `src/components` provides the memory, reader, timeline, tools and native modal dialogs. The photo viewer and grid are loaded on demand. A mobile photo swipe and arrow keys use the same wrapped index.
+- `src/domain` holds typed models, filtering, dates, color functions, statistics, route splitting and camera framing. It has no dependency on React or WebGL.
+- `src/data/journal.ts` implements the asynchronous JournalRepository. A trip has an ordered collection of dated journal entries. Each entry links a primary photograph, an ordered photo list and a place, and the place identifies its country. Country membership therefore works across borders and repeat visits. Routes use longitude first. The demo has one route per trip and a single photograph per entry.
+- `src/globe` owns renderer resources, map events, styling, route animation and the imperative camera commands. `src/styles` holds shared layout, theme-specific rules and mobile adaptations.
+- `src/prototypes` contains the Modern Atlas chapter and plate, the Living Atlas print and the lazy full-screen story. Native dialogs allow a nested viewer to close back to the same point in the story. The print receives keyboard focus after closing. The hero selects a source using both screen dimensions. Local metadata supplies width, height, dominant tone and optional crop position.
+- `src/hooks/useAtlasNavigation.ts` keeps the navigation level, country, selected photo and a stack of camera snapshots. Lateral navigation at the same level leaves the parent intact. Changing the time selection or filters clears the stack.
+
+## Time and color
+
+The repository returns trips in ascending start-date order. Type, country, continent and favorite filters apply before a time slice. A country match includes the complete trip with all its stops. History includes start years up to the selected year. Single year uses equality. The month cutoff in Modern Atlas includes journeys starting through the last day of the selected month. New and revisited counts compare unique country codes against earlier matching years. The country summary uses the full duration of each journey that includes the country and counts only local photos. Display dates use UTC. Anniversary matching compares the viewer’s local calendar day to the recorded month and day, including a seven-day window across New Year.
+
+Replay iterates through all trips matching the non-time filters. An index of −1 yields an empty map. The replay hook advances from the opening view to a camera flight. The route appears after movement finishes. The photo and notes follow the drawing interval and cover decoding. The final step resets the overview and displays totals. Cursor changes cancel the previous timers and invalidate pending flight completions. Reduced motion skips animated travel and drawing. Choosing a year seeks to that year's final matching trip and pauses. The timer is cleaned up between steps, while the reader is open, and on unmount. Exit restores the previous time view and camera. Selecting a location during replay opens that memory in history mode.
+
+The latest visible photo date for each country determines its fill. Memory Fade uses a per-theme five-step palette. Warm to Cold uses the same age buckets. The boundaries are 0, 1, 3, 5 and 8 calendar years. Year Colors uses a fixed ten-color cycle, unique across the demonstration decade. Its legend derives from visible years. If the collection grows beyond ten years, extend this scheme. Markers, the legend, dates and the journey list supplement the colors. Statistics derive from the same time slice. Days are inclusive and summed per trip.
+
+## Geography and resource lifetime
+
+MapLibre's worker is bundled with Vite's worker URL import. The map uses the same sources for globe and Mercator. Natural Earth country polygons are processed as GeoJSON tiles in the worker. Zooming past 3.7 loads a regional detail file and reveals individual stops. City names and waterways appear at larger scales. The cinematic settlement layer loads when needed. A CSS limb shade tracks the projected globe radius. No remote tile or font server is required.
+
+Lines crossing the antimeridian split into separate segments at opposite edges. Great-circle samples connect successive cinematic memories. The camera unwraps longitudes for route bounds. The chapter uses the existing map and restores the previous center and zoom on close. A resize observer updates the canvas. Each scene removes its listeners and cancels its line animation when replaced. If WebGL2 fails, the screen retains the independent journal controls.
+
+Modern Atlas adds two 512 px WebP raster sources at zoom levels 0 through 4, followed by refined outlines for nine countries on close approach. At route scale a single reusable image source displays a shaded local relief. Its Web Mercator bounds also project the SVG route in Living Atlas. Geographic text and prints use the live map projection, reject points on the reverse side and reserve space for nearby labels. Only visible prints acquire image elements. Repeated clicks on a count badge zoom in progressively. Each layout pass diffs visible elements against the previous frame and updates the DOM outside React. The mobile panel has three heights and the renderer observes changes to its available space.
+
+## Laravel REST migration
+
+Implement another JournalRepository and inject it in place of the demo export. A future adapter can read a paginated trips endpoint, combine related places, countries, ordered entries, photo derivatives and route geometry, then return sorted Trip objects. Validate dates, IDs and coordinate ranges at that boundary. Use stable server IDs instead of the demo's array-derived photo numbers and place names. Replace the local photo URL helper with an API-supplied thumbnail and large URL. For multi-leg tracks, add a list of polylines to the route and flatten their split segments in the renderer.
+
+The client currently computes history on a complete dataset. For large collections, fetch a light chronological summary for the atlas and retrieve full chapters on demand. Persist favorites through a separate mutation once authentication exists. Define cross-year semantics and handle overlapping days before ingesting unrestricted diaries. No backend requests, account creation or uploads are implemented here.
