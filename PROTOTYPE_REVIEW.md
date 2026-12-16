@@ -7,21 +7,33 @@ Playwright ran against Vite's production preview with headless Chromium and soft
 | Direction | 1920 × 1080 | 1440 × 900 | 768 × 1024 | 390 × 844 |
 | --- | --- | --- | --- | --- |
 | Design Lab | [Desktop](docs/screenshots/design-lab/1920x1080.jpg) | [Laptop](docs/screenshots/design-lab/1440x900.jpg) | [Tablet](docs/screenshots/design-lab/768x1024.jpg) | [Phone](docs/screenshots/design-lab/390x844.jpg) |
+| Signature Atlas | [Desktop](docs/screenshots/signature-atlas/1920x1080.jpg) | [Laptop](docs/screenshots/signature-atlas/1440x900.jpg) | [Tablet](docs/screenshots/signature-atlas/768x1024.jpg) | [Phone](docs/screenshots/signature-atlas/390x844.jpg) |
 | Modern Atlas | [Desktop](docs/screenshots/modern-atlas/1920x1080.jpg) | [Laptop](docs/screenshots/modern-atlas/1440x900.jpg) | [Tablet](docs/screenshots/modern-atlas/768x1024.jpg) | [Phone](docs/screenshots/modern-atlas/390x844.jpg) |
 | Cinematic Earth | [Desktop](docs/screenshots/cinematic-earth/1920x1080.jpg) | [Laptop](docs/screenshots/cinematic-earth/1440x900.jpg) | [Tablet](docs/screenshots/cinematic-earth/768x1024.jpg) | [Phone](docs/screenshots/cinematic-earth/390x844.jpg) |
 | Expedition Journal | [Desktop](docs/screenshots/expedition-journal/1920x1080.jpg) | [Laptop](docs/screenshots/expedition-journal/1440x900.jpg) | [Tablet](docs/screenshots/expedition-journal/768x1024.jpg) | [Phone](docs/screenshots/expedition-journal/390x844.jpg) |
 | Living Atlas | [Desktop](docs/screenshots/living-atlas/1920x1080.jpg) | [Laptop](docs/screenshots/living-atlas/1440x900.jpg) | [Tablet](docs/screenshots/living-atlas/768x1024.jpg) | [Phone](docs/screenshots/living-atlas/390x844.jpg) |
 
-The two atlases were also checked at [1280 × 800 in Modern](docs/screenshots/modern-atlas/1280x800.jpg), [1280 × 800 in Living](docs/screenshots/living-atlas/1280x800.jpg), [360 × 800 in Modern](docs/screenshots/modern-atlas/360x800.jpg) and [360 × 800 in Living](docs/screenshots/living-atlas/360x800.jpg).
+Additional Signature Atlas views include [1280 × 800](docs/screenshots/signature-atlas/1280x800.jpg), [360 × 800](docs/screenshots/signature-atlas/360x800.jpg) and [blue hour](docs/screenshots/signature-atlas/1440x900-night.jpg).
+
+The two earlier atlases were also checked at [1280 × 800 in Modern](docs/screenshots/modern-atlas/1280x800.jpg), [1280 × 800 in Living](docs/screenshots/living-atlas/1280x800.jpg), [360 × 800 in Modern](docs/screenshots/modern-atlas/360x800.jpg) and [360 × 800 in Living](docs/screenshots/living-atlas/360x800.jpg).
 
 | View | Detail |
 | --- | --- |
+| Signature Atlas | [Search](docs/screenshots/signature-atlas/search.jpg) · [Italy](docs/screenshots/signature-atlas/country.jpg) · [Como](docs/screenshots/signature-atlas/journey.jpg) · [Replay](docs/screenshots/signature-atlas/replay.jpg) · [Photo story](docs/screenshots/signature-atlas/story.jpg) |
 | Living Atlas | [Full-screen cover](docs/screenshots/living-atlas/story.jpg) · [Bellagio panorama](docs/screenshots/living-atlas/story-page.jpg) · [Mobile opening](docs/screenshots/living-atlas/mobile-story.jpg) · [Mobile route](docs/screenshots/living-atlas/mobile-route.jpg) |
 | Modern Atlas | [Italy chapter](docs/screenshots/modern-atlas/country.jpg) · [Amalfi route](docs/screenshots/modern-atlas/route.jpg) · [Lofoten replay](docs/screenshots/modern-atlas/replay.jpg) · [Dolomites](docs/screenshots/modern-atlas/dolomites.jpg) · [Month selection](docs/screenshots/modern-atlas/months.jpg) |
 
 Additional views include [Living Atlas at night](docs/screenshots/living-atlas/1440x900-night.jpg), [paused replay](docs/screenshots/cinematic-earth/replay.jpg), [a chapter](docs/screenshots/expedition-journal/chapter.jpg) and [the album](docs/screenshots/expedition-journal/album.jpg).
 
-The production build completed successfully. All 12 Vitest cases passed. Playwright passed 17 scenarios in 4.5 minutes and an additional test covering every mobile story in a separate run. A direct click on Italy on the globe opened the country chapter and its Dolomites route. The September 2025 view reported two revisited countries. No page exceptions, error-level console messages, broken image checks or horizontal page overflow were reported in the tested scenarios.
+## Signature Atlas checks
+
+The expanded suite includes 17 unit tests and 22 Chromium scenarios. The Signature Atlas checks follow a search for Italy into the Como journey and Bellagio, open the place album and full-screen story, then retrace the selections. Other checks cover replay scope, month cutoffs, automatic lighting, saved marker visibility, keyboard navigation and a mobile journal without WebGL.
+
+The first close-up placed the edge of the relief under the story. The desktop map now ends before the text column. At 740 × 360 the landscape panel uses a compact side-by-side print and title. The 1440 × 900 software WebGL run reached the map in about 4 seconds. Production load times will vary with device and connection.
+
+## Original four-design benchmark
+
+The production build completed successfully. All 12 original Vitest cases passed. Playwright passed 17 scenarios in 4.5 minutes and an additional test covering every mobile story in a separate run. A direct click on Italy on the globe opened the country chapter and its Dolomites route. The September 2025 view reported two revisited countries. No page exceptions, error-level console messages, broken image checks or horizontal page overflow were reported in the tested scenarios.
 
 | 1440 × 900 map loading check | Elapsed time in the 17-scenario run |
 | --- | --- |
@@ -46,6 +58,7 @@ The test suite checks for horizontal overflow, broken images, page exceptions an
 
 | Direction | Strength observed | Constraint |
 | --- | --- | --- |
+| Signature Atlas | Search opens a country, journey or place directly. The selected print connects the map to the full story. | The smaller phone panel needs a swipe or a tap on the grip to expose the full itinerary. |
 | Modern Atlas | The fixed reading column leaves the map easy to scan. | Dense European markers still need zooming. |
 | Cinematic Earth | The selected golden arc and glowing horizon make replay easy to follow. | Multiple connections add visual noise and overlap in Europe. |
 | Expedition Journal | The elevation trace and stage images make the selected mountain trip legible at a glance. | Urban chapters use less of the available activity space. |
@@ -65,6 +78,6 @@ The journal uses illustrative routes between stops and selected intermediate way
 
 ## Next evaluation
 
-Give the same travelers three tasks in every direction. Ask them to find a specific photo, revisit Italy in 2024 and pause replay on a memorable journey. Record time to first useful action, selection mistakes and which view they choose to revisit. Start with Modern Atlas for geographic browsing and try the Living Atlas contact sheet as an optional control. Keep cinematic playback and the expedition profile available for relevant journeys. Validate the combination against the four independent versions before settling on a direction.
+Give the same travelers three tasks in every direction. Ask them to find a specific photo, revisit Italy in 2024 and pause replay on a memorable journey. Record time to first useful action, selection mistakes and which view they choose to revisit. Compare Signature Atlas with the four independent versions, paying particular attention to the discoverability of the month slider and the route details on a phone.
 
 For production, prioritize a physical-device WebGL and memory profile, a scalable tile source for closer zooms, and real track imports with a clear separation between recorded and illustrative statistics.

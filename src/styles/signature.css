@@ -1,0 +1,361 @@
+.signature-atlas.photo-atlas:not(.night) {
+  --paper: #f7f3e9;
+  --ink: #1d413a;
+  --surface: #fffdf6;
+  --accent: #a14d2c;
+  background: radial-gradient(ellipse at 30% 48%, #cbd9cf66, transparent 56%), var(--paper);
+}
+.signature-atlas.night .annotation:not(button) {
+  color: #e4edf0;
+  text-shadow:
+    0 1px 3px #0e2336,
+    0 0 6px #0e2336;
+}
+.signature-atlas .print-cover {
+  transform: rotate(1.25deg);
+  box-shadow:
+    0 1px 3px #392a2026,
+    0 12px 24px #42301b22;
+}
+.signature-atlas .print-cover:before {
+  display: none;
+}
+.signature-atlas .print-cover:hover {
+  transform: translateY(-3px) rotate(1.25deg);
+}
+.signature-atlas .keepsake .folio {
+  margin-bottom: 12px;
+}
+.signature-atlas .script-copy h1 {
+  text-wrap: balance;
+  line-height: 1.04;
+}
+.signature-atlas .journal-links button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 32px;
+  padding: 0 20px;
+}
+.signature-atlas .journal-links button:first-child:hover {
+  background: var(--accent);
+}
+.signature-atlas .journal-links button:last-child:not(:only-child) {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.signature-atlas .explore-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin: 16px 4px 0;
+  padding-top: 4px;
+}
+.explore-links button,
+.country-replay {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.country-replay {
+  color: var(--accent);
+  margin: 6px 0 14px;
+}
+.explore-links svg {
+  width: 16px;
+  color: var(--accent);
+}
+.explore-links button:hover,
+.country-replay:hover {
+  text-decoration: underline;
+}
+.signature-atlas .itinerary summary {
+  font-size: 13px;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.signature-atlas .atlas-sheet {
+  scrollbar-width: thin;
+}
+.signature-atlas .itinerary {
+  padding: 0 4px;
+}
+.signature-atlas .stop-legend button {
+  min-height: 38px;
+}
+.signature-atlas .group-heading {
+  margin: 24px 0 8px;
+  font: 500 22px var(--serif);
+}
+.signature-atlas .trip-row small {
+  display: block;
+  opacity: 0.76;
+}
+.signature-atlas dialog [role='status'] {
+  font-size: 13px;
+}
+.atlas-search {
+  width: 100%;
+  margin: 24px 0 10px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 16px var(--sans);
+  background: var(--surface);
+  color: inherit;
+}
+.atlas-preferences {
+  margin-top: 24px;
+}
+.atlas-preferences :is(label, button, fieldset) {
+  min-height: 48px;
+}
+.atlas-preferences fieldset {
+  margin-bottom: 20px;
+}
+.atlas-preferences legend {
+  padding-bottom: 10px;
+}
+.atlas-preferences fieldset button {
+  width: 33.33%;
+  font-size: 14px;
+  border: 1px solid var(--line);
+}
+.atlas-preferences [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.atlas-preferences > :is(button, label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.atlas-preferences input {
+  height: 20px;
+  width: 20px;
+  accent-color: var(--accent);
+}
+.atlas-preferences svg {
+  width: 18px;
+}
+@media (min-width: 901px) {
+  .signature-atlas .keepsake:has(.itinerary) .print-cover img {
+    height: 23vh;
+  }
+  .signature-atlas .script-copy {
+    padding-top: 20px;
+  }
+  .signature-atlas .script-copy p {
+    margin: 10px 0 16px;
+  }
+}
+@media (max-height: 820px) and (min-width: 901px) {
+  .signature-atlas .keepsake .folio {
+    margin-bottom: 5px;
+  }
+  .signature-atlas .print-cover img {
+    height: 27vh;
+  }
+  .signature-atlas .print-cover span {
+    min-height: 42px;
+  }
+  .signature-atlas .explore-links {
+    margin-top: 10px;
+  }
+  .signature-atlas .script-copy h1 {
+    font-size: clamp(30px, 2.8vw, 40px);
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .signature-atlas .keepsake .folio {
+    margin: 0;
+    gap: 0;
+  }
+  .signature-atlas .keepsake .folio button {
+    gap: 3px;
+    letter-spacing: 0;
+  }
+  .signature-atlas .journal-links button:first-child {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+  .signature-atlas .journal-links button:last-child:not(:only-child) {
+    min-height: 38px;
+    min-width: 38px;
+  }
+  .signature-atlas .explore-links,
+  .signature-atlas .itinerary {
+    grid-column: 1/-1;
+  }
+  .signature-atlas .atlas-sheet[data-position='0'] :is(.explore-links, .itinerary) {
+    display: none;
+  }
+  .signature-atlas .atlas-sheet[data-position='2'] .keepsake .folio {
+    justify-content: space-between;
+  }
+  .signature-atlas .keepsake .print-cover {
+    grid-row: 1/3;
+  }
+  .signature-atlas .script-copy {
+    min-width: 0;
+  }
+  .signature-atlas .script-copy h1 {
+    font-size: clamp(21px, 5.8vw, 32px);
+  }
+  .signature-atlas .atlas-sheet[data-position='2'] .print-cover {
+    margin: 8px 0 15px;
+  }
+  .signature-atlas .atlas-sheet[data-position='2'] .print-cover img {
+    height: min(25vh, 220px);
+  }
+  .signature-atlas .keepsake .folio > span {
+    letter-spacing: 0.03em;
+  }
+}
+@media (max-width: 680px) {
+  .signature-atlas .tools button {
+    width: 40px;
+  }
+  .signature-atlas .trail button {
+    font-size: 16px;
+  }
+  .signature-atlas .trail a {
+    width: 30px;
+  }
+}
+@media (max-width: 389px) {
+  .signature-atlas .tools button {
+    width: 36px;
+  }
+  .signature-atlas .trail button {
+    font-size: 15px;
+    gap: 3px;
+  }
+  .signature-atlas .trail img {
+    width: 24px;
+  }
+}
+@media (max-width: 345px) {
+  .signature-atlas .trail button {
+    max-width: 80px;
+    white-space: normal;
+    line-height: 1;
+  }
+}
+
+@media (min-width: 901px) and (min-height: 821px) {
+  .signature-atlas .print-cover img {
+    height: min(30vh, 435px);
+  }
+}
+@media (max-width: 680px) {
+  .signature-atlas .journal-links {
+    margin-top: 7px;
+  }
+}
+@media (min-width: 380px) and (max-width: 680px) {
+  .signature-atlas .trail button {
+    white-space: nowrap;
+    letter-spacing: -0.06em;
+    gap: 2px;
+    font-size: 15px;
+  }
+  .signature-atlas .trail a {
+    margin-right: 0;
+  }
+}
+
+/* Keep the edge of a zoomed map clear of the caption and itinerary. */
+@media (min-width: 901px), (min-width: 681px) and (orientation: landscape) {
+  .signature-atlas.atlas-v2 .map-frame {
+    right: calc(var(--panel) + var(--gap) - 12px);
+    mask-image: linear-gradient(to right, #000 95%, transparent);
+  }
+  .signature-atlas .map-buttons {
+    left: clamp(14px, 2.1vw, 48px);
+  }
+}
+@media (min-width: 901px) and (max-height: 940px) {
+  .signature-atlas .keepsake:has(.itinerary) .print-cover img {
+    height: 19vh;
+  }
+  .signature-atlas .itinerary .stop-legend {
+    margin-block: 4px;
+  }
+}
+
+@media (min-width: 681px) and (max-height: 580px) and (orientation: landscape) {
+  .signature-atlas.atlas-v2 {
+    --bar: 48px;
+    --panel: 42vw;
+    --gap: 16px;
+  }
+  .signature-atlas .atlas-time {
+    padding: 4px 0 8px;
+    gap: 12px;
+  }
+  .signature-atlas .atlas-time nav button {
+    min-height: 54px;
+    gap: 3px;
+  }
+  .signature-atlas .atlas-time nav img {
+    height: 29px;
+    width: 42px;
+  }
+  .signature-atlas .atlas-time [aria-current] img {
+    height: 33px;
+  }
+  .signature-atlas .atlas-sheet {
+    padding-inline: 6px;
+  }
+  .signature-atlas .keepsake {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    column-gap: 12px;
+  }
+  .signature-atlas .keepsake .folio {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 10px;
+  }
+  .signature-atlas .folio button {
+    min-height: 36px;
+  }
+  .signature-atlas .print-cover {
+    padding: 5px;
+    align-self: start;
+    margin-top: 4px;
+  }
+  .signature-atlas .print-cover img {
+    height: clamp(72px, 26vh, 132px);
+  }
+  .signature-atlas .print-cover span,
+  .signature-atlas .script-copy p {
+    display: none;
+  }
+  .signature-atlas .script-copy {
+    padding: 0;
+  }
+  .signature-atlas .script-copy h1 {
+    font-size: 23px;
+    margin: 4px 0 8px;
+  }
+  .signature-atlas .date {
+    font-size: 10px;
+  }
+  .signature-atlas .journal-links button:first-child {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .signature-atlas .explore-links,
+  .signature-atlas .itinerary {
+    grid-column: 1/-1;
+    margin-top: 8px;
+  }
+}

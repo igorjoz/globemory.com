@@ -1,9 +1,9 @@
+import { PhotoPrint } from '../../components/PhotoPrint'
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, History } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Trip, Photo } from '../../domain/model'
 import { days, formatDate } from '../../domain/history'
-import { anniversary, decodePhoto, heroSizes } from '../../domain/atlas'
-import { Picture } from '../../components/Memory'
+import { anniversary } from '../../domain/atlas'
 
 interface Props {
   trip: Trip
@@ -38,19 +38,7 @@ export function LivingAtlas({ trip, pin, trips, replay, read, step, favorite, se
           </div>
         )}
       </div>
-      <button
-        className="print-cover"
-        onPointerEnter={() => void decodePhoto(pin, heroSizes(pin))}
-        onFocus={() => void decodePhoto(pin, heroSizes(pin))}
-        onClick={read}
-        aria-label={'Open story of ' + pin.place.name}
-      >
-        <Picture photo={pin} large sizes="(max-width:680px) 36vw, 42vw" />
-        <span>
-          {pin.place.name}, {pin.place.country.name}
-          <small>{formatDate(pin.date)}</small>
-        </span>
-      </button>
+      <PhotoPrint pin={pin} read={read} />
       <div className="script-copy">
         <h1>{trip.title}</h1>
         <div className="date">

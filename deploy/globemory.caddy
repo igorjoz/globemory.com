@@ -9,10 +9,10 @@ globemory.com {
 		-Server
 	}
 
-	@routes path /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/
+	@routes path /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
 	rewrite @routes /index.html
 
-	@entry path / /index.html /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/
+	@entry path / /index.html /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
 	header @entry Cache-Control "no-cache"
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 	@media path /photos/* /geo/*

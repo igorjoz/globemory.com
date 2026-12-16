@@ -26,7 +26,7 @@ export function useAtlasNavigation(
     map.current?.frame(atlasBounds[id] ?? history.photos.map((p) => p.place.position))
   }
   function openTrip(t: Trip, p = t.cover) {
-    push('trip')
+    push('journey')
     setCode(undefined)
     setPin(p)
     map.current?.frame(t.route.points)

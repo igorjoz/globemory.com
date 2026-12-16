@@ -1,3 +1,4 @@
+import { capabilities } from '../domain/signature'
 import { cartography } from './cartography'
 import type {
   GeoJSONSource,
@@ -6,7 +7,14 @@ import type {
   ExpressionSpecification,
 } from 'maplibre-gl'
 import type { FeatureCollection, LineString } from 'geojson'
-import type { Photo, Trip, ColoringMode, PrototypeTheme, Coordinates } from '../domain/model'
+import type {
+  Photo,
+  Trip,
+  ColoringMode,
+  PrototypeTheme,
+  NavigationLevel,
+  Coordinates,
+} from '../domain/model'
 import { latestVisits, splitLine, visitColor, yearOf } from '../domain/history'
 
 export interface Scene {
@@ -18,6 +26,8 @@ export interface Scene {
   selected?: Trip
   pin?: Photo
   country?: string
+  level?: NavigationLevel
+  showPhotos?: boolean
   routeDuration?: number
 }
 function grid(): FeatureCollection<LineString> {
@@ -212,7 +222,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   const cinematic = theme === 'cinematic-earth',
     expedition = theme === 'expedition-journal'
   const cleanupCartography = cartography(map, scene)
-  const modern = theme === 'modern-atlas'
+  const modern = capabilities(theme).shadedRelief
   const sea = dark
     ? cinematic
       ? '#10273e'
@@ -236,7 +246,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   const color = (date: string) => visitColor(mode, theme, yearOf(date), year)
   const pairs = [...visits].map(([code, p]) => [
     code,
-    scene.country && scene.country !== code ? '#c7cebf' : color(p.date),
+    scene.country && scene.country !== code ? (dark ? '#395456' : '#c7cebf') : color(p.date),
   ])
   const [first, ...rest] = pairs
   const fill: ExpressionSpecification = [
@@ -309,11 +319,13 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   }
   map.on('zoom', visibility)
   const lines = (points: Coordinates[]) =>
-    splitLine(points).map((coordinates) => ({
-      type: 'Feature' as const,
-      geometry: { type: 'LineString' as const, coordinates },
-      properties: {},
-    }))
+    splitLine(points)
+      .filter((points) => points.length > 1)
+      .map((coordinates) => ({
+        type: 'Feature' as const,
+        geometry: { type: 'LineString' as const, coordinates },
+        properties: {},
+      }))
   const routes = scene.country
     ? []
     : trips.filter((t) => t.id !== selected?.id).flatMap((t) => lines(t.route.points))

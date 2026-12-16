@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { useReducedMotion } from 'motion/react'
 import type { Trip, Camera, PrototypeTheme } from '../domain/model'
+import { capabilities } from '../domain/signature'
 import { decodePhoto } from '../domain/atlas'
 import type { Controls } from '../globe/World'
 
@@ -79,7 +80,7 @@ export function useReplay(trips: Trip[], theme: PrototypeTheme, map: RefObject<C
           setReplay({ ...replay, index: replay.index + 1 })
         }
       },
-      (phase === 'opening' ? 1100 : theme === 'living-atlas' ? 4600 : 3400) / speed,
+      (phase === 'opening' ? 1100 : capabilities(theme).photoStories ? 4600 : 3400) / speed,
     )
     return () => clearTimeout(timer)
   }, [phase, replay, trips.length, map, theme, speed])

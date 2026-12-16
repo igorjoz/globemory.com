@@ -15,7 +15,7 @@ import type { useAtlasNavigation } from '../../hooks/useAtlasNavigation'
 import { Picture } from '../../components/Memory'
 type Nav = ReturnType<typeof useAtlasNavigation>
 
-function CountryChapter({ nav }: { nav: Nav }) {
+export function CountryChapter({ nav, replay }: { nav: Nav; replay?: () => void }) {
   const history = nav.country!
   const { visits, country, photos } = history
   const last = photos.at(-1)!
@@ -28,12 +28,15 @@ function CountryChapter({ nav }: { nav: Nav }) {
       <div className="folio">
         <button onClick={nav.back}>
           <ArrowLeft />
-          Back to {nav.previous}
+          Back to {!replay && nav.previous === 'journey' ? 'trip' : nav.previous}
         </button>
         <span>{country.continent}</span>
       </div>
       <h1>{country.name}</h1>
-      <i>First visited {formatDate(history.firstDate)}</i>
+      <i>
+        First visited {formatDate(history.firstDate)}
+        {replay && ' · Last visited ' + formatDate(last.date)}
+      </i>
       <div className="country-strip">
         {visits.slice(-3).map((t) => (
           <button
@@ -49,6 +52,11 @@ function CountryChapter({ nav }: { nav: Nav }) {
         {visits.length} {visits.length === 1 ? 'journey' : 'journeys'} · {history.days} travel days
         · {photos.length} photos
       </div>
+      {replay && (
+        <button className="country-replay" onClick={replay}>
+          Replay this country <MoveRight size={17} />
+        </button>
+      )}
       <div className="folio">Visits through {yearOf(last.date)}</div>
       {visits.map((t) => (
         <button key={t.id} className="visit" onClick={() => nav.openTrip(t, localCover(t))}>
@@ -97,7 +105,7 @@ export function ModernAtlas({
         {nav.previous && !replay ? (
           <button onClick={nav.back}>
             <ArrowLeft />
-            Back to {nav.previous}
+            Back to {!replay && nav.previous === 'journey' ? 'trip' : nav.previous}
           </button>
         ) : (
           <span>

@@ -1,6 +1,14 @@
 # Design decisions
 
-The opening page treats the four directions as a collection of travel book covers. Its warm paper, thin contour lines and small flight path lead into four equal choices. Each cover is an illustration. The [screenshots](docs/screenshots) show the actual interactive maps. A heart records one preferred direction, and Compare designs summarizes the intended use of each.
+The lab leads with a photograph from Varenna for Signature Atlas. Below it, four illustrated covers introduce the earlier directions. The [screenshots](docs/screenshots) show the actual interactive maps. A heart records one preferred direction, and Compare designs summarizes the intended use of each.
+
+## Signature Atlas
+
+The globe fills the left side of the spread. Warm paper, green ink and a single tilted print carry the journal on the right. Caveat marks the handwritten place caption. The trip title and story use Fraunces and Inter. The large print expands into the photograph before the narrative appears. The camera stays in place under the story.
+
+At world scale the active photograph anchors the selected location. Zooming reveals topography, labels and stops. A country opens a chapter of visits. Distance and elevation sit inside the journey details. The compact toolbar keeps search and the lighting shortcut within reach. The photographic timeline opens a month slider on demand.
+
+The phone layout trades a fixed column for three panel heights. The middle position keeps the cover and primary action near the thumb. Drag up for the complete itinerary and route details. Keyboard users can activate the grip to cycle positions.
 
 ## Modern Atlas
 

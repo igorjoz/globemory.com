@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react'
 import { Navigate, useParams, Link } from 'react-router-dom'
 import {
+  Search,
   ArrowLeft,
   BookOpen,
   ChevronDown,
@@ -20,6 +21,7 @@ import { World, type Controls } from './globe/World'
 import { journal } from './data/journal'
 import {
   themes,
+  type ReplayScope,
   type Camera,
   type ColoringMode,
   type Photo,
@@ -36,6 +38,10 @@ import {
 } from './domain/history'
 import { Memory, Reader, Picture } from './components/Memory'
 import { AtlasTimeline } from './components/AtlasTimeline'
+import { SignatureAtlas } from './prototypes/signature-atlas/SignatureAtlas'
+import { SearchJournal, AtlasSettings } from './prototypes/signature-atlas/Discovery'
+import { useAtlasSettings } from './hooks/useAtlasSettings'
+import { capabilities, dailyMemory, surprise, replayFrames } from './domain/signature'
 import { ModernAtlas } from './prototypes/modern-atlas/ModernAtlas'
 import { LivingAtlas } from './prototypes/living-atlas/LivingAtlas'
 import { AtlasSheet } from './components/AtlasSheet'
@@ -53,6 +59,7 @@ import './styles/responsive.css'
 import '@fontsource-variable/caveat'
 import './styles/atlas.css'
 import './styles/atlas-mobile.css'
+import './styles/signature.css'
 const PhotoStory = lazy(() =>
   import('./prototypes/living-atlas/PhotoStory').then((m) => ({ default: m.PhotoStory })),
 )
@@ -63,8 +70,17 @@ const starts: Record<PrototypeTheme, number> = {
   'cinematic-earth': 11,
   'expedition-journal': 15,
   'living-atlas': 16,
+  'signature-atlas': 16,
 }
-type Panel = 'Designs' | 'Journeys' | 'Filters' | 'Map colors' | 'Album'
+type Panel =
+  | 'Designs'
+  | 'Journeys'
+  | 'Filters'
+  | 'Map colors'
+  | 'Album'
+  | 'Search'
+  | 'Atlas settings'
+  | 'Place photos'
 export default function Explorer() {
   const { theme } = useParams()
   const [data, setData] = useState<Trip[]>()
@@ -100,7 +116,12 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
     living = theme === 'living-atlas',
     field = theme === 'expedition-journal'
   const modern = theme === 'modern-atlas'
-  const atlas = modern || living
+  const signature = theme === 'signature-atlas'
+  const features = capabilities(theme)
+  const atlas = features.countryNavigation || features.photoStories
+  const settings = useAtlasSettings()
+  const [daily] = useState(() => dailyMemory(initial))
+  const [scope, setScope] = useState<ReplayScope>({ kind: 'world' })
   const [month, setMonth] = useState(12)
   const [story, setStory] = useState<DOMRect>()
   const [night, setNight] = useState(() => {
@@ -119,7 +140,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
       /* Preferences remain in memory. */
     }
   }
-  const dark = cinema || (living && night)
+  const dark = cinema || (signature ? settings.dark : living && night)
   const [trips, setTrips] = useState(initial)
   const years = useMemo(() => yearsOf(trips), [trips])
   const [chosenYear, setYear] = useState(years.at(-1)!)
@@ -127,7 +148,9 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   const [filters, setFilters] = useState(defaultFilters)
   const [mode, setMode] = useState<ColoringMode>('Memory Fade')
   const [flat, setFlat] = useState(false)
-  const [pin, setPin] = useState(() => (trips[starts[theme]] ?? trips[0]).cover)
+  const [pin, setPin] = useState(() =>
+    signature && daily.photo ? daily.photo : (trips[starts[theme]] ?? trips[0]).cover,
+  )
   const [panel, setPanel] = useState<Panel>()
   const [photo, setPhoto] = useState<Photo>()
   const [reading, setReading] = useState(false)
@@ -137,8 +160,16 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   const previous = useRef<Camera>(undefined)
 
   const filtered = useMemo(() => filterTrips(trips, filters), [trips, filters])
+  const visible = useMemo(
+    () => monthSlice(filtered, chosenYear, features.monthlyTimeline ? month : 12, onlyYear),
+    [filtered, chosenYear, features.monthlyTimeline, month, onlyYear],
+  )
+  const frames = useMemo(
+    () => (signature ? replayFrames(visible, scope) : filtered),
+    [signature, visible, scope, filtered],
+  )
   const { replay, setReplay, changeReplay, pause, phase, routeDuration } = useReplay(
-    filtered,
+    frames,
     theme,
     map,
   )
@@ -146,18 +177,27 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   const active = useMemo(
     () =>
       cursor === undefined
-        ? monthSlice(filtered, chosenYear, modern ? month : 12, onlyYear)
-        : filtered.slice(0, cursor + 1),
-    [cursor, filtered, chosenYear, onlyYear, month, modern],
+        ? visible
+        : scope.kind === 'journey'
+          ? frames.slice(Math.max(0, cursor), cursor + 1)
+          : frames.slice(0, cursor + 1),
+    [cursor, visible, frames, scope],
   )
   const selected =
     cursor === undefined
       ? (active.find((t) => t.id === pin.tripId) ?? active.at(-1))
       : active.at(-1)
+  const fullTrip =
+    scope.kind === 'journey' && selected
+      ? (trips.find((t) => t.id === selected.id) ?? selected)
+      : selected
   const focused = selected?.id === pin.tripId && !replay ? pin : selected?.cover
   const year = replay ? (selected ? yearOf(selected.startDate) : years[0] - 1) : chosenYear
   const nav = useAtlasNavigation(map, active, focused ?? pin, setPin)
-  const country = modern && !reading && !replay ? nav.country?.country.code : undefined
+  const country =
+    features.countryNavigation && !reading && !replay ? nav.country?.country.code : undefined
+  const level = replay ? (scope.kind === 'journey' ? 'journey' : 'world') : nav.level
+  const showPhotos = !signature || settings.markers
   const traveling = !!replay && phase === 'flying'
   const finished = !!replay && phase === 'finished'
   const scene = useMemo(
@@ -170,6 +210,8 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
       selected: traveling || finished ? undefined : selected,
       pin: traveling || finished ? undefined : focused,
       country,
+      level,
+      showPhotos,
       routeDuration,
     }),
     [
@@ -181,6 +223,8 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
       selected,
       focused,
       country,
+      level,
+      showPhotos,
       routeDuration,
       traveling,
       finished,
@@ -192,15 +236,22 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
     years,
     year,
     onlyYear,
-    available: filtered,
+    available: replay ? frames : filtered,
     replay,
-    change: changeReplay,
+    change: (next) => {
+      if (!next || !replay) setScope({ kind: 'world' })
+      changeReplay(next)
+    },
     selectYear,
     toggle: (only) => {
       setOnlyYear(only)
       nav.clear()
       map.current?.reset()
     },
+  }
+  function startReplay(scope: ReplayScope) {
+    setScope(scope)
+    changeReplay({ index: -1, playing: true, speed: 1 })
   }
   function onMonth(m: number) {
     nav.clear()
@@ -212,7 +263,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
     if (replay) {
       changeReplay({
         ...replay,
-        index: (replay.index + delta + filtered.length) % filtered.length,
+        index: (replay.index + delta + frames.length) % frames.length,
         playing: false,
       })
     } else if (active.length) choose(active[(index + delta + active.length) % active.length])
@@ -228,7 +279,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   }
   function selectYear(value: number) {
     if (replay) {
-      const index = filtered.findLastIndex((t) => yearOf(t.startDate) === value)
+      const index = frames.findLastIndex((t) => yearOf(t.startDate) === value)
       changeReplay({ ...replay, index, playing: false })
     } else {
       nav.clear()
@@ -249,12 +300,19 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
     setFilters(defaultFilters)
     setYear(years.at(-1)!)
     setOnlyYear(false)
+    setScope({ kind: 'world' })
     setReplay(undefined)
     map.current?.reset()
   }
   function locate(p: Photo, zoom = 6) {
+    if (signature && !replay) {
+      setPanel(undefined)
+      nav.openPlace(p)
+      return
+    }
     nav.clear()
     if (replay) {
+      setScope({ kind: 'world' })
       setMonth(12)
       setReplay(undefined)
       setYear(year)
@@ -266,9 +324,18 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   }
   function choose(t: Trip, p = t.cover, zoom?: number) {
     if (reading && selected?.id !== t.id) setReading(false)
-    if (modern && !replay && !reading) {
+    if (signature && replay) {
+      pause()
+      const index = frames.findIndex((frame) =>
+        scope.kind === 'journey' ? frame.cover.id === p.id : frame.id === t.id,
+      )
+      if (index >= 0) changeReplay({ ...replay, index, playing: false })
+      return
+    }
+    if (features.countryNavigation && !replay && !reading) {
       setPanel(undefined)
-      if ((nav.level === 'trip' || nav.level === 'place') && selected?.id === t.id) nav.openPlace(p)
+      if ((nav.level === 'journey' || nav.level === 'place') && selected?.id === t.id)
+        nav.openPlace(p)
       else nav.openTrip(t, p)
       return
     }
@@ -276,7 +343,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   }
   function openChapter() {
     if (!selected) return
-    if (living) {
+    if (features.photoStories) {
       pause()
       const origin = document.querySelector('.print-cover img')?.getBoundingClientRect()
       if (origin) setStory(origin)
@@ -296,6 +363,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
     if (replay) {
       nav.clear()
       setMonth(12)
+      setScope({ kind: 'world' })
       setReplay(undefined)
       setOnlyYear(false)
       setYear(year)
@@ -308,7 +376,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
   return (
     <main
       style={
-        living
+        features.photoStories
           ? ({
               backgroundColor: 'var(--paper)',
               '--photo-light': focused?.tone,
@@ -318,6 +386,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
       className={[
         'explorer',
         theme,
+        features.photoStories ? 'photo-atlas' : '',
         atlas ? 'atlas-v2' : '',
         tools ? 'map-tools-open' : '',
         replay ? 'phase-' + phase : '',
@@ -355,23 +424,31 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
             <Images />
             <span>Album</span>
           </button>
-          {!replay && !reading && (
-            <button
-              aria-label="Filters"
-              className={filtering ? 'filtered' : ''}
-              onClick={() => show('Filters')}
-            >
-              <SlidersHorizontal />
-              <span>Filters</span>
+          {signature && !replay && (
+            <button aria-label="Search" onClick={() => show('Search')}>
+              <Search />
+              <span>Search</span>
             </button>
           )}
-          {living && (
+          {!replay && !reading && (
             <button
-              aria-label={night ? 'Light mode' : 'Dark mode'}
-              title={night ? 'Leave blue hour' : 'Blue hour'}
-              onClick={changeLight}
+              aria-label={signature ? 'Atlas settings' : 'Filters'}
+              className={filtering ? 'filtered' : ''}
+              onClick={() => show(signature ? 'Atlas settings' : 'Filters')}
             >
-              {night ? <Sun /> : <Moon />}
+              <SlidersHorizontal />
+              <span>{signature ? 'Settings' : 'Filters'}</span>
+            </button>
+          )}
+          {features.blueHour && (
+            <button
+              aria-label={dark ? 'Light mode' : 'Dark mode'}
+              title={dark ? 'Leave blue hour' : 'Blue hour'}
+              onClick={
+                signature ? () => settings.changeLighting(dark ? 'Day' : 'Blue hour') : changeLight
+              }
+            >
+              {dark ? <Sun /> : <Moon />}
             </button>
           )}
         </div>
@@ -384,7 +461,9 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
             flat={flat}
             choose={choose}
             interrupt={pause}
-            country={modern && !reading && !replay ? nav.openCountry : undefined}
+            country={
+              features.countryNavigation && !reading && !replay ? nav.openCountry : undefined
+            }
             failed={() => setFailed(true)}
           />
           {!failed && (
@@ -413,23 +492,31 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
                 <button title="World view" aria-label="World view" onClick={world}>
                   <LocateFixed />
                 </button>
-                <button
-                  title={flat ? '3D globe' : '2D map'}
-                  aria-label={flat ? '3D globe' : '2D map'}
-                  onClick={() => {
-                    pause()
-                    setFlat(!flat)
-                  }}
-                >
-                  {flat ? <Globe2 /> : <MapIcon />}
-                  <small>{flat ? '3D' : '2D'}</small>
-                </button>
+                {!signature && (
+                  <button
+                    title={flat ? '3D globe' : '2D map'}
+                    aria-label={flat ? '3D globe' : '2D map'}
+                    onClick={() => {
+                      pause()
+                      setFlat(!flat)
+                    }}
+                  >
+                    {flat ? <Globe2 /> : <MapIcon />}
+                    <small>{flat ? '3D' : '2D'}</small>
+                  </button>
+                )}
               </div>
-              <button className="colors" onClick={() => show('Map colors')} aria-label="Map colors">
-                <Palette />
-                <span>{mode}</span>
-                <ChevronDown size={14} />
-              </button>
+              {!signature && (
+                <button
+                  className="colors"
+                  onClick={() => show('Map colors')}
+                  aria-label="Map colors"
+                >
+                  <Palette />
+                  <span>{mode}</span>
+                  <ChevronDown size={14} />
+                </button>
+              )}
             </>
           )}
           {!reading && (
@@ -449,10 +536,18 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
               Every journey leaves <em>a trace.</em>
             </h1>
             <p>
-              {stats.Journeys} journeys · {stats.Countries} countries · {stats.Continents}{' '}
-              continents
+              {scope.kind === 'journey' ? (
+                frames.length + ' stops · ' + selected?.title
+              ) : scope.kind === 'country' ? (
+                frames.length + ' visits · ' + nav.country?.country.name
+              ) : (
+                <>
+                  {stats.Journeys} journeys · {stats.Countries} countries · {stats.Continents}{' '}
+                  continents
+                </>
+              )}
             </p>
-            <button className="primary" onClick={() => changeReplay()}>
+            <button className="primary" onClick={() => timeline.change()}>
               Return to atlas
             </button>
           </div>
@@ -465,8 +560,28 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
               close={closeChapter}
             />
           ) : atlas ? (
-            <AtlasSheet onStep={step}>
-              {modern ? (
+            <AtlasSheet key={signature ? level : 'atlas'} onStep={step}>
+              {signature ? (
+                <SignatureAtlas
+                  trip={fullTrip ?? selected}
+                  pin={focused}
+                  nav={nav}
+                  dailyLabel={
+                    daily.photo?.id === focused.id && level === 'world' ? daily.label : undefined
+                  }
+                  count={replay ? frames.length : active.length}
+                  replay={!!replay}
+                  start={startReplay}
+                  read={openChapter}
+                  album={() => show('Place photos')}
+                  step={step}
+                  favorite={favorite}
+                  surprise={() => {
+                    const next = surprise(active, selected.id)
+                    if (next) nav.openTrip(next)
+                  }}
+                />
+              ) : modern ? (
                 <ModernAtlas
                   trip={selected}
                   pin={focused}
@@ -552,9 +667,11 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
         (atlas && !replay ? (
           <AtlasTimeline
             {...timeline}
-            living={living}
+            photographic={features.photographicTimeline}
+            monthly={features.monthlyTimeline}
+            canReplay={!signature || !!visible.length}
             selected={selected}
-            month={living ? 12 : month}
+            month={features.monthlyTimeline ? month : 12}
             setMonth={onMonth}
             choose={(t) => {
               setMonth(12)
@@ -564,10 +681,11 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
         ) : (
           <Timeline {...timeline} />
         ))}
-      {living && story && selected && focused && (
+      {features.photoStories && story && selected && focused && (
         <Suspense fallback={<div className="map-status">Opening story…</div>}>
           <PhotoStory
-            trip={selected}
+            trip={fullTrip ?? selected}
+            tilt={signature ? 1.25 : undefined}
             photo={focused}
             origin={story}
             close={returnFromStory}
@@ -579,10 +697,15 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
           />
         </Suspense>
       )}
-      {panel === 'Album' ? (
+      {panel === 'Album' || panel === 'Place photos' ? (
         <Suspense fallback={<div className="map-status">Opening album…</div>}>
           <Gallery
-            trips={(reading || story) && selected ? [selected] : active}
+            trips={(reading || story) && selected ? [fullTrip ?? selected] : active}
+            placePhotos={
+              panel === 'Place photos'
+                ? selected?.entries.find((e) => e.place.id === focused?.place.id)?.photos
+                : undefined
+            }
             initial={photo}
             close={close}
             locate={(p) => {
@@ -594,13 +717,31 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
         </Suspense>
       ) : (
         panel && (
-          <Dialog title={panel} close={close}>
+          <Dialog key={panel} title={panel} close={close}>
+            {panel === 'Search' && <SearchJournal trips={active} nav={nav} close={close} />}
+            {panel === 'Atlas settings' && (
+              <AtlasSettings
+                settings={settings}
+                flat={flat}
+                toggle={() => setFlat(!flat)}
+                filters={() => show('Filters')}
+                colors={() => show('Map colors')}
+              />
+            )}
             {panel === 'Designs' && (
               <>
                 <h2>Switch design</h2>
                 {themes.map((key) => (
-                  <Link className="trip-row" key={key} to={'/' + key} onClick={close}>
-                    <img src={'/cover' + themes.indexOf(key) + '.webp'} alt="" />
+                  <Link
+                    className="trip-row"
+                    key={key}
+                    to={'/' + key}
+                    onClick={() => {
+                      if (replay) timeline.change()
+                      close()
+                    }}
+                  >
+                    <img src={directions[key].cover} alt="" />
                     <h3>{directions[key].name}</h3>
                     {key === theme && <Layers size={16} />}
                   </Link>
@@ -616,6 +757,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
                 trips={active}
                 choose={(t) => {
                   setReading(false)
+                  close()
                   choose(t)
                 }}
               />

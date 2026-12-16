@@ -3,6 +3,7 @@ export const themes = [
   'cinematic-earth',
   'expedition-journal',
   'living-atlas',
+  'signature-atlas',
 ] as const
 export type PrototypeTheme = (typeof themes)[number]
 export type ColoringMode = 'Memory Fade' | 'Warm to Cold' | 'Year Colors'
@@ -77,8 +78,12 @@ export interface Camera {
   zoom: number
 }
 
+export type NavigationLevel = 'world' | 'country' | 'journey' | 'place'
+export type ReplayScope =
+  { kind: 'world' } | { kind: 'country'; code: string } | { kind: 'journey'; tripId: string }
+
 export interface CameraSnapshot extends Camera {
-  level: 'world' | 'country' | 'trip' | 'place'
+  level: NavigationLevel
   photo: Photo
   code?: string
 }

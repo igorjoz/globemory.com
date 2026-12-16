@@ -7,7 +7,9 @@ import { Picture } from './Memory'
 import type { Trip } from '../domain/model'
 
 interface Props extends TimelineProps {
-  living: boolean
+  photographic: boolean
+  monthly: boolean
+  canReplay?: boolean
   month: number
   selected?: Trip
   setMonth: (m: number) => void
@@ -17,7 +19,9 @@ const months = Array.from({ length: 12 }, (_, i) =>
   new Date(2020, i, 1).toLocaleDateString('en', { month: 'short' }),
 )
 export function AtlasTimeline({
-  living,
+  photographic,
+  monthly,
+  canReplay = true,
   years,
   year,
   onlyYear,
@@ -68,7 +72,7 @@ export function AtlasTimeline({
     <footer className={'atlas-time ' + (small ? 'compact' : '')}>
       <button
         className="replay"
-        disabled={!available.length}
+        disabled={!available.length || !canReplay}
         onClick={() => change({ index: -1, playing: true, speed: 1 })}
       >
         <Play fill="currentColor" size={14} />
@@ -113,8 +117,8 @@ export function AtlasTimeline({
                 setHover(trips[Math.floor(((e.clientX - rect.x) / rect.width) * trips.length)])
               }}
             >
-              {living && cover && <Picture photo={cover} />}
-              {!living && (
+              {photographic && cover && <Picture photo={cover} />}
+              {!photographic && (
                 <span className="ticks">
                   {months.map((m, i) => (
                     <i
@@ -188,7 +192,7 @@ export function AtlasTimeline({
             <strong>{year}</strong> · {first} new {first === 1 ? 'country' : 'countries'} ·{' '}
             {returning} revisited
           </div>
-          {!living && (
+          {monthly && (
             <div className="month-track">
               <div>
                 {months.map((m, i) => (

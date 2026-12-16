@@ -7,16 +7,18 @@ import { decodePhoto } from '../domain/atlas'
 import { formatDate } from '../domain/history'
 export default function Gallery({
   trips,
+  placePhotos,
   initial,
   close,
   locate,
 }: {
   trips: Trip[]
+  placePhotos?: Photo[]
   initial?: Photo
   close: () => void
   locate: (p: Photo) => void
 }) {
-  const photos = trips.flatMap((t) => t.entries.flatMap((e) => e.photos))
+  const photos = placePhotos ?? trips.flatMap((t) => t.entries.flatMap((e) => e.photos))
   const [index, setIndex] = useState(photos.findIndex((p) => p.id === initial?.id))
   const photo = photos[index]
   const touch = useRef(0)

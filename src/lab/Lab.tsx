@@ -64,54 +64,57 @@ export function Lab() {
           <h1>
             Every journey leaves <em>a trace.</em>
           </h1>
-          <p>Four ways to explore your travel memories. Choose your favorite design.</p>
+          <p>Five ways to explore your travel memories. Choose your favorite design.</p>
         </section>
         <div className="choices">
-          {themes.map((theme, index) => {
-            const { name, description, palette } = directions[theme]
-            const selected = theme === favorite
-            return (
-              <motion.article
-                key={theme}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.06 }}
-                className={'choice ' + theme}
-              >
-                <div className="art">
-                  <img src={'/cover' + index + '.webp'} alt="" />
-                </div>
-                <button
-                  aria-pressed={selected}
-                  className="round heart"
-                  aria-label={'Favorite ' + name}
-                  onClick={() => {
-                    const next = selected ? '' : theme
-                    choose(next)
-                    try {
-                      localStorage.setItem('preferred-theme', next)
-                    } catch {
-                      setStorageError(true)
-                    }
-                  }}
+          {(['signature-atlas', ...themes.filter((t) => t !== 'signature-atlas')] as const).map(
+            (theme, index) => {
+              const { name, description, palette } = directions[theme]
+              const selected = theme === favorite
+              return (
+                <motion.article
+                  key={theme}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.06 }}
+                  className={'choice ' + theme}
                 >
-                  <Heart size={19} fill={selected ? 'currentColor' : 'none'} />
-                </button>
-                <div className="choice-body">
-                  <div className="palette">
-                    {palette.map((color) => (
-                      <i key={color} style={{ background: color }} title={color} />
-                    ))}
+                  <div className="art">
+                    <img src={directions[theme].cover} alt="" />
                   </div>
-                  <h2>{name}</h2>
-                  <p>{description}</p>
-                  <Link to={'/' + theme} aria-label={'Open ' + name}>
-                    Open prototype <ArrowUpRight size={18} />
-                  </Link>
-                </div>
-              </motion.article>
-            )
-          })}
+                  <button
+                    aria-pressed={selected}
+                    className="round heart"
+                    aria-label={'Favorite ' + name}
+                    onClick={() => {
+                      const next = selected ? '' : theme
+                      choose(next)
+                      try {
+                        localStorage.setItem('preferred-theme', next)
+                      } catch {
+                        setStorageError(true)
+                      }
+                    }}
+                  >
+                    <Heart size={19} fill={selected ? 'currentColor' : 'none'} />
+                  </button>
+                  <div className="choice-body">
+                    <div className="palette">
+                      {palette.map((color) => (
+                        <i key={color} style={{ background: color }} title={color} />
+                      ))}
+                    </div>
+                    {theme === 'signature-atlas' && <small className="mono">Featured design</small>}
+                    <h2>{name}</h2>
+                    <p>{description}</p>
+                    <Link to={'/' + theme} aria-label={'Open ' + name}>
+                      Open prototype <ArrowUpRight size={18} />
+                    </Link>
+                  </div>
+                </motion.article>
+              )
+            },
+          )}
         </div>
         <footer>
           <Info size={15} />
@@ -130,7 +133,7 @@ export function Lab() {
             const d = directions[key]
             return (
               <Link key={key} to={'/' + key}>
-                <img src={'/cover' + themes.indexOf(key) + '.webp'} alt="" />
+                <img src={d.cover} alt="" />
                 <div>
                   <h3>{d.name}</h3>
                   {d.focus} · {d.layout}
