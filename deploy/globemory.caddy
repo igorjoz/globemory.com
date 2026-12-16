@@ -1,0 +1,21 @@
+globemory.com {
+	root * /var/www/globemory/current
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	@routes path /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/
+	rewrite @routes /index.html
+
+	@entry path / /index.html /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/
+	header @entry Cache-Control "no-cache"
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	@media path /photos/* /geo/*
+	header @media Cache-Control "public, max-age=3600"
+	file_server
+}

@@ -1,0 +1,244 @@
+import { LngLat } from 'maplibre-gl'
+import type { Map as WorldMap } from 'maplibre-gl'
+import type { Coordinates, Photo } from '../domain/model'
+import { photoUrl, yearOf } from '../domain/history'
+import labels from './labels.json'
+import capitals from './capitals.json'
+import type { Scene } from './layers'
+
+interface Annotation {
+  name: string
+  position: Coordinates
+  kind: 'ocean' | 'country' | 'mountain' | 'city' | 'print' | 'sequence'
+  min: number
+  max: number
+  photo?: Photo
+}
+const oceans: [string, number, number][] = [
+  ['North Atlantic', -29, 30],
+  ['South Atlantic', -15, -22],
+  ['Pacific Ocean', -148, 14],
+  ['Pacific Ocean', 159, -9],
+  ['Indian Ocean', 76, -14],
+  ['Mediterranean Sea', 19, 35],
+  ['Arabian Sea', 63, 15],
+  ['Norwegian Sea', 0, 69],
+]
+const regions: [string, number, number][] = [
+  ['Alps', 9, 46.6],
+  ['Dolomites', 12, 46.4],
+  ['Carpathians', 24, 47.5],
+  ['Atlas Mountains', -6, 31.7],
+  ['Sahara', 10, 23],
+  ['Himalayas', 84, 29],
+  ['Pyrenees', 0.7, 42.7],
+  ['Rocky Mountains', -111, 46],
+  ['Andes', -71, -20],
+  ['Tuscany', 11, 43.4],
+  ['Hokkaido', 143, 43.4],
+  ['Dalmatia', 16, 43.5],
+  ['Catalonia', 1.8, 41.7],
+]
+const typography: Annotation[] = [
+  ...oceans.map(([name, x, y]): Annotation => ({
+    kind: 'ocean',
+    name,
+    position: [x, y],
+    min: name.endsWith('Sea') ? 3.5 : 0,
+    max: 5,
+  })),
+  ...regions.map(([name, x, y]): Annotation => ({
+    kind: 'mountain',
+    name,
+    position: [x, y],
+    min: name === 'Sahara' ? 1.5 : 3.3,
+    max: 7.8,
+  })),
+  ...labels.map(([name, x, y, rank]): Annotation => ({
+    name: String(name),
+    position: [+x, +y],
+    kind: 'country',
+    min: +rank * 0.65 + 0.55,
+    max: 6,
+  })),
+  ...capitals.map(([name, x, y]): Annotation => ({
+    name: String(name),
+    position: [+x, +y],
+    kind: 'city',
+    min: 4.1,
+    max: 5.5,
+  })),
+]
+function candidates(scene: Scene) {
+  const entries = scene.trips.flatMap((t) => t.entries)
+  if (scene.theme === 'modern-atlas') {
+    const stops = scene.country ? [] : (scene.selected?.entries ?? [])
+    return [
+      ...stops.map(({ place, photo }, i): Annotation => ({
+        kind: 'sequence',
+        name: String(i + 1),
+        position: place.position,
+        min: 4.65,
+        max: 11,
+        photo,
+      })),
+      ...typography,
+    ]
+  }
+  if (scene.theme !== 'living-atlas') return []
+  const photos = [
+    scene.pin,
+    ...scene.trips.map((t) => t.cover).reverse(),
+    ...entries.map((e) => e.photo),
+  ]
+  const seen = new Set<string>()
+  return photos.flatMap((photo): Annotation[] => {
+    if (!photo || seen.has(photo.id)) return []
+    seen.add(photo.id)
+    return [
+      {
+        kind: 'print',
+        name: photo.place.name,
+        position: photo.place.position,
+        min: 0,
+        max: 11,
+        photo,
+      },
+    ]
+  })
+}
+
+export function mountAnnotations(
+  map: WorldMap,
+  host: HTMLDivElement,
+  scene: Scene,
+  select: (p: Photo, zoom?: number) => void,
+) {
+  const fragment = document.createDocumentFragment()
+  const rows = candidates(scene).map((a) => {
+    const el = document.createElement(a.photo ? 'button' : 'span')
+    el.className = 'annotation ' + a.kind
+    if (a.photo) {
+      const photo = a.photo
+      el.setAttribute(
+        'aria-label',
+        a.kind === 'print' ? 'Visit ' + a.name : 'Stop ' + a.name + ' · ' + photo.place.name,
+      )
+      el.onclick = () => {
+        // A second click on a dense group should separate more of its photos.
+        const zoom = el.dataset.more ? Math.min(10, Math.max(3.5, map.getZoom() + 1.75)) : undefined
+        select(photo, zoom)
+      }
+      el.classList.toggle('chosen', photo === scene.pin)
+      if (a.kind === 'print') {
+        el.append(document.createElement('small'))
+        el.style.setProperty('--tilt', ((Number(photo.id) % 7) - 3) * 1.6 + 'deg')
+      } else el.textContent = a.name
+    } else el.textContent = a.name
+    el.hidden = true
+    fragment.append(el)
+    return { ...a, el }
+  })
+  if (!rows.length) return () => {}
+  host.append(fragment)
+  let visible = new Set<HTMLElement>()
+  // Positions are MapLibre projections, recomputed outside React while dragging.
+  function place() {
+    const w = host.clientWidth,
+      h = host.clientHeight,
+      zoom = map.getZoom()
+    const occupied: { x: number; y: number; w: number; h: number }[] = []
+    const isGlobe = map.getProjection().type === 'globe' && zoom < 6
+    const cos = Math.cos((map.getCenter().lat * Math.PI) / 180)
+    const radius = (512 * 2 ** zoom) / (2 * Math.PI * cos)
+    const disc = radius / Math.sqrt(1 + (2 * radius) / (h * 1.5))
+    const limit = w < 600 ? 3 : 6
+    const prints: { x: number; y: number; el: HTMLElement; date: string; count: number }[] = []
+    if (scene.theme === 'modern-atlas')
+      for (const t of scene.trips)
+        for (const e of t.entries) {
+          const { x, y } = map.project(e.place.position)
+          occupied.push({
+            x,
+            y: y + 9,
+            w: zoom >= 4 ? e.place.name.length * 7 + 18 : 22,
+            h: zoom >= 4 ? 43 : 20,
+          })
+        }
+    const next = new Set<HTMLElement>()
+    for (const a of rows) {
+      const { el, kind } = a
+      if (zoom + (w < 600 && kind !== 'sequence' ? 1 : 0) < a.min || zoom > a.max) continue
+      const point = map.project(a.position)
+      const { x, y } = point
+      if (x < 8 || y < 8 || x > w - 8 || y > h - 8) continue
+      if (isGlobe && map.unproject(point).distanceTo(LngLat.convert(a.position)) > 5000) continue
+      const distance = Math.hypot(x - w / 2, y - h / 2)
+      const opacity = isGlobe ? Math.min(1, (disc - distance) / (disc * 0.16)) : 1
+      if (opacity < 0.32) continue
+      const isPrint = kind === 'print'
+      const width = isPrint
+        ? w < 600
+          ? 56
+          : 71
+        : kind === 'sequence'
+          ? 20
+          : a.name.length * (kind === 'ocean' ? 9 : 7.6) + 14
+      const height = isPrint ? (w < 600 ? 59 : 70) : 23
+      const top = isPrint ? y - (w < 600 ? 37 : 46) : y
+      if (x < width / 2 || x > w - width / 2 || top < height / 2 || top > h - height / 2) continue
+      if (!a.photo && x > w - 280 && (top > h - 44 || top < 50)) continue
+      if (isPrint) {
+        const cluster = prints.find(
+          (p) => Math.abs(p.x - x) < width && Math.abs(p.y - top) < height,
+        )
+        if (cluster) {
+          cluster.count++
+          continue
+        }
+        if (prints.length >= limit) continue
+        prints.push({ x, y: top, el, date: String(yearOf(a.photo!.date)), count: 1 })
+        if (el.childElementCount === 1) {
+          const img = new Image()
+          img.alt = ''
+          img.src = photoUrl(a.photo!)
+          el.prepend(img)
+        }
+      } else if (
+        occupied.some(
+          (b) =>
+            Math.abs(x - b.x) < (width + b.w) / 2 &&
+            Math.abs(top - b.y) < (height + b.h) / 2 &&
+            (kind !== 'sequence' || b.w === 20),
+        )
+      )
+        continue
+      occupied.push({ x, y: top, w: width, h: height })
+      next.add(el)
+      if (el.hidden) el.hidden = false
+      el.style.opacity = String(opacity)
+      el.style.transform =
+        'translate(' + x + 'px,' + top + 'px) translate(-50%,-50%) rotate(var(--tilt,0deg))'
+    }
+    for (const el of visible) if (!next.has(el)) el.hidden = true
+    visible = next
+    for (const { el, date, count } of prints) {
+      if (el.lastChild!.textContent !== date) el.lastChild!.textContent = date
+      const badge = count > 1 ? '+' + (count - 1) : undefined
+      if (el.dataset.more !== badge) {
+        if (badge) el.dataset.more = badge
+        else delete el.dataset.more
+      }
+    }
+  }
+  place()
+  map.on('idle', place)
+  map.on('move', place)
+  map.on('resize', place)
+  return () => {
+    map.off('idle', place)
+    map.off('move', place)
+    map.off('resize', place)
+    host.replaceChildren()
+  }
+}

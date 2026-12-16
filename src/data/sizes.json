@@ -1,0 +1,356 @@
+[
+  {
+    "width": 1280,
+    "height": 761,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(232 248 248)"
+  },
+  {
+    "width": 1189,
+    "height": 1440,
+    "thumbWidth": 396,
+    "largeWidth": 2114,
+    "tone": "rgb(248 248 248)"
+  },
+  {
+    "width": 1280,
+    "height": 964,
+    "thumbWidth": 480,
+    "largeWidth": 2040,
+    "tone": "rgb(216 216 232)"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 480,
+    "largeWidth": 2048,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(24 24 24)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(184 200 232)"
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(8 24 24)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(40 56 72)"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(152 152 152)"
+  },
+  {
+    "width": 1280,
+    "height": 662,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 613,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(152 200 248)"
+  },
+  {
+    "width": 1280,
+    "height": 790,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(200 216 232)"
+  },
+  {
+    "width": 994,
+    "height": 1440,
+    "thumbWidth": 331,
+    "largeWidth": 1280,
+    "tone": "rgb(88 136 200)"
+  },
+  {
+    "width": 1280,
+    "height": 975,
+    "thumbWidth": 480,
+    "largeWidth": 2520,
+    "tone": "rgb(248 248 248)"
+  },
+  {
+    "width": 1080,
+    "height": 1440,
+    "thumbWidth": 360,
+    "largeWidth": 1280,
+    "tone": "rgb(168 200 232)"
+  },
+  {
+    "width": 1280,
+    "height": 848,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(152 152 152)"
+  },
+  {
+    "width": 960,
+    "height": 1440,
+    "thumbWidth": 320,
+    "largeWidth": 1365,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 768,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(216 232 248)"
+  },
+  {
+    "width": 1280,
+    "height": 757,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(24 24 24)"
+  },
+  {
+    "width": 1280,
+    "height": 792,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(104 136 200)"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(168 120 88)"
+  },
+  {
+    "width": 1280,
+    "height": 794,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(8 56 104)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(168 232 248)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(200 216 232)"
+  },
+  {
+    "width": 1280,
+    "height": 1208,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 979,
+    "thumbWidth": 480,
+    "tone": "rgb(88 136 232)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "largeWidth": 1610,
+    "tone": "rgb(88 152 232)"
+  },
+  {
+    "width": 1280,
+    "height": 915,
+    "thumbWidth": 480,
+    "tone": "rgb(8 56 88)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 40)"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 480,
+    "tone": "rgb(24 24 40)"
+  },
+  {
+    "width": 1280,
+    "height": 427,
+    "thumbWidth": 480,
+    "tone": "rgb(104 168 216)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(8 24 40)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(120 120 120)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(248 248 248)"
+  },
+  {
+    "width": 1280,
+    "height": 1155,
+    "thumbWidth": 480,
+    "tone": "rgb(8 56 104)"
+  },
+  {
+    "width": 1280,
+    "height": 959,
+    "thumbWidth": 480,
+    "tone": "rgb(232 232 248)"
+  },
+  {
+    "width": 1280,
+    "height": 851,
+    "thumbWidth": 480,
+    "tone": "rgb(200 216 232)"
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 480,
+    "tone": "rgb(136 184 232)"
+  },
+  {
+    "width": 1280,
+    "height": 853,
+    "thumbWidth": 480,
+    "tone": "rgb(24 24 40)"
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "thumbWidth": 480,
+    "tone": "rgb(184 200 216)"
+  },
+  {
+    "width": 1280,
+    "height": 858,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "thumbWidth": 480,
+    "largeWidth": 1600,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 945,
+    "thumbWidth": 480,
+    "tone": "rgb(248 248 248)"
+  },
+  {
+    "width": 1280,
+    "height": 885,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(120 168 232)"
+  },
+  {
+    "width": 1280,
+    "height": 732,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(248 248 248)"
+  },
+  {
+    "width": 1280,
+    "height": 854,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(8 8 8)"
+  },
+  {
+    "width": 1280,
+    "height": 848,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(200 216 232)"
+  },
+  {
+    "width": 1280,
+    "height": 252,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(88 120 152)"
+  },
+  {
+    "width": 1280,
+    "height": 960,
+    "thumbWidth": 480,
+    "largeWidth": 2560,
+    "tone": "rgb(8 24 8)"
+  },
+  {
+    "width": 1280,
+    "height": 640,
+    "thumbWidth": 480,
+    "tone": "rgb(40 72 88)"
+  },
+  {
+    "width": 1280,
+    "height": 854,
+    "thumbWidth": 480,
+    "tone": "rgb(8 40 72)"
+  },
+  {
+    "width": 1280,
+    "height": 718,
+    "thumbWidth": 480,
+    "tone": "rgb(8 8 8)"
+  }
+]
