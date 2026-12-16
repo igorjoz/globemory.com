@@ -14,7 +14,7 @@
   .atlas-time {
     gap: 14px;
   }
-  .living-atlas.atlas-v2 {
+  .photo-atlas.atlas-v2 {
     --panel: 38vw;
   }
   .atlas-time nav button {
@@ -23,7 +23,7 @@
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
   .atlas-v2,
-  .living-atlas.atlas-v2 {
+  .photo-atlas.atlas-v2 {
     --gap: 16px;
     --panel: 100%;
     --bar: 60px;
@@ -37,7 +37,7 @@
     --memory: 54dvh;
   }
   .atlas-v2 .map-frame,
-  .living-atlas.atlas-v2 .map-frame,
+  .photo-atlas.atlas-v2 .map-frame,
   .atlas-v2.reading .map-frame {
     inset: 0 0 var(--memory) 0;
   }
@@ -79,7 +79,7 @@
     box-shadow: none;
   }
   .atlas-v2 .summary,
-  .living-atlas.atlas-v2 .summary {
+  .photo-atlas.atlas-v2 .summary {
     bottom: 0;
     left: var(--gap);
     right: auto;
@@ -270,15 +270,15 @@
     flex-basis: 52px;
     font-size: 11px;
   }
-  .living-atlas .atlas-time nav button {
+  .photo-atlas .atlas-time nav button {
     min-height: 72px;
   }
-  .living-atlas .atlas-time nav img {
+  .photo-atlas .atlas-time nav img {
     height: 31px;
     width: 43px;
     border-width: 2px;
   }
-  .living-atlas .atlas-time [aria-current] img {
+  .photo-atlas .atlas-time [aria-current] img {
     height: 37px;
   }
   .atlas-time .replay,
@@ -402,7 +402,7 @@
 }
 @media (max-width: 380px) {
   .atlas-v2,
-  .living-atlas.atlas-v2 {
+  .photo-atlas.atlas-v2 {
     --gap: 10px;
   }
   .atlas-v2 .trail button {

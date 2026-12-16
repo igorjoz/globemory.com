@@ -290,3 +290,51 @@
     height: 69px;
   }
 }
+
+.choice.signature-atlas {
+  grid-column: 1/-1;
+  background: #173f39;
+  color: #fffaf0;
+}
+.choice.signature-atlas p {
+  color: #dae6df;
+}
+.choice.signature-atlas .mono {
+  color: #ebc69c;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  margin-bottom: 6px;
+}
+.choice.signature-atlas .palette {
+  display: none;
+}
+.choice.signature-atlas a {
+  color: #fffaf0;
+  border-color: #ffffff30;
+}
+.choice.signature-atlas .art {
+  aspect-ratio: 2;
+}
+@media (min-width: 700px) {
+  .lab .intro {
+    padding: 4vh 0;
+  }
+  .choice.signature-atlas {
+    flex-direction: row;
+  }
+  .choice.signature-atlas .art {
+    width: 49%;
+    aspect-ratio: auto;
+    position: relative;
+  }
+  .choice.signature-atlas img {
+    position: absolute;
+    inset: 0;
+  }
+  .choice.signature-atlas .choice-body {
+    padding: clamp(22px, 2.1vw, 38px) 6% 22px 4%;
+  }
+  .choice.signature-atlas h2 {
+    font-size: clamp(30px, 3vw, 48px);
+  }
+}

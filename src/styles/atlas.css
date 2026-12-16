@@ -364,27 +364,27 @@
   margin-left: auto;
   width: 18px;
 }
-.living-atlas h1 {
+.photo-atlas h1 {
   font-style: italic;
 }
-.living-atlas .empty {
+.photo-atlas .empty {
   left: auto;
   right: var(--gap);
   padding-inline: 14px;
 }
-.living-atlas .map-buttons,
-.living-atlas .colors,
-.living-atlas .summary {
+.photo-atlas .map-buttons,
+.photo-atlas .colors,
+.photo-atlas .summary {
   left: var(--gap);
   right: auto;
 }
-.living-atlas.atlas-v2 {
+.photo-atlas.atlas-v2 {
   --panel: clamp(390px, 36vw, 660px);
   --paper: #f6efe3;
   --ink: #2c4843;
   --surface: #fffaf0;
 }
-.living-atlas.atlas-v2.night {
+.photo-atlas.atlas-v2.night {
   --paper: #101d2a;
   --ink: #fcf4e3;
   --surface: #22364a;
@@ -408,10 +408,10 @@
 .night .trail img {
   filter: brightness(0) invert(1);
 }
-.living-atlas.atlas-v2 .map-frame {
+.photo-atlas.atlas-v2 .map-frame {
   inset: 0 calc(var(--panel) - 5vw) 0 0;
 }
-.living-atlas .atlas-sheet {
+.photo-atlas .atlas-sheet {
   left: auto;
   right: var(--gap);
   padding-inline: 16px;
@@ -557,13 +557,13 @@
     0 0 0 3px var(--paper),
     0 0 0 4px var(--accent);
 }
-.living-atlas .atlas-time nav button {
+.photo-atlas .atlas-time nav button {
   min-height: 92px;
   align-content: end;
   gap: 8px;
   padding: 4px;
 }
-.living-atlas .atlas-time nav img {
+.photo-atlas .atlas-time nav img {
   width: clamp(45px, 5vw, 99px);
   height: 46px;
   object-fit: cover;
@@ -571,10 +571,10 @@
   box-shadow: 0 2px 6px #19271820;
   transition: transform 0.25s;
 }
-.living-atlas .atlas-time nav button:hover img {
+.photo-atlas .atlas-time nav button:hover img {
   transform: translateY(-3px);
 }
-.living-atlas .atlas-time [aria-current] img {
+.photo-atlas .atlas-time [aria-current] img {
   height: 59px;
   outline: 1.5px solid var(--accent);
 }

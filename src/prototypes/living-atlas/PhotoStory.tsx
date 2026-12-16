@@ -10,6 +10,7 @@ import { Picture } from '../../components/Memory'
 interface Props {
   trip: Trip
   photo: Photo
+  tilt?: number
   origin: DOMRect
   close: () => void
   locate: (p: Photo) => void
@@ -53,7 +54,7 @@ function StoryPhoto({ photo, open }: { photo: Photo; open: () => void }) {
     </button>
   )
 }
-export function PhotoStory({ trip, photo, origin, close, locate, open }: Props) {
+export function PhotoStory({ trip, photo, origin, tilt, close, locate, open }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const reduced = useReducedMotion()
   const [leaving, setLeaving] = useState(false)
@@ -66,7 +67,7 @@ export function PhotoStory({ trip, photo, origin, close, locate, open }: Props) 
     y: origin.top,
     width: origin.width,
     height: origin.height,
-    rotate: innerWidth < 680 ? -2 : 3,
+    rotate: tilt ?? (innerWidth < 680 ? -2 : 3),
     borderWidth: 10,
   }
   const [viewport, setViewport] = useState(() => ({ width: innerWidth, height: innerHeight }))
@@ -144,7 +145,7 @@ export function PhotoStory({ trip, photo, origin, close, locate, open }: Props) 
       </motion.div>
       <button className="story-exit" onClick={exit}>
         <ArrowLeft size={17} />
-        Back to world
+        {tilt === undefined ? 'Back to world' : 'Back to atlas'}
       </button>
       {ready && (reduced || expanded) && !leaving && (
         <article className="story-pages">

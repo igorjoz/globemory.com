@@ -25,7 +25,7 @@ test('lab preference, comparison and routes', async ({ page }) => {
   await page.reload()
   await expect(favorite).toHaveAttribute('aria-pressed', 'true')
   await button(page, 'Compare designs').click()
-  await expect(page.locator('dialog a')).toHaveCount(4)
+  await expect(page.locator('dialog a')).toHaveCount(themes.length)
   await page.keyboard.press('Escape')
   for (const slug of themes)
     await expect(page.getByLabel('Open ' + directions[slug].name)).toHaveAttribute(

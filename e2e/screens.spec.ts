@@ -23,7 +23,7 @@ for (const slug of ['design-lab', ...themes])
       [390, 844],
       [768, 1024],
       [1920, 1080],
-      ...(['modern-atlas', 'living-atlas'].includes(slug)
+      ...(['modern-atlas', 'living-atlas', 'signature-atlas'].includes(slug)
         ? [
             [1280, 800],
             [360, 800],
@@ -34,7 +34,7 @@ for (const slug of ['design-lab', ...themes])
       await page.waitForTimeout(lab ? 600 : 2500)
       const target = 'docs/screenshots/' + slug + '/' + width + 'x' + height
       await page.screenshot({ path: target + '.jpg', quality: 90, fullPage: lab })
-      if (slug === 'living-atlas' && width === 1440) {
+      if ((slug === 'living-atlas' || slug === 'signature-atlas') && width === 1440) {
         await page.getByLabel('Dark mode').click()
         await page.waitForTimeout(900)
         await page.screenshot({ path: target + '-night.jpg', quality: 90 })

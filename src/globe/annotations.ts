@@ -1,6 +1,7 @@
 import { LngLat } from 'maplibre-gl'
 import type { Map as WorldMap } from 'maplibre-gl'
 import type { Coordinates, Photo } from '../domain/model'
+import { capabilities } from '../domain/signature'
 import { photoUrl, yearOf } from '../domain/history'
 import labels from './labels.json'
 import capitals from './capitals.json'
@@ -71,9 +72,12 @@ const typography: Annotation[] = [
 ]
 function candidates(scene: Scene) {
   const entries = scene.trips.flatMap((t) => t.entries)
-  if (scene.theme === 'modern-atlas') {
+  const { geographicLabels, photoMarkers } = capabilities(scene.theme)
+  const combined = geographicLabels && photoMarkers
+  const rows: Annotation[] = []
+  if (geographicLabels) {
     const stops = scene.country ? [] : (scene.selected?.entries ?? [])
-    return [
+    rows.push(
       ...stops.map(({ place, photo }, i): Annotation => ({
         kind: 'sequence',
         name: String(i + 1),
@@ -82,17 +86,24 @@ function candidates(scene: Scene) {
         max: 11,
         photo,
       })),
-      ...typography,
-    ]
+    )
   }
-  if (scene.theme !== 'living-atlas') return []
-  const photos = [
-    scene.pin,
-    ...scene.trips.map((t) => t.cover).reverse(),
-    ...entries.map((e) => e.photo),
-  ]
+  if (!photoMarkers || scene.showPhotos === false)
+    return geographicLabels ? [...rows, ...typography] : []
+  const covers = scene.trips
+    .map((t) =>
+      !scene.country || t.cover.place.country.code === scene.country
+        ? t.cover
+        : t.entries.find((e) => e.place.country.code === scene.country)?.photo,
+    )
+    .reverse()
+  const photos = scene.country
+    ? covers
+    : combined && scene.level !== 'world'
+      ? [scene.pin]
+      : [scene.pin, ...covers, ...(combined ? [] : entries.map((e) => e.photo))]
   const seen = new Set<string>()
-  return photos.flatMap((photo): Annotation[] => {
+  const prints = photos.flatMap((photo): Annotation[] => {
     if (!photo || seen.has(photo.id)) return []
     seen.add(photo.id)
     return [
@@ -100,12 +111,13 @@ function candidates(scene: Scene) {
         kind: 'print',
         name: photo.place.name,
         position: photo.place.position,
-        min: 0,
+        min: combined && !scene.country && photo !== scene.pin ? 3 : 0,
         max: 11,
         photo,
       },
     ]
   })
+  return [...rows, ...prints, ...(geographicLabels ? typography : [])]
 }
 
 export function mountAnnotations(
@@ -152,11 +164,13 @@ export function mountAnnotations(
     const cos = Math.cos((map.getCenter().lat * Math.PI) / 180)
     const radius = (512 * 2 ** zoom) / (2 * Math.PI * cos)
     const disc = radius / Math.sqrt(1 + (2 * radius) / (h * 1.5))
-    const limit = w < 600 ? 3 : 6
+    const combined = scene.theme === 'signature-atlas'
+    const limit = w < 600 ? 3 : combined ? 4 : 6
     const prints: { x: number; y: number; el: HTMLElement; date: string; count: number }[] = []
-    if (scene.theme === 'modern-atlas')
+    if (capabilities(scene.theme).geographicLabels)
       for (const t of scene.trips)
         for (const e of t.entries) {
+          if (scene.country && e.place.country.code !== scene.country) continue
           const { x, y } = map.project(e.place.position)
           occupied.push({
             x,
@@ -168,7 +182,7 @@ export function mountAnnotations(
     const next = new Set<HTMLElement>()
     for (const a of rows) {
       const { el, kind } = a
-      if (zoom + (w < 600 && kind !== 'sequence' ? 1 : 0) < a.min || zoom > a.max) continue
+      if (zoom + (w < 600 && !a.photo ? 1 : 0) < a.min || zoom > a.max) continue
       const point = map.project(a.position)
       const { x, y } = point
       if (x < 8 || y < 8 || x > w - 8 || y > h - 8) continue
@@ -185,7 +199,8 @@ export function mountAnnotations(
           ? 20
           : a.name.length * (kind === 'ocean' ? 9 : 7.6) + 14
       const height = isPrint ? (w < 600 ? 59 : 70) : 23
-      const top = isPrint ? y - (w < 600 ? 37 : 46) : y
+      const offset = (w < 600 ? 37 : 46) + (combined ? 8 : 0)
+      const top = isPrint ? y - offset : y
       if (x < width / 2 || x > w - width / 2 || top < height / 2 || top > h - height / 2) continue
       if (!a.photo && x > w - 280 && (top > h - 44 || top < 50)) continue
       if (isPrint) {
@@ -197,6 +212,16 @@ export function mountAnnotations(
           continue
         }
         if (prints.length >= limit) continue
+        if (
+          combined &&
+          occupied.some(
+            (b) =>
+              Math.abs(x - b.x) < (width + b.w) / 2 &&
+              Math.abs(top - b.y) < (height + b.h) / 2 &&
+              (b.w === 20 || (zoom >= 3.7 && a.photo !== scene.pin)),
+          )
+        )
+          continue
         prints.push({ x, y: top, el, date: String(yearOf(a.photo!.date)), count: 1 })
         if (el.childElementCount === 1) {
           const img = new Image()

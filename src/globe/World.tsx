@@ -6,6 +6,7 @@ import { useReducedMotion } from 'motion/react'
 import { style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
+import { capabilities } from '../domain/signature'
 import { routeCamera } from '../domain/camera'
 import type { Camera, Coordinates, Photo, Trip, PrototypeTheme } from '../domain/model'
 
@@ -35,14 +36,14 @@ interface Hint {
   photo?: Photo
   trip?: Trip
 }
-function overview(map: WorldMap, flat: boolean): Camera {
+function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
   const target = Math.min(
     w * 0.45,
     h *
       (map.getContainer().closest('.cinematic-earth:not(.reading)')
         ? 0.49
-        : map.getContainer().closest('.living-atlas,.modern-atlas')
+        : map.getContainer().closest('.photo-atlas,.modern-atlas')
           ? 0.463
           : 0.442),
   )
@@ -54,7 +55,12 @@ function overview(map: WorldMap, flat: boolean): Camera {
       ? Math.min(w, h * 1.65) / 512
       : (radius * Math.cos((36 * Math.PI) / 180) * 2 * Math.PI) / 512,
   )
-  return { center: flat ? [0, 10] : [12, 36], zoom }
+  return {
+    center: flat
+      ? [0, 10]
+      : [photo && Math.abs(photo.place.position[0] - 12) > 48 ? photo.place.position[0] : 12, 36],
+    zoom,
+  }
 }
 export function World({ ref, scene, flat, choose, failed, country, interrupt }: Props) {
   const annotations = useRef<HTMLDivElement>(null)
@@ -63,6 +69,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
   const [error, setError] = useState(false)
   const [hint, setHint] = useState<Hint>()
   const reduced = useReducedMotion()
+  const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
   const callbacks = useRef({ choose, failed, country, interrupt })
   useEffect(() => {
@@ -101,7 +108,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       return
     }
     world.touchZoomRotate.disableRotation()
-    world.jumpTo(overview(world, false))
+    world.jumpTo(overview(world, false, openingPhoto.current))
     world.on('error', (event) => {
       // Optional tiles can fail without making the journal or vector globe unusable.
       if (
@@ -136,7 +143,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       // A detached map can receive one last observer notification.
       if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
       map.resize()
-      if (home.current) map.jumpTo(overview(map, flat))
+      if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
     }
     const observer = new ResizeObserver(resize)
     observer.observe(container)
@@ -271,10 +278,18 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
           map.getContainer().clientWidth,
           map.getContainer().clientHeight,
         )
-        const zoom = theme === 'modern-atlas' ? frame.zoom : theme === 'living-atlas' ? 4 : 2.6
+        const zoom = capabilities(theme).countryNavigation
+          ? frame.zoom
+          : theme === 'living-atlas'
+            ? 4
+            : 2.6
         const duration = reduced ? 0 : Math.min(2200, 800 + distance * 14) / speed
         map.stop()
-        map.flyTo({ center: theme === 'modern-atlas' ? frame.center : destination, zoom, duration })
+        map.flyTo({
+          center: capabilities(theme).countryNavigation ? frame.center : destination,
+          zoom,
+          duration,
+        })
         if (map.isMoving()) await map.once('moveend')
       },
       zoom(step) {
@@ -284,7 +299,8 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       },
       reset() {
         home.current = true
-        if (map) map.easeTo({ ...overview(map, flat), duration: reduced ? 0 : 900 })
+        if (map)
+          map.easeTo({ ...overview(map, flat, openingPhoto.current), duration: reduced ? 0 : 900 })
       },
       read() {
         return map ? { center: map.getCenter().toArray(), zoom: map.getZoom() } : undefined

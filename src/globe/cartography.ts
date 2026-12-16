@@ -1,10 +1,10 @@
 import type { Map as WorldMap, GeoJSONSource } from 'maplibre-gl'
+import { capabilities } from '../domain/signature'
 import { showTerrain } from './terrain'
 import type { Scene } from './layers'
 
 export function cartography(map: WorldMap, scene: Scene) {
-  const modern = scene.theme === 'modern-atlas'
-  const living = scene.theme === 'living-atlas'
+  const { shadedRelief: modern, blueHour: living } = capabilities(scene.theme)
   const illuminated = scene.theme === 'cinematic-earth' || (living && scene.dark)
   const lights = map.getSource<GeoJSONSource>('lights')!
   if (illuminated && typeof lights.serialize().data !== 'string') lights.setData('/geo/lights.json')
@@ -50,9 +50,13 @@ export function cartography(map: WorldMap, scene: Scene) {
         name === 'ocean' ? 'land' : 'lakes',
       )
     }
-    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', modern ? 'visible' : 'none')
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, 'visibility', modern ? 'visible' : 'none')
+      map.setPaintProperty(id, 'raster-brightness-max', scene.dark ? 0.34 : 1)
+      map.setPaintProperty(id, 'raster-hue-rotate', scene.dark && name === 'land' ? 160 : 0)
+    }
   }
-  showTerrain(map, modern && !scene.country ? scene.selected?.id : undefined)
+  showTerrain(map, modern && !scene.country ? scene.selected?.id : undefined, scene.dark)
   const coast = map.getSource<GeoJSONSource>('countries')!
   const refine = () => {
     if (modern && map.getZoom() >= 4.5 && coast.serialize().data === '/geo/countries.json')

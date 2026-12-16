@@ -55,6 +55,7 @@ const palettes: Record<PrototypeTheme, string[]> = {
   'modern-atlas': ['#26795E', '#559B80', '#88B19C', '#a8bfa9', '#bacbbc'],
   'cinematic-earth': ['#48d9c6', '#41b5ad', '#408f99', '#42748a', '#486482'],
   'expedition-journal': ['#344d40', '#567754', '#74936d', '#92a77a', '#b0bc92'],
+  'signature-atlas': ['#226055', '#498875', '#72a392', '#92b2a1', '#b6c8ad'],
   'living-atlas': ['#27645d', '#478477', '#679d8b', '#8cb1a3', '#b2c7af'],
 }
 const years = [

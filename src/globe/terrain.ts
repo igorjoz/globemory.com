@@ -25,7 +25,7 @@ export function routeSheet(id: string) {
   return { url: '/geo/routes/' + id + '.webp', coordinates, project, z }
 }
 
-export function showTerrain(map: WorldMap, id?: string) {
+export function showTerrain(map: WorldMap, id?: string, dark = false) {
   const sheet = id ? routeSheet(id) : undefined
   const key = 'route-relief'
   const source = map.getSource<ImageSource>(key)
@@ -42,6 +42,7 @@ export function showTerrain(map: WorldMap, id?: string) {
     if (current.type === 'image' && current.url !== url) source.updateImage({ url, coordinates })
     map.setLayoutProperty(key, 'visibility', 'visible')
   }
+  map.setPaintProperty(key, 'raster-brightness-max', dark ? 0.42 : 1)
   const start = Math.max(5, z - 3)
   map.setPaintProperty(key, 'raster-opacity', [
     'interpolate',

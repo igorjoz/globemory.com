@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { readFile, readdir } from 'node:fs/promises'
+import { relative, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../dist/', import.meta.url))
+const host = 'globemory.com'
+const routes = [
+  'modern-atlas',
+  'cinematic-earth',
+  'expedition-journal',
+  'living-atlas',
+  'signature-atlas',
+]
+const get = (path, scheme = 'https') =>
+  fetch(scheme + '://' + host + path, { redirect: 'manual', signal: AbortSignal.timeout(20000) })
+const index = await readFile(join(root, 'index.html'))
+for (const path of [
+  '/',
+  '/index.html',
+  ...routes.flatMap((route) => ['/' + route, '/' + route + '/']),
+]) {
+  const response = await get(path)
+  assert.equal(response.status, 200, path)
+  assert.match(response.headers.get('cache-control') ?? '', /no-cache/, path)
+  assert.ok(index.equals(Buffer.from(await response.arrayBuffer())), path)
+}
+
+const redirect = await get('/signature-atlas', 'http')
+assert.equal(redirect.status, 308)
+assert.equal(redirect.headers.get('location'), 'https://' + host + '/signature-atlas')
+assert.equal((await get('/assets/nonexistent.js')).status, 404)
+
+const entries = await readdir(root, { recursive: true, withFileTypes: true })
+const files = entries
+  .filter((entry) => entry.isFile())
+  .map((entry) => {
+    const local = join(entry.parentPath, entry.name)
+    return { local, path: '/' + relative(root, local) }
+  })
+files.push({
+  local: fileURLToPath(new URL('../ASSET_CREDITS.md', import.meta.url)),
+  path: '/ASSET_CREDITS.md',
+})
+const count = files.length
+async function verifyFiles() {
+  while (files.length) {
+    const { path, local } = files.pop()
+    const [expected, response] = await Promise.all([readFile(local), get(path)])
+    assert.equal(response.status, 200, path)
+    if (path.startsWith('/assets/'))
+      assert.match(response.headers.get('cache-control') ?? '', /immutable/, path)
+    assert.ok(expected.equals(Buffer.from(await response.arrayBuffer())), path)
+  }
+}
+await Promise.all(Array.from({ length: 4 }, verifyFiles))
+console.log(
+  'Verified ' +
+    count +
+    ' files, the lab, ' +
+    routes.length +
+    ' prototype routes, HTTP redirect and missing asset handling.',
+)
