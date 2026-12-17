@@ -87,7 +87,13 @@ const country = () =>
 const id = () => uuid('id').primaryKey().defaultRandom()
 export const marks = pgTable(
   'visited_countries',
-  { userId: owner(), code: country(), year: integer('year') },
+  {
+    userId: owner(),
+    code: country(),
+    year: integer('year'),
+    years: integer('years').array().notNull().default([]),
+    version: uuid('version').defaultRandom().notNull(),
+  },
   (t) => [
     primaryKey({ columns: [t.userId, t.code] }),
     check('year_range', sql`${t.year} between 1 and 9999`),

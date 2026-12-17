@@ -3,7 +3,15 @@ import { LocateFixed, Minus, Plus } from 'lucide-react'
 import { World, type Controls } from './World'
 import type { Scene } from './layers'
 
-export default function StartGlobe({ dark }: { dark: boolean }) {
+export default function StartGlobe({
+  dark,
+  countryColors,
+  mark,
+}: {
+  dark: boolean
+  countryColors?: ReadonlyMap<string, string>
+  mark?: (code: string) => void
+}) {
   const ref = useRef<Controls>(null)
   const [failed, setFailed] = useState(false)
   const scene = useMemo<Scene>(
@@ -27,7 +35,14 @@ export default function StartGlobe({ dark }: { dark: boolean }) {
     )
   return (
     <>
-      <World ref={ref} scene={scene} flat={false} failed={() => setFailed(true)} />
+      <World
+        countryColors={countryColors}
+        mark={mark}
+        ref={ref}
+        scene={scene}
+        flat={false}
+        failed={() => setFailed(true)}
+      />
       <div className="start-zoom">
         <button aria-label="Zoom in" onClick={() => ref.current?.zoom(1)}>
           <Plus />

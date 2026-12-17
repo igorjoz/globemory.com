@@ -8,6 +8,20 @@
       "when": 1797536010208,
       "tag": "0000_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797540989919,
+      "tag": "0001_country_years",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797545129547,
+      "tag": "0002_country_boundaries",
+      "breakpoints": true
     }
   ]
 }

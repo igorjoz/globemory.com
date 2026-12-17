@@ -1,11 +1,30 @@
 import { and, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import type { UserTrip, VisitedCountry } from '../src/domain/journal.js'
+import type { UserTrip } from '../src/domain/journal.js'
 import { countries, marks, trips, stops, photos } from './schema.js'
 import type { Database } from './db.js'
 
 const code = z.string().regex(/^[A-Z]{3}$/)
+const visitYear = z
+  .number()
+  .int()
+  .min(1)
+  .refine((year) => year <= new Date().getUTCFullYear())
+const markInput = z.union([
+  z.strictObject({
+    years: z.array(visitYear).refine((years) => new Set(years).size === years.length),
+  }),
+  z.strictObject({ year: visitYear.optional() }),
+])
+const singleYear = sql`cardinality(${marks.years}) <= 1`
+const changed = () => Object.assign(Error('Country mark changed'), { statusCode: 412 })
+function matchVersion(req: FastifyRequest) {
+  const match = req.headers['if-match']
+  if (match === undefined) return
+  if (!match.startsWith('"') || !match.endsWith('"')) throw invalid()
+  return z.uuid().parse(match.slice(1, -1))
+}
 const label = z.string().trim().min(1).max(200)
 const date = z.iso.date().refine((value) => !value.startsWith('0000'))
 const tripInput = z
@@ -139,35 +158,58 @@ export function journalRoutes(
   app.addHook('preHandler', async (req) => {
     req.owner = await authorize(req)
   })
+  app.get('/countries', () => db.select().from(countries).orderBy(countries.name))
   app.get('/country-marks', async (req) => {
     const rows = await db
-      .select({ country: getTableColumns(countries), year: marks.year })
+      .select({ country: getTableColumns(countries), years: marks.years, version: marks.version })
       .from(marks)
       .innerJoin(countries, eq(marks.code, countries.code))
       .where(eq(marks.userId, req.owner))
       .orderBy(countries.name)
-    return rows.map(({ country, year }): VisitedCountry => ({ country, year: year ?? undefined }))
+    return rows.map((mark) => ({ ...mark, year: mark.years.at(-1) }))
   })
-  app.put('/country-marks/:code', async (req) => {
+  app.put('/country-marks/:code', async (req, reply) => {
     const { code: key } = z.object({ code }).parse(req.params)
-    const { year = null } = z
-      .strictObject({ year: z.number().int().min(1).max(9999).optional() })
-      .parse(req.body)
+    const input = markInput.parse(req.body)
+    const legacy = !('years' in input)
+    const years = legacy ? (input.year ? [input.year] : []) : input.years.sort((a, b) => a - b)
+    const year = years.at(-1) ?? null
+    const version = matchVersion(req)
     const [country] = await db.select().from(countries).where(eq(countries.code, key))
     if (!country) throw invalid()
-    await db
-      .insert(marks)
-      .values({ userId: req.owner, code: key, year })
-      .onConflictDoUpdate({ target: [marks.userId, marks.code], set: { year } })
-    return { country, year: year ?? undefined }
+    const values = { year, years, version: sql<string>`gen_random_uuid()` }
+    const owned = and(eq(marks.userId, req.owner), eq(marks.code, key))
+    // A stale update must never recreate a mark deleted by another device.
+    const insert = db.insert(marks).values({ userId: req.owner, code: key, year, years })
+    const write = version
+      ? db
+          .update(marks)
+          .set(values)
+          .where(and(owned, eq(marks.version, version), legacy ? singleYear : undefined))
+      : legacy
+        ? insert.onConflictDoUpdate({
+            target: [marks.userId, marks.code],
+            set: values,
+            setWhere: singleYear,
+          })
+        : insert.onConflictDoNothing()
+    const [saved] = await write.returning()
+    if (!saved) throw changed()
+    reply.header('ETag', '"' + saved.version + '"')
+    return { country, years, year: year ?? undefined, version: saved.version }
   })
   app.delete('/country-marks/:code', async (req, reply) => {
     const { code: key } = z.object({ code }).parse(req.params)
+    const version = matchVersion(req)
+    const owned = and(eq(marks.userId, req.owner), eq(marks.code, key))
     const deleted = await db
       .delete(marks)
-      .where(and(eq(marks.userId, req.owner), eq(marks.code, key)))
+      .where(and(owned, version ? eq(marks.version, version) : singleYear))
       .returning()
-    if (!deleted.length) throw missing()
+    if (!deleted.length) {
+      if (version || (await db.select().from(marks).where(owned)).length) throw changed()
+      throw missing()
+    }
     reply.code(204).send()
   })
   const tripId = (req: FastifyRequest) => z.object({ id: z.uuid() }).parse(req.params).id

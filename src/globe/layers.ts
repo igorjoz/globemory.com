@@ -374,3 +374,35 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
     map.off('zoom', visibility)
   }
 }
+
+// A mark changes only the wash above the relief, without recreating annotations or routes.
+export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) {
+  if (!colors?.size) {
+    if (map.getLayer('visited')) map.removeLayer('visited')
+    return
+  }
+  const [one, ...others] = colors
+  const fill: ExpressionSpecification = [
+    'match',
+    ['get', 'code'],
+    one[0],
+    one[1],
+    ...others.flat(),
+    'transparent',
+  ]
+  if (map.getLayer('visited')) map.setPaintProperty('visited', 'fill-color', fill)
+  else
+    map.addLayer(
+      {
+        id: 'visited',
+        source: 'countries',
+        type: 'fill',
+        paint: {
+          'fill-color': fill,
+          'fill-opacity': 0.78,
+          'fill-color-transition': { duration: 120 },
+        },
+      },
+      'border',
+    )
+}

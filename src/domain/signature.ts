@@ -43,7 +43,7 @@ export function surprise(trips: Trip[], current?: string, random = Math.random) 
   return pool[Math.floor(random() * pool.length)] ?? trips[0]
 }
 
-function normalized(text: string) {
+export function normalized(text: string) {
   return text
     .toLowerCase()
     .normalize('NFD')

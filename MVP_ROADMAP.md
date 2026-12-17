@@ -7,8 +7,9 @@
 ## Plan prac
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
-- [ ] **2. Konta i zapis** — wdrożone na globemory.com. Aktywacja konta potwierdzona. Pozostały próby nowych wiadomości i odczytu na telefonie.
-- [ ] **3. Odwiedzone kraje** — pokolorować swój globus w kilkanaście kliknięć.
+- [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
+  - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
+- [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
 - [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
@@ -36,10 +37,9 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Sprawdzić izolację dwóch kont przez API i widoczność podróży w dwóch sesjach przeglądarki. Rozszerzać testy przy każdej nowej operacji na danych.
 - [x] Wdrożyć frontend, API i PostgreSQL na globemory.com. Sprawdzić przez HTTPS działanie demo i ochronę prywatnych danych.
 - [x] Skonfigurować [SMTP i listę testerów](deploy/README.md#private-configuration). Potwierdzić połączenie TLS i logowanie do Titan z działającego kontenera API.
-- [x] Potwierdzić odbiór dotychczasowej wiadomości aktywacyjnej i aktywację konta na globemory.com.
-- [ ] Przeprowadzić [próbę na komputerze i fizycznym telefonie](ARCHITECTURE.md#two-device-check) na globemory.com.
+- [x] Sprawdzić na globemory.com rejestrację, aktywację konta, logowanie i reset hasła na komputerze i telefonie.
 
-**Warunek ukończenia** — użytkownik widzi ten sam testowy wpis na komputerze i telefonie po ponownym zalogowaniu. Drugi użytkownik nie może go odczytać, zmienić ani usunąć, również przez bezpośrednie wywołanie API.
+**Warunek ukończenia** — użytkownik może założyć konto, zalogować się i odzyskać dostęp. API trwale zapisuje wpisy i uniemożliwia innym użytkownikom ich odczyt, zmianę oraz usunięcie.
 
 ### Etap 2.1. Wiadomości i aktywacja jednym kliknięciem
 
@@ -47,13 +47,19 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Po kliknięciu linku automatycznie potwierdzić adres i otworzyć logowanie bez dodatkowego przycisku i bez tworzenia sesji.
 - [x] Pokazać adres odbiorcy, możliwość jego poprawienia i odliczanie do ponownej wysyłki. Dodać podgląd hasła i sprawdzanie zgodności obu pól przy resecie.
 - [x] Sprawdzić w Mailpit i Playwright treść wiadomości, aktywację, ponowne otwarcie linku, błąd sieci i reset hasła.
-- [ ] Sprawdzić dostarczenie i wygląd obu nowych wiadomości w Titan Webmail i Gmailu. Potwierdzić na globemory.com przejście z linku aktywacyjnego do logowania i odzyskanie dostępu przez reset hasła.
+- [x] Potwierdzić odbiór obu nowych wiadomości, aktywację konta i odzyskanie dostępu przez reset hasła na globemory.com.
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
-- Umożliwić wybór wielu krajów z wyszukiwanej listy oraz bezpośrednio na globusie. Rok wizyty jest opcjonalny.
-- Po zapisaniu od razu odświeżyć kolory i liczniki krajów oraz kontynentów. Umożliwić poprawienie roku i cofnięcie oznaczenia.
-- Pokazywać wpisy bez daty w widoku całej historii. Na osi czasu umieszczać tylko wpisy ze znanym rokiem. Nie przypisywać fikcyjnych dat ani zdjęć.
+[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. „Dodaj podróż” pozostaje podglądem do etapu 4.
+
+- [x] Udostępnić tryb „Mark countries” z wyszukiwaniem po nazwie i kodzie, wyborem na globusie i automatycznym zapisem.
+- [x] Pozwolić dodać, poprawić i usunąć wiele lat wizyt. Usunięcie ostatniego roku pozostawia kraj oznaczony. Cofnięcie ręcznego oznaczenia zachowuje podróże.
+- [x] Aktualizować kolory i liczniki po każdej zmianie. Każdy kraj liczyć raz, uwzględniając również przystanki podróży.
+- [x] Pokazać całą historię oraz wybrane lata. Kolor zielony zależy od ostatniej znanej wizyty, a bursztynowy oznacza brak roku. Nie tworzyć fikcyjnych dat ani zdjęć.
+- [x] Sprawdzić w Playwright zapis, odświeżenie, dwie sesje, konflikt zmian, ponowienie zapisu oraz pełną obsługę listy bez WebGL.
+- [x] Wdrożyć migrację, API i frontend na globemory.com. Sprawdzić dostępność aplikacji oraz ochronę prywatnych danych przez HTTPS.
+- [x] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-check) na koncie testowym na globemory.com z fizycznym telefonem i zmierzyć czas zaznaczenia pięciu krajów.
 
 **Warunek ukończenia** — użytkownik zaznacza pięć krajów, podaje rok dla dwóch, odświeża stronę i nadal widzi pięć krajów. Po wybraniu konkretnego roku widzi wyłącznie pasujące wizyty. Całą operację może wykonać także bez WebGL.
 

@@ -2,7 +2,7 @@
 
 Every journey leaves a trace.
 
-Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Country and trip editing controls remain previews. The API supports durable journal entries.
+Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** remains a preview.
 
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
@@ -23,6 +23,14 @@ Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Regis
 | [Home](http://127.0.0.1:5173/) | [Preview](docs/screenshots/home/1440x900.jpg) | [Preview](docs/screenshots/home/390x844.jpg) |
 | [Demo](http://127.0.0.1:5173/demo) | [Preview](docs/screenshots/demo/1440x900.jpg) | [Preview](docs/screenshots/demo/390x844.jpg) |
 | [My atlas](http://127.0.0.1:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
+| Mark countries | [Preview](docs/screenshots/mark-countries/1440x900.jpg) | [Preview](docs/screenshots/mark-countries/390x844.jpg) |
+| Your travels | [Preview](docs/screenshots/my-travels/1440x900.jpg) | [Preview](docs/screenshots/my-travels/390x844.jpg) |
+
+## Record visits
+
+Choose **Mark countries**, then tap countries on the globe or search by name or three-letter map code. **Visited** narrows the list to your selections and journeys. Tap a marked country again to add, change or remove years. Clear all its years to keep an undated mark. **Remove country** clears only the manual mark. **Done** returns to the atlas after the last write succeeds.
+
+**All time** counts each country or territory once across manual marks and journey stops. Amber indicates an unknown year. Green fades with time since the most recent known visit. Select a year to show just those visits. Search, editing, counts and year selection also work without WebGL.
 
 Use the [Design Lab](http://127.0.0.1:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 
