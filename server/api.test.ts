@@ -103,7 +103,7 @@ describe('two private journals', () => {
     const catalog = '/api/v1/countries'
     expect((await request('', catalog)).statusCode).toBe(401)
     const rows = (await request(a, catalog)).json()
-    expect(rows).toHaveLength(242)
+    expect(rows).toHaveLength(240)
     expect(rows).toContainEqual({ code: 'POL', name: 'Poland', continent: 'Europe' })
     const url = marks + '/POL'
     const change = (cookie: string, version: string, years?: number[]) =>

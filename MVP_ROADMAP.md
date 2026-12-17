@@ -51,7 +51,7 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
-[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 242 krajów i terytoriów. „Dodaj podróż” pozostaje podglądem do etapu 4.
+[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. „Dodaj podróż” pozostaje podglądem do etapu 4.
 
 - [x] Udostępnić tryb „Mark countries” z wyszukiwaniem po nazwie i kodzie, wyborem na globusie i automatycznym zapisem.
 - [x] Pozwolić dodać, poprawić i usunąć wiele lat wizyt. Usunięcie ostatniego roku pozostawia kraj oznaczony. Cofnięcie ręcznego oznaczenia zachowuje podróże.
