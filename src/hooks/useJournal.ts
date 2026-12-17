@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 type Result<T> = { status: 'ready'; data: T } | { status: 'error' }
 
@@ -22,9 +22,9 @@ export function useJournal<T>(read: () => Promise<T>) {
   const [result, setResult] = useState<Result<T>>()
   const [attempt, setAttempt] = useState(0)
   useEffect(() => requestJournal(read, setResult), [read, attempt])
-  function retry() {
+  const retry = useCallback(() => {
     setResult(undefined)
     setAttempt((value) => value + 1)
-  }
+  }, [])
   return { result, retry }
 }

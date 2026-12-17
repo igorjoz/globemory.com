@@ -1,0 +1,194 @@
+.account-form {
+  max-width: 410px;
+  margin-block: 24px;
+}
+.account-form h1 {
+  font-size: clamp(38px, 4.2vw, 66px);
+  text-wrap: balance;
+}
+.account-form .mono {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-form p {
+  margin-top: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.account-form form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.account-form label {
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.account-form small {
+  font-weight: 400;
+}
+.account-form input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.account-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.account-form [role='alert'] {
+  color: var(--accent);
+}
+.account-form form p {
+  margin: 0;
+  text-align: left;
+}
+.account-form .start-primary,
+.start-preview button.start-primary {
+  display: flex;
+  align-items: center;
+}
+.account-links {
+  display: flex;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.account-links :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.account-email {
+  overflow-wrap: anywhere;
+  font-size: clamp(22px, 4vw, 30px);
+}
+.personal-list {
+  max-height: 30svh;
+  overflow: auto;
+  max-width: 440px;
+  margin-top: 20px;
+  text-align: left;
+}
+.personal-list li {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.personal-list small {
+  display: block;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 540px) {
+  .account-form {
+    margin: 0 auto;
+    width: min(90vw, 410px);
+    text-align: left;
+  }
+  .account-form .mono {
+    display: flex;
+    margin-bottom: 12px;
+  }
+  .account-form h1 {
+    font-size: clamp(34px, 9vw, 50px);
+  }
+  .account-page .start-spread {
+    gap: 12px;
+  }
+  .account-page .start-map {
+    height: clamp(134px, 24svh, 260px);
+    min-height: 0;
+  }
+  .account-page .start-copy {
+    width: 100%;
+  }
+  .account-page .start-map .start-zoom {
+    display: none;
+  }
+  .account-form form {
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .account-form .start-primary {
+    width: 100%;
+    min-height: 48px;
+  }
+  .account-form p {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .account-button span {
+    display: none;
+  }
+  .start-header .account-button svg {
+    display: block;
+  }
+  .personal-list {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 450px) {
+  .start-header {
+    gap: 10px;
+  }
+  .start-header .start-guide {
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+    min-width: 32px;
+  }
+  .start-header .start-guide svg {
+    display: block;
+  }
+}
+@media (max-width: 355px) {
+  .start-header {
+    gap: 4px;
+  }
+  .start-header .start-logo {
+    font-size: 18px;
+  }
+  .start-header .start-logo img {
+    width: 24px;
+  }
+}
+
+.atlas-owner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.atlas-owner .mono {
+  margin: 0;
+}
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 13px;
+}
+.account-button:hover {
+  border-color: currentColor;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 540px) {
+  .atlas-owner {
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+}

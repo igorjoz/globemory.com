@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  const response = await page.request.post('/api/auth/sign-in/email', {
+    data: { email: 'alice@example.test', password: 'screenshots-only' },
+    headers: { Origin: 'http://127.0.0.1:4173' },
+  })
+  expect(response.status()).toBe(200)
+})
 async function withoutWebGL(page: Page) {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null

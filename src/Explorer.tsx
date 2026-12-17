@@ -452,7 +452,7 @@ function Experience({
           )}
         </div>
         {demo && (
-          <Link className="create-globe" to="/atlas">
+          <Link className="create-globe" to="/register">
             Create my globe <ArrowRight size={16} />
           </Link>
         )}

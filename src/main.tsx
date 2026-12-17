@@ -18,6 +18,11 @@ createRoot(document.getElementById('root')!).render(
       <Suspense fallback={<JournalStatus />}>
         <Routes>
           <Route path="/" element={<Start />} />
+          {(
+            ['register', 'login', 'verify-email', 'forgot-password', 'reset-password'] as const
+          ).map((screen) => (
+            <Route key={screen} path={'/' + screen} element={<Start screen={screen} />} />
+          ))}
           <Route path="/atlas" element={<Start atlas />} />
           <Route path="/demo" element={<Explorer key="demo" demo />} />
           <Route path="/design-lab" element={<Lab />} />
