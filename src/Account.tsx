@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, MailCheck, UserRound } from 'lucide-react'
+import { ArrowRight, MailCheck, UserRound, Eye, EyeOff, CircleCheck } from 'lucide-react'
 import { api, ApiError, session, type Viewer } from './data/userJournal'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
@@ -108,7 +108,111 @@ export function SessionGate({
   return children(result.data)
 }
 
+function PasswordField({
+  label,
+  name,
+  login = false,
+}: {
+  label: string
+  name: string
+  login?: boolean
+}) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <div className="password-field">
+      <label htmlFor={name}>{label}</label>
+      <div>
+        <input
+          id={name}
+          name={name}
+          type={visible ? 'text' : 'password'}
+          required
+          minLength={8}
+          maxLength={128}
+          autoComplete={login ? 'current-password' : 'new-password'}
+        />
+        <button
+          type="button"
+          aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
+      </div>
+      {!login && name === 'password' && <small>At least 8 characters</small>}
+    </div>
+  )
+}
+
+function Activation({ token }: { token: string }) {
+  const navigate = useNavigate()
+  const [failure, setFailure] = useState<'network' | 'limit'>()
+  const [attempt, setAttempt] = useState(0)
+  const request = useRef<{ attempt: number; promise: Promise<unknown> } | null>(null)
+  useEffect(() => {
+    let active = true
+    // Share a pending request across effect replays. Only an explicit retry can start another.
+    if (request.current?.attempt !== attempt)
+      request.current = { attempt, promise: api('auth/verify-email', { token }) }
+    void request.current.promise.then(
+      () => {
+        if (active)
+          navigate('/login', {
+            replace: true,
+            state: { notice: 'Your email is confirmed. Sign in to start exploring your world.' },
+          })
+      },
+      (err) => {
+        if (!active) return
+        const invalid = err instanceof ApiError && [400, 401, 403, 422].includes(err.status)
+        if (invalid) navigate('/verify-email', { replace: true, state: { invalid: true } })
+        else setFailure(err instanceof ApiError && err.status === 429 ? 'limit' : 'network')
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [attempt, navigate, token])
+  return (
+    <div className="account-form">
+      <title>Confirm your email — Globemory</title>
+      <span className="mono">
+        <MailCheck size={18} />
+        Account activation
+      </span>
+      {failure ? (
+        <>
+          <h1>Let’s try again.</h1>
+          <p role="alert">
+            {failure === 'limit'
+              ? 'Too many attempts. Please wait a minute.'
+              : 'Couldn’t reach Globemory. Check your connection.'}
+          </p>
+          <button
+            className="start-primary retry-activation"
+            onClick={() => {
+              setFailure(undefined)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            Try again
+          </button>
+        </>
+      ) : (
+        <h1 role="status">Confirming your email…</h1>
+      )}
+    </div>
+  )
+}
+
 export function AccountForm({ screen }: { screen: AccountScreen }) {
+  const location = useLocation()
+  const token = location.hash.slice(1)
+  if (screen === 'verify-email' && token) return <Activation key={token} token={token} />
+  return <Credentials key={location.key} screen={screen} token={token} />
+}
+
+function Credentials({ screen, token }: { screen: AccountScreen; token: string }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [email, setEmail] = useState<string>(location.state?.email ?? '')
@@ -116,54 +220,65 @@ export function AccountForm({ screen }: { screen: AccountScreen }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState<string>(location.state?.notice ?? '')
   const [unverified, setUnverified] = useState(false)
-  const token = location.hash.slice(1)
+  const [until, setUntil] = useState<number>(location.state?.until ?? 0)
+  const [now, setNow] = useState(Date.now)
+  const remaining = Math.max(0, Math.ceil((until - now) / 1000))
+  const counting = remaining > 0
+  useEffect(() => {
+    if (!counting) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [counting])
   const verify = screen === 'verify-email'
   const reset = screen === 'reset-password'
   const login = screen === 'login'
   const forgot = screen === 'forgot-password'
-  const confirming = verify && !!token
-  const [title, action, path] = confirming
-    ? ['Confirm your email', 'Confirm email', 'verify-email']
-    : screens[screen]
+  const [title, action, path] = screens[screen]
   const needPassword = login || screen === 'register' || reset
-  const resend = () => navigate('/verify-email', { replace: true, state: { email } })
+  const waiting = verify && !!location.state?.email
+  const invalid = verify && location.state?.invalid && !notice
+  const resend = (sent: boolean) =>
+    navigate('/verify-email', {
+      replace: true,
+      state: { email, until: sent ? Date.now() + 60000 : 0 },
+    })
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const password = new FormData(event.currentTarget).get('password')
+    if (busy || counting) return
+    const values = new FormData(event.currentTarget)
+    const password = values.get('password')
     setError('')
     setNotice('')
+    setUnverified(false)
+    if (reset && password !== values.get('repeat')) {
+      setError('Passwords don’t match. Please try again.')
+      return
+    }
     setBusy(true)
     try {
       await api(
         'auth/' + path,
-        confirming
-          ? { token }
-          : reset
-            ? { token, newPassword: password }
-            : needPassword
-              ? { email, password }
-              : { email },
+        reset ? { token, newPassword: password } : needPassword ? { email, password } : { email },
       )
       if (login) {
         notify()
         navigate('/atlas', { replace: true })
-      } else if (screen === 'register') resend()
-      else if (confirming || reset) {
+      } else if (screen === 'register') resend(true)
+      else if (reset) {
         notify()
-        navigate('/login', {
-          replace: true,
-          state: {
-            notice: reset
-              ? 'Password saved. Sign in again.'
-              : 'Email confirmed. You can sign in now.',
-          },
-        })
-      } else
+        navigate('/login', { replace: true, state: { notice: 'Password saved. Sign in again.' } })
+      } else {
+        if (verify) {
+          const time = Date.now()
+          setNow(time)
+          setUntil(time + 60000)
+        }
         setNotice(
           forgot
             ? 'If the account exists, we’ll send a reset link.'
             : 'If your email needs confirmation, we’ll send a fresh link.',
         )
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 429)
         setError('Too many attempts. Please wait a minute.')
@@ -174,7 +289,7 @@ export function AccountForm({ screen }: { screen: AccountScreen }) {
         setUnverified(true)
       } else if (!(err instanceof ApiError) || err.status >= 500)
         setError('Couldn’t reach Globemory. Please try again.')
-      else if (confirming || reset) setError('This link is invalid or has expired.')
+      else if (reset) setError('This link is invalid or has expired.')
       else
         setError(
           login ? 'Check your email and password.' : 'Check your email address and try again.',
@@ -186,21 +301,37 @@ export function AccountForm({ screen }: { screen: AccountScreen }) {
   return (
     <div className="account-form">
       <title>{title + ' — Globemory'}</title>
-      <span className="mono">{verify && <MailCheck size={18} />}Closed testing</span>
-      <h1>{title}</h1>
+      <span className="mono">{verify && <MailCheck size={20} />}Closed testing</span>
+      <h1>{verify && !waiting ? 'Request a new link' : title}</h1>
+      {notice && (
+        <p className="account-success" role="status">
+          <CircleCheck size={20} />
+          {notice}
+        </p>
+      )}
       {screen === 'register' && (
         <p>Globemory is open to invited testers. Use the email address from your invitation.</p>
       )}
-      {login && <p>Sign in with your invited email address.</p>}
-      {verify && !confirming && (
-        <p>Follow the link in your email to activate your atlas. Need a new link?</p>
+      {login && !notice && <p>Sign in with your invited email address.</p>}
+      {waiting && (
+        <>
+          <p>
+            We sent an activation link to <strong className="recipient">{email}</strong>
+          </p>
+          <p>
+            Open it within an hour to confirm your email and sign in. If it’s missing, check your
+            spam folder.
+          </p>
+        </>
       )}
-      {confirming && <p>Confirm this address to finish setting up your atlas.</p>}
+      {invalid && (
+        <p role="alert">This link is invalid or has expired. Enter your email to get a new link.</p>
+      )}
       {reset && !token ? (
         <p role="alert">Open the link in your password reset email.</p>
       ) : (
         <form onSubmit={submit}>
-          {!reset && !confirming && (
+          {!reset && !waiting && (
             <label>
               Email address
               <input
@@ -214,23 +345,16 @@ export function AccountForm({ screen }: { screen: AccountScreen }) {
             </label>
           )}
           {needPassword && (
-            <label>
-              {reset ? 'New password' : 'Password'}
-              <input
-                name="password"
-                type="password"
-                required
-                minLength={8}
-                maxLength={128}
-                autoComplete={login ? 'current-password' : 'new-password'}
-              />
-              {!login && <small>At least 8 characters</small>}
-            </label>
+            <PasswordField
+              name="password"
+              label={reset ? 'New password' : 'Password'}
+              login={login}
+            />
           )}
+          {reset && <PasswordField name="repeat" label="Repeat password" />}
           {error && <p role="alert">{error}</p>}
-          {notice && <p role="status">{notice}</p>}
-          <button className="start-primary" disabled={busy}>
-            {busy ? 'Please wait…' : action}
+          <button type="submit" className="start-primary" disabled={busy || counting}>
+            {busy ? 'Please wait…' : counting ? 'Resend in ' + remaining + 's' : action}
             <ArrowRight size={17} />
           </button>
         </form>
@@ -244,8 +368,12 @@ export function AccountForm({ screen }: { screen: AccountScreen }) {
         ) : (
           <Link to="/login">Sign in</Link>
         )}
-        {unverified && <button onClick={resend}>Resend verification</button>}
-        {confirming && error && <button onClick={resend}>Request a new link</button>}
+        {waiting && (
+          <Link to="/register" replace state={{ email }}>
+            Change email address
+          </Link>
+        )}
+        {unverified && <button onClick={() => resend(false)}>Resend verification</button>}
         {reset && <Link to="/forgot-password">Request a new link</Link>}
       </div>
     </div>
