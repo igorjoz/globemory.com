@@ -35,6 +35,7 @@ export async function createApp(config: Config) {
       400: 'INVALID_DATA',
       401: 'SIGN_IN_REQUIRED',
       404: 'NOT_FOUND',
+      412: 'MARK_CHANGED',
       429: 'RATE_LIMIT',
     }
     reply.code(status).send({ code: codes[status] ?? 'REQUEST_FAILED' })

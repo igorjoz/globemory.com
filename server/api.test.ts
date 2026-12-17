@@ -99,6 +99,42 @@ describe('two private journals', () => {
     ] as const)
       expect((await request(a, marks + '/' + code, 'PUT', body)).statusCode).toBe(400)
   })
+  it('lists the private catalog and guards multi-year writes across sessions', async () => {
+    const catalog = '/api/v1/countries'
+    expect((await request('', catalog)).statusCode).toBe(401)
+    const rows = (await request(a, catalog)).json()
+    expect(rows).toHaveLength(242)
+    expect(rows).toContainEqual({ code: 'POL', name: 'Poland', continent: 'Europe' })
+    const url = marks + '/POL'
+    const change = (cookie: string, version: string, years?: number[]) =>
+      app.inject({
+        method: years ? 'PUT' : 'DELETE',
+        url,
+        headers: { cookie, origin: config.origin, 'if-match': '"' + version + '"' },
+        payload: years ? { years } : undefined,
+      })
+    for (const years of [[2020, 2020], [0], [2020.1], [new Date().getUTCFullYear() + 1]]) {
+      expect((await request(a, url, 'PUT', { years })).statusCode).toBe(400)
+    }
+    const created = await request(a, url, 'PUT', { years: [2024, 2019] })
+    expect(created.json()).toMatchObject({ years: [2019, 2024], year: 2024 })
+    const { version } = created.json()
+    expect((await request(a, url, 'PUT', {})).statusCode).toBe(412)
+    expect((await request(a, url, 'PUT', { years: [] })).statusCode).toBe(412)
+    expect((await request(a, url, 'DELETE')).statusCode).toBe(412)
+    expect((await change(b, version, [2020])).statusCode).toBe(412)
+    expect((await change(b, version)).statusCode).toBe(412)
+    expect((await request(b, marks)).json()).toEqual([])
+    const edited = await change(a, version, [2022, 2024])
+    expect(edited.json().years).toEqual([2022, 2024])
+    expect((await change(a, version, [])).statusCode).toBe(412)
+    expect((await change(a, version)).statusCode).toBe(412)
+    const cleared = await change(a, edited.json().version, [])
+    expect(cleared.json().years).toEqual([])
+    expect(cleared.json()).not.toHaveProperty('year')
+    expect((await change(a, cleared.json().version)).statusCode).toBe(204)
+    expect((await change(a, cleared.json().version, [2023])).statusCode).toBe(412)
+  })
   it('rejects invalid dates, positions, countries, nested IDs and owner overrides', async () => {
     for (const data of [
       { userId: 'other' },
