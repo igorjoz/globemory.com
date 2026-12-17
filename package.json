@@ -4,11 +4,20 @@
   "description": "Globemory — a personal travel atlas and photo journal",
   "scripts": {
     "test": "vitest run src",
-    "dev": "vite",
+    "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:api\"",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "format": "prettier --write src e2e scripts *.ts index.html"
+    "format": "prettier --write src e2e scripts *.ts index.html",
+    "dev:web": "vite --host 127.0.0.1 --strictPort",
+    "dev:api": "tsx watch --env-file=server/local.env server/index.ts",
+    "build:api": "tsc -p server/tsconfig.json",
+    "db:generate": "drizzle-kit generate --config=server/drizzle.config.ts",
+    "db:migrate": "tsx --env-file=server/local.env server/migrate.ts",
+    "db:start": "docker compose up -d --wait && npm run db:migrate",
+    "test:api": "tsc -p server/tsconfig.test.json && vitest run server",
+    "e2e:api": "tsx server/test/start.ts",
+    "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e"
   },
   "repository": {
     "type": "git",
@@ -23,33 +32,51 @@
   "homepage": "https://github.com/igorjoz/globemory.com#readme",
   "type": "module",
   "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.30",
+    "@fastify/rate-limit": "^11.3.0",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
     "lucide-react": "^1.93.0",
     "maplibre-gl": "6.22",
     "motion": "^15.0.3",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
     "jiti": "^2.7.0",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.1"
+    }
+  }
 }

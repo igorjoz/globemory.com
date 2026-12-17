@@ -2,45 +2,48 @@
 
 Every journey leaves a trace.
 
-Globemory is a preview of a personal travel journal. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens a separate empty atlas with previews of the two ways to get started. Accounts, editing and saving are planned for later MVP stages. No server API or API key is required.
+Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Country and trip editing controls remain previews. The API supports durable journal entries.
 
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
 ## Local development
 
-Use Node.js 22.12 or newer in the 22.x line and npm. The project was tested with Node.js 22.24.
+Use Node.js 22.12 or newer in the 22.x line with npm and Docker Compose. The project was tested with Node.js 22.24.
 
 ```sh
 npm ci
+npm run db:start
 npm run dev
 ```
 
+Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) includes a sample API write.
+
 | Product view | Desktop | Phone |
 | --- | --- | --- |
-| [Home](http://localhost:5173/) | [Preview](docs/screenshots/home/1440x900.jpg) | [Preview](docs/screenshots/home/390x844.jpg) |
-| [Demo](http://localhost:5173/demo) | [Preview](docs/screenshots/demo/1440x900.jpg) | [Preview](docs/screenshots/demo/390x844.jpg) |
-| [My atlas](http://localhost:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
+| [Home](http://127.0.0.1:5173/) | [Preview](docs/screenshots/home/1440x900.jpg) | [Preview](docs/screenshots/home/390x844.jpg) |
+| [Demo](http://127.0.0.1:5173/demo) | [Preview](docs/screenshots/demo/1440x900.jpg) | [Preview](docs/screenshots/demo/390x844.jpg) |
+| [My atlas](http://127.0.0.1:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
 
-Use the [Design Lab](http://localhost:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
+Use the [Design Lab](http://127.0.0.1:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 
 | Prototype | Starting scene | Desktop preview |
 | --- | --- | --- |
-| [Signature Atlas](http://localhost:5173/signature-atlas) | A memory for the local calendar day | [Day](docs/screenshots/signature-atlas/1440x900.jpg) · [Blue hour](docs/screenshots/signature-atlas/1440x900-night.jpg) |
-| [Modern Atlas](http://localhost:5173/modern-atlas) | The Amalfi coast | [View](docs/screenshots/modern-atlas/1440x900.jpg) |
-| [Cinematic Earth](http://localhost:5173/cinematic-earth) | Into the fjords | [View](docs/screenshots/cinematic-earth/1440x900.jpg) |
-| [Expedition Journal](http://localhost:5173/expedition-journal) | Dolomites at dawn | [View](docs/screenshots/expedition-journal/1440x900.jpg) |
-| [Living Atlas](http://localhost:5173/living-atlas) | Letters from Como | [Day](docs/screenshots/living-atlas/1440x900.jpg) · [Night](docs/screenshots/living-atlas/1440x900-night.jpg) |
+| [Signature Atlas](http://127.0.0.1:5173/signature-atlas) | A memory for the local calendar day | [Day](docs/screenshots/signature-atlas/1440x900.jpg) · [Blue hour](docs/screenshots/signature-atlas/1440x900-night.jpg) |
+| [Modern Atlas](http://127.0.0.1:5173/modern-atlas) | The Amalfi coast | [View](docs/screenshots/modern-atlas/1440x900.jpg) |
+| [Cinematic Earth](http://127.0.0.1:5173/cinematic-earth) | Into the fjords | [View](docs/screenshots/cinematic-earth/1440x900.jpg) |
+| [Expedition Journal](http://127.0.0.1:5173/expedition-journal) | Dolomites at dawn | [View](docs/screenshots/expedition-journal/1440x900.jpg) |
+| [Living Atlas](http://127.0.0.1:5173/living-atlas) | Letters from Como | [Day](docs/screenshots/living-atlas/1440x900.jpg) · [Night](docs/screenshots/living-atlas/1440x900-night.jpg) |
 
 ## Explore Signature Atlas
 
-Open [Signature Atlas locally](http://localhost:5173/signature-atlas). Select the large print to enter a full-screen photo story. Escape returns focus to the print. Choose **Search** and try “Italy”, “Bellagio”, “2026-04” or a phrase from a note. Search and **Surprise me** use the visible journeys.
+Open [Signature Atlas locally](http://127.0.0.1:5173/signature-atlas). Select the large print to enter a full-screen photo story. Escape returns focus to the print. Choose **Search** and try “Italy”, “Bellagio”, “2026-04” or a phrase from a note. Search and **Surprise me** use the visible journeys.
 
 Choose **Italy** in the search results, open **Letters from Como**, then select **Bellagio**. The back buttons retrace the map views. Replay the current timeline, revisit a single country, or replay the stops of one journey. Open **Settings** for filters, color scales, projection, photo markers and lighting. Automatic lighting follows the device color scheme.
 
 ## Explore the original designs
 
-- In [Living Atlas](http://localhost:5173/living-atlas), click the Varenna print. Scroll past the [cover photograph](docs/screenshots/living-atlas/story.jpg) for the [story](docs/screenshots/living-atlas/story-page.jpg), a route sketch and a keepsake. Select a stop to locate it, or press Escape to return to the print. The moon switches to blue hour and remembers the preference locally.
-- In [Modern Atlas](http://localhost:5173/modern-atlas), choose **Positano, Italy** or the highlighted Italian coast. The [country chapter](docs/screenshots/modern-atlas/country.jpg) collects three journeys. Open **The Amalfi coast** and select a [numbered stop](docs/screenshots/modern-atlas/route.jpg). Each back button restores the previous view.
+- In [Living Atlas](http://127.0.0.1:5173/living-atlas), click the Varenna print. Scroll past the [cover photograph](docs/screenshots/living-atlas/story.jpg) for the [story](docs/screenshots/living-atlas/story-page.jpg), a route sketch and a keepsake. Select a stop to locate it, or press Escape to return to the print. The moon switches to blue hour and remembers the preference locally.
+- In [Modern Atlas](http://127.0.0.1:5173/modern-atlas), choose **Positano, Italy** or the highlighted Italian coast. The [country chapter](docs/screenshots/modern-atlas/country.jpg) collects three journeys. Open **The Amalfi coast** and select a [numbered stop](docs/screenshots/modern-atlas/route.jpg). Each back button restores the previous view.
 - Select a year to reveal its journeys. Modern Atlas and Signature Atlas also have a month slider. Use the small chevron to fold the timeline. On a phone, drag the panel grip up or down, swipe sideways between journeys or open the map controls with the layers button.
 
 ## Try a comparison
@@ -55,13 +58,12 @@ The heart on the lab saves a preferred design to localStorage. Trip hearts chang
 ## Verify the build
 
 ```sh
-npm test
-npm run build
+npm run db:start
 npx playwright install chromium
-npm run e2e
+npm run check
 ```
 
-The Playwright configuration starts Vite preview on port 4173 or reuses an existing preview there. Build first. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The visual suite regenerates [the screenshots](docs/screenshots). To inspect the build manually run `npm run preview`. The [Caddy configuration](deploy/globemory.caddy) serves the product, the lab and the five prototype routes. Missing files return HTTP 404. See [production releases](deploy/README.md). Use `npm run format` to apply Prettier.
+The check runs unit tests, API integration tests, both builds and Playwright. The API tests and Playwright reset the dedicated local `globemory_test` database. Run these suites sequentially. Playwright starts the test API on port 3102 and the Vite preview on 4173. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The visual suite regenerates [the screenshots](docs/screenshots). See [deployment and mail setup](deploy/README.md) for the public domain.
 
 ## Regenerating relief
 

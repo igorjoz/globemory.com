@@ -1,0 +1,50 @@
+name: globemory
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: globemory
+      POSTGRES_USER: globemory
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U globemory -d globemory"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  migrate:
+    image: globemory-api:${RELEASE:-local}
+    profiles: [maintenance]
+    command: ["node", "server/build/server/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://globemory:${POSTGRES_PASSWORD:?}@db:5432/globemory
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?}
+  api:
+    image: globemory-api:${RELEASE:-local}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    read_only: true
+    ports: ["127.0.0.1:3100:3100"]
+    env_file:
+      - path: /etc/globemory/mail.env
+        format: raw
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://globemory.com
+      DATABASE_URL: postgres://journal_api:${RUNTIME_PASSWORD:?}@db:5432/globemory
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  data:

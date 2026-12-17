@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, Compass, MapPinned, Moon, Route, Sun } from 'lucide-react'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
-import { userJournal } from './data/userJournal'
+import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
+import { userJournal, type Viewer } from './data/userJournal'
 import { isEmptyJournal, readUserJournal } from './domain/journal'
 import { useAtlasSettings } from './hooks/useAtlasSettings'
 import { useJournal } from './hooks/useJournal'
@@ -82,7 +83,7 @@ function Welcome() {
       </h1>
       <p>Turn your favorite places, photos and stories into a personal travel atlas.</p>
       <div className="start-actions">
-        <Link className="start-primary" to="/atlas">
+        <Link className="start-primary" to="/register">
           Create my globe <ArrowRight size={19} />
         </Link>
         <Link className="start-demo" to="/demo">
@@ -93,15 +94,24 @@ function Welcome() {
   )
 }
 
-function MyAtlas({ open }: { open: (panel: Panel) => void }) {
+function MyAtlas({ viewer, open }: { viewer: Viewer; open: (panel: Panel) => void }) {
   const { result, retry } = useJournal(read)
   if (!result) return <JournalStatus />
-  if (result.status === 'error') return <JournalStatus retry={retry} />
+  if (result.status === 'error')
+    return (
+      <>
+        <AccountMenu viewer={viewer} />
+        <JournalStatus retry={retry} />
+      </>
+    )
   const journal = result.data
   const empty = isEmptyJournal(journal)
   return (
     <>
-      <span className="mono">My atlas</span>
+      <div className="atlas-owner">
+        <span className="mono">My atlas</span>
+        <AccountMenu viewer={viewer} />
+      </div>
       <h1>
         {empty ? (
           <>
@@ -116,7 +126,7 @@ function MyAtlas({ open }: { open: (panel: Panel) => void }) {
       {empty ? (
         <p>Where have you been?</p>
       ) : (
-        <ul>
+        <ul className="personal-list">
           {journal.countries.map(({ country, year }) => (
             <li key={country.code}>
               {country.name} {year}
@@ -125,6 +135,7 @@ function MyAtlas({ open }: { open: (panel: Panel) => void }) {
           {journal.trips.map((trip) => (
             <li key={trip.id}>
               {trip.title} · {trip.startDate}
+              <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
             </li>
           ))}
         </ul>
@@ -148,27 +159,49 @@ function MyAtlas({ open }: { open: (panel: Panel) => void }) {
   )
 }
 
-export default function Start({ atlas = false }: { atlas?: boolean }) {
+export default function Start({
+  atlas = false,
+  screen,
+}: {
+  atlas?: boolean
+  screen?: AccountScreen
+}) {
   const [panel, setPanel] = useState<Panel>()
   const { dark, changeLighting } = useAtlasSettings()
   // Keep the globe mounted across home/atlas navigation, but close the previous view's dialog.
-  useEffect(() => setPanel(undefined), [atlas])
+  useEffect(() => setPanel(undefined), [atlas, screen])
   return (
-    <main className={'start-page signature-atlas photo-atlas atlas-v2' + (dark ? ' night' : '')}>
-      <title>{atlas ? 'My atlas — Globemory' : 'Globemory — Your personal travel atlas'}</title>
+    <main
+      className={
+        'start-page signature-atlas photo-atlas atlas-v2' +
+        (screen ? ' account-page' : '') +
+        (dark ? ' night' : '')
+      }
+    >
+      {!screen && (
+        <title>{atlas ? 'My atlas — Globemory' : 'Globemory — Your personal travel atlas'}</title>
+      )}
       <header className="start-header">
         <Link to="/" className="start-logo" aria-label="Globemory home">
           <img width="40" height="40" src="/mark.svg" alt="" />
           Globemory
         </Link>
-        {atlas ? (
+        {atlas || screen ? (
           <Link to="/demo">
             <Compass size={18} /> Explore demo
           </Link>
         ) : (
-          <button onClick={() => setPanel('guide')} aria-haspopup="dialog">
-            <BookOpen size={18} /> How it works
-          </button>
+          <>
+            <button
+              className="start-guide"
+              aria-label="How it works"
+              onClick={() => setPanel('guide')}
+              aria-haspopup="dialog"
+            >
+              <BookOpen size={18} /> How it works
+            </button>
+            <Link to="/login">Sign in</Link>
+          </>
         )}
         <button
           className="start-light"
@@ -185,7 +218,17 @@ export default function Start({ atlas = false }: { atlas?: boolean }) {
           </Suspense>
         </section>
         <section className="start-copy">
-          {atlas ? <MyAtlas open={setPanel} /> : <Welcome />}
+          {atlas ? (
+            <SessionGate atlas>
+              {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} open={setPanel} />}
+            </SessionGate>
+          ) : screen === 'login' || screen === 'register' ? (
+            <SessionGate>{() => <AccountForm key={screen} screen={screen} />}</SessionGate>
+          ) : screen ? (
+            <AccountForm key={screen} screen={screen} />
+          ) : (
+            <Welcome />
+          )}
         </section>
       </div>
       {panel && <Preview panel={panel} close={() => setPanel(undefined)} />}

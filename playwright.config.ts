@@ -15,9 +15,12 @@ export default defineConfig({
       args: ['--enable-unsafe-swiftshader'],
     },
   },
-  webServer: {
-    command: 'npm run preview -- --bypass-lock --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: true,
-  },
+  webServer: [
+    { command: 'npm run e2e:api', url: 'http://127.0.0.1:3102/api/health' },
+    {
+      command: 'npm run preview -- --bypass-lock --host 127.0.0.1',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: false,
+    },
+  ],
 })

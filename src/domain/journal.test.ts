@@ -1,8 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { userJournal } from '../data/userJournal'
+
 import { requestJournal } from '../hooks/useJournal'
 import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './journal'
 
+const userJournal: UserJournalRepository = {
+  async listTrips() {
+    return []
+  },
+  async listVisitedCountries() {
+    return []
+  },
+}
 const country = { code: 'ITA', name: 'Italy', continent: 'Europe' }
 const marked: UserJournalRepository = {
   ...userJournal,
@@ -19,7 +27,11 @@ const traveled: UserJournalRepository = {
         title: 'Como',
         startDate: '2025-06-07',
         stops: [
-          { place: { id: 'como', name: 'Como', position: [9.08, 45.81], country }, photoIds: [] },
+          {
+            id: 'stop-1',
+            place: { id: 'como', name: 'Como', position: [9.08, 45.81], country },
+            photoIds: [],
+          },
         ],
       },
     ]

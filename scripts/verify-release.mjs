@@ -7,6 +7,11 @@ const root = fileURLToPath(new URL('../dist/', import.meta.url))
 const host = 'globemory.com'
 const routes = [
   'atlas',
+  'register',
+  'login',
+  'verify-email',
+  'forgot-password',
+  'reset-password',
   'demo',
   'design-lab',
   'modern-atlas',
@@ -39,6 +44,17 @@ const www = await fetch('https://www.' + host + '/demo?source=www', {
 assert.equal(www.status, 301)
 assert.equal(www.headers.get('location'), 'https://' + host + '/demo?source=www')
 assert.equal((await get('/assets/nonexistent.js')).status, 404)
+
+const health = await get('/api/health')
+assert.equal(health.status, 200)
+assert.equal((await health.json()).status, 'ok')
+assert.equal((await get('/api/auth/get-session')).status, 200)
+for (const resource of ['trips', 'country-marks']) {
+  const response = await get('/api/v1/' + resource)
+  assert.equal(response.status, 401)
+  assert.match(response.headers.get('cache-control') ?? '', /no-store/)
+}
+assert.equal((await get('/api/unknown')).status, 404)
 
 const entries = await readdir(root, { recursive: true, withFileTypes: true })
 const files = entries

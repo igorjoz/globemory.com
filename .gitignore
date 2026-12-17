@@ -3,5 +3,9 @@ dist
 test-results
 playwright-report
 *.local
+.env
+.env.*
+!.env.example
+server/build/
 
 .cache/terrain/

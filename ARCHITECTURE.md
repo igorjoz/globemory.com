@@ -3,12 +3,12 @@
 ## Application boundaries
 
 - `src/main.tsx` mounts React Router and Motion. Home and `/atlas` share the start view. Its actions render independently of the lazy WebGL globe. A local still of the empty globe covers initial loading and replaces the interactive map on devices without WebGL2.
-- `/demo` opens Signature Atlas with the fictional collection and a direct link to `/atlas`. The comparison interface lives at `/design-lab`. All five prototype slugs reuse one lazy explorer route. Switching designs preserves the mounted experience and WebGL canvas. Leaving it releases the map. The public demo has its own React key to reset selections when entering from a prototype.
+- `/demo` opens Signature Atlas with the fictional collection and a link to registration that redirects active sessions to `/atlas`. The comparison interface lives at `/design-lab`. All five prototype slugs reuse one lazy explorer route. Switching designs preserves the mounted experience and WebGL canvas. Leaving it releases the map. The public demo has its own React key to reset selections when entering from a prototype.
 - `src/lab` owns the covers, preference, palettes and design comparison. The preferred theme, Living Atlas blue hour setting, Signature Atlas lighting and marker visibility use separate localStorage keys. Blocked storage leaves the in-memory controls usable.
 - `src/Explorer.tsx` coordinates selections, filters, replay, reader state and camera snapshots. It derives a single scene for the renderer. The five compositions choose different presentation order, controls, photography and map layers.
 - `src/components` provides the memory, reader, timeline, tools and native modal dialogs. The photo viewer and grid are loaded on demand. A mobile photo swipe and arrow keys use the same wrapped index.
 - `src/domain` holds typed models, filtering, dates, color functions, statistics, route splitting and camera framing. It has no dependency on React or WebGL.
-- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The temporary user repository returns fresh empty lists. Independent country marks can omit the year. Personal trips support stops without photos. The atlas is empty only when both lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
+- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The HTTP user repository reads country marks and trips in parallel after the session check. Independent country marks can omit the year. Personal trips support stops without photos. The atlas is empty only when both lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
 - `src/data/journal.ts` supplies the demo repository for the public demo and comparison routes. Each fictional trip contains dated entries with a primary photograph, photo list and place. Country membership works across borders and repeat visits. Routes use longitude first. The demo has one route per trip and a single photograph per entry.
 - `src/globe` owns renderer resources, map events, styling, route animation and the imperative camera commands. `src/styles` holds shared layout, theme-specific rules and mobile adaptations.
 - `src/prototypes` contains the Modern Atlas chapter and plate, the Living Atlas composition, Signature Atlas discovery and navigation, and the lazy full-screen story. Both photographic layouts use the same print component. Native dialogs allow a nested viewer to close back to the same point in the story. The print receives keyboard focus after closing. The hero selects a source using both screen dimensions. Local metadata supplies width, height, dominant tone and optional crop position.
@@ -38,8 +38,29 @@ Navigation uses world, country, journey and place levels. Search can enter any o
 
 ## Stage 2 · Node.js and TypeScript REST API
 
-Replace the temporary user repository with an adapter for a Node.js service written in TypeScript. Keep the demo repository local. The service will expose JSON over REST, enforce ownership on every operation and store account data, country marks and trips in PostgreSQL. The domain types are independent of React, MapLibre and the browser. Choose the server framework and ORM during stage 2.
+Fastify serves same-origin JSON under `/api`. Drizzle migrations create the PostgreSQL schema. The catalog pairs the map's country codes and names with continents. Run `npm run db:generate` after schema changes, review the SQL, and run `npm run db:migrate` for development.
 
-Validate dates, IDs and coordinate ranges at the API boundary. Use stable server IDs for personal records. When photo uploads arrive, load thumbnails and larger images through the API. Only render measured route details when track data exists.
+The account routes under `/api/auth` expose email sign-up and sign-in, verification, resend, sign-out, password recovery and a minimal session lookup. Better Auth uses PostgreSQL sessions. Each private request checks a verified email against the server's tester list. Changes to the list take effect when the API container is recreated. Verification and password reset links carry tokens in the URL fragment. The SPA posts them after user confirmation. A password reset revokes sessions on every device.
 
-The client currently computes history on a complete dataset. For large collections, fetch a light chronological summary for the atlas and retrieve full chapters on demand. Persist favorites through a separate mutation once authentication exists. Define cross-year semantics and handle overlapping days before ingesting unrestricted diaries. No backend requests, account creation or uploads are implemented here.
+The private API uses `GET /api/v1/country-marks`, `PUT` or `DELETE /api/v1/country-marks/:code`, `GET` or `POST /api/v1/trips` and `GET`, `PUT` or `DELETE /api/v1/trips/:id`. Writes require the configured Origin. Send `{}` or `{"year":2024}` to mark a country. The session determines ownership. Trip writes replace the ordered stop list atomically. Include an existing stop's `id` to keep it, omit the ID to create a stop and omit a stop from the list to remove it. Composite foreign keys enforce ownership across trips, stops and photo metadata. File uploads arrive in stage 5.
+
+### Two-device check
+
+Use synthetic data. After registration and verification, sign in as tester A. Run this request once in the signed-in browser console, then reload the atlas.
+
+```js
+await fetch('/api/v1/trips', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title: 'Lake Como',
+    startDate: '2025-06-07',
+    stops: [
+      { name: 'Como', countryCode: 'ITA', position: [9.08, 45.81] },
+      { name: 'Bellagio', countryCode: 'ITA', position: [9.26, 45.98] },
+    ],
+  }),
+}).then(response => response.json())
+```
+
+Sign in again on a desktop and a phone. Confirm the same trip and stop order. Sign in as tester B in a separate session. The list must exclude A's entry and direct read, update and deletion of that trip must return 404. Repeat the two-account checks in `server/api.test.ts` for every new operation.

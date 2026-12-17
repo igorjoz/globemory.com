@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/domain/model.ts
+!src/domain/journal.ts
+!server/*.ts
+server/*.test.ts
+!server/tsconfig.json
+!server/migrations/**
+!public/geo/countries.json
