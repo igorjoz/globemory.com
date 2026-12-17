@@ -13,7 +13,9 @@ async function withoutWebGL(page: Page) {
   })
 }
 
-test('mobile demo leads to a clean atlas and both previews without WebGL', async ({ page }) => {
+test('mobile demo leads to a clean atlas, country picker and journey preview without WebGL', async ({
+  page,
+}) => {
   await withoutWebGL(page)
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/')
@@ -36,15 +38,18 @@ test('mobile demo leads to a clean atlas and both previews without WebGL', async
   await expect(page).toHaveURL(/\/atlas$/)
   await expect(page.getByText('Where have you been?')).toBeVisible()
   await expect(page.locator('img[src*="/photos/"],.summary,.atlas-time')).toHaveCount(0)
-  for (const name of ['Mark countries', 'Add a journey']) {
-    const choice = page.getByRole('button', { name })
-    await choice.click()
-    const dialog = page.getByRole('dialog', { name })
-    await expect(dialog).toContainText('Saving your own travels is coming soon')
-    await expect(dialog.getByRole('link')).toHaveAttribute('href', '/demo')
-    await dialog.getByRole('button', { name: 'Close' }).click()
-    await expect(choice).toBeFocused()
-  }
+  const mark = page.getByRole('button', { name: 'Mark countries' })
+  await mark.click()
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(mark).toBeFocused()
+  const choice = page.getByRole('button', { name: 'Add a journey' })
+  await choice.click()
+  const dialog = page.getByRole('dialog', { name: 'Add a journey' })
+  await expect(dialog).toContainText('Journey editing is coming soon')
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', '/demo')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(choice).toBeFocused()
   await page.getByRole('link', { name: 'Globemory home' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
