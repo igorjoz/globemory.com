@@ -11,7 +11,7 @@ for (const slug of ['design-lab', ...themes])
     const lab = slug === 'design-lab'
     await page.setViewportSize({ width: 1440, height: 900 })
     const start = Date.now()
-    await page.goto(lab ? '/' : '/' + slug)
+    await page.goto('/' + slug)
     if (!lab) {
       await expect(page.locator('.world canvas')).toBeVisible()
       await expect(page.locator('.map-status')).toHaveCount(0)

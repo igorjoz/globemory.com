@@ -102,6 +102,26 @@ dialog::backdrop {
   min-height: 60dvh;
   font: 22px var(--serif);
 }
+.journal-error {
+  text-align: center;
+  padding: 24px;
+}
+.journal-error h1 {
+  font-size: 32px;
+}
+.journal-error :is(button, a) {
+  display: inline-block;
+  margin: 20px 8px;
+  padding: 14px 20px;
+  font: 500 15px var(--sans);
+  text-decoration: underline;
+}
+.journal-error button {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 30px;
+  text-decoration: none;
+}
 @media (max-width: 600px) {
   .dialog-content {
     padding: 24px 18px;

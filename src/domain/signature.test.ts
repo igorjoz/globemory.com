@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { journal } from '../data/journal'
+import { demoJournal } from '../data/journal'
 import { dailyMemory, surprise, searchJournal, replayFrames, capabilities } from './signature'
 import { monthSlice } from './atlas'
-const trips = await journal.listTrips()
+const trips = await demoJournal.listTrips()
 describe('Signature Atlas', () => {
   it('combines both atlas capability sets without enabling either on cinematic maps', () => {
     expect(Object.values(capabilities('signature-atlas')).every(Boolean)).toBe(true)

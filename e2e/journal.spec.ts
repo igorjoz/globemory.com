@@ -19,7 +19,7 @@ async function load(page: Page, slug: string) {
   await expect(page.locator('.map-status')).toHaveCount(0)
 }
 test('lab preference, comparison and routes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/design-lab')
   const favorite = button(page, 'Favorite Modern Atlas')
   await favorite.click()
   await page.reload()

@@ -1,10 +1,10 @@
-# Globemory · Travel Journal Design Lab
+# Globemory · Personal travel atlas
 
 Every journey leaves a trace.
 
-Globemory is a frontend experiment in exploring a personal travel journal through geography, time and photography. Five full-screen designs share one fictional collection. No account, server API or API key is required.
+Globemory is a preview of a personal travel journal. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens a separate empty atlas with previews of the two ways to get started. Accounts, editing and saving are planned for later MVP stages. No server API or API key is required.
 
-![Design Lab](docs/screenshots/design-lab/1440x900.jpg)
+![Globemory home](docs/screenshots/home/1440x900.jpg)
 
 ## Local development
 
@@ -15,11 +15,17 @@ npm ci
 npm run dev
 ```
 
-Open [the lab](http://localhost:5173/) or follow one of the direct links.
+| Product view | Desktop | Phone |
+| --- | --- | --- |
+| [Home](http://localhost:5173/) | [Preview](docs/screenshots/home/1440x900.jpg) | [Preview](docs/screenshots/home/390x844.jpg) |
+| [Demo](http://localhost:5173/demo) | [Preview](docs/screenshots/demo/1440x900.jpg) | [Preview](docs/screenshots/demo/390x844.jpg) |
+| [My atlas](http://localhost:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
+
+Use the [Design Lab](http://localhost:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 
 | Prototype | Starting scene | Desktop preview |
 | --- | --- | --- |
-| [Signature Atlas](https://globemory.com/signature-atlas) | A memory for the local calendar day | [Day](docs/screenshots/signature-atlas/1440x900.jpg) · [Blue hour](docs/screenshots/signature-atlas/1440x900-night.jpg) |
+| [Signature Atlas](http://localhost:5173/signature-atlas) | A memory for the local calendar day | [Day](docs/screenshots/signature-atlas/1440x900.jpg) · [Blue hour](docs/screenshots/signature-atlas/1440x900-night.jpg) |
 | [Modern Atlas](http://localhost:5173/modern-atlas) | The Amalfi coast | [View](docs/screenshots/modern-atlas/1440x900.jpg) |
 | [Cinematic Earth](http://localhost:5173/cinematic-earth) | Into the fjords | [View](docs/screenshots/cinematic-earth/1440x900.jpg) |
 | [Expedition Journal](http://localhost:5173/expedition-journal) | Dolomites at dawn | [View](docs/screenshots/expedition-journal/1440x900.jpg) |
@@ -55,7 +61,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The Playwright configuration starts Vite preview on port 4173 or reuses an existing preview there. Build first. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The visual suite regenerates [the screenshots](docs/screenshots). To inspect the build manually run `npm run preview`. The [Caddy configuration](deploy/globemory.caddy) serves the lab and the five prototype routes. Missing files return HTTP 404. See [production releases](deploy/README.md). Use `npm run format` to apply Prettier.
+The Playwright configuration starts Vite preview on port 4173 or reuses an existing preview there. Build first. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The visual suite regenerates [the screenshots](docs/screenshots). To inspect the build manually run `npm run preview`. The [Caddy configuration](deploy/globemory.caddy) serves the product, the lab and the five prototype routes. Missing files return HTTP 404. See [production releases](deploy/README.md). Use `npm run format` to apply Prettier.
 
 ## Regenerating relief
 
@@ -69,6 +75,7 @@ The processed assets are already included. The optional commands below are for c
 
 React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, cartography and photos are local. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
 
+- [MVP roadmap (in Polish)](MVP_ROADMAP.md)
 - [Implementation plan](IMPLEMENTATION_PLAN.md)
 - [Design decisions](DESIGN_DECISIONS.md)
 - [Architecture and API migration](ARCHITECTURE.md)

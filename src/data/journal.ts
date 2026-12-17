@@ -1,4 +1,5 @@
 import type { Trip, Country, TravelType, JournalEntry, Coordinates } from '../domain/model'
+import type { JournalRepository } from '../domain/journal'
 import sizes from './sizes.json'
 import { notes, artifact, focusPoints } from './stories'
 import credits from './credits.json'
@@ -449,10 +450,7 @@ function toTrip(chapter: Chapter, index: number): Trip {
     },
   }
 }
-export interface JournalRepository {
-  listTrips(): Promise<Trip[]>
-}
-export const journal: JournalRepository = {
+export const demoJournal: JournalRepository = {
   async listTrips() {
     return chapters.map(toTrip)
   },

@@ -36,7 +36,7 @@ function Flight() {
     </svg>
   )
 }
-export function Lab() {
+export default function Lab() {
   const [compare, setCompare] = useState(false)
   const [favorite, choose] = useState(() => {
     try {
@@ -48,13 +48,14 @@ export function Lab() {
   const [storageError, setStorageError] = useState(false)
   return (
     <main className="lab">
+      <title>Globemory — Travel Journal Design Lab</title>
       <Contours />
       <div className="lab-wrap">
         <header className="flex items-center justify-between">
-          <div className="brand flex items-center">
+          <Link to="/" className="brand flex items-center">
             <img width="39" src="/mark.svg" alt="" />
             Globemory<span className="mono">Design Lab</span>
-          </div>
+          </Link>
           <button className="compare" onClick={() => setCompare(true)}>
             <Columns2 size={17} /> Compare<span> designs</span>
           </button>
