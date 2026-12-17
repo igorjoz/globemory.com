@@ -10,16 +10,17 @@ export async function link(email: string, reset = false) {
       (m) =>
         Date.parse(m.Created) > since &&
         !seen.has(m.ID) &&
-        m.Subject.startsWith(reset ? 'Reset' : 'Confirm'),
+        m.Subject.startsWith(reset ? 'Reset' : 'Welcome'),
     )
     if (message) {
-      const { Text } = (await (await fetch(mail + '/message/' + message.ID)).json()) as {
+      const { Text, HTML } = (await (await fetch(mail + '/message/' + message.ID)).json()) as {
         Text: string
+        HTML: string
       }
+      const link = Text.match(/http:\/\/127\.0\.0\.1:4173\/\S+/)?.[0]
+      if (!link || !HTML.includes('href="' + link + '"')) throw Error('Missing matching HTML link')
       seen.add(message.ID)
-      return (
-        Text.match(/http:\/\/127\.0\.0\.1:4173\/\S+/)?.[0] ?? Promise.reject(Error('Missing link'))
-      )
+      return link
     }
     await new Promise((resolve) => setTimeout(resolve, 100))
   }

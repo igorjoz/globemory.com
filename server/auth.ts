@@ -1,3 +1,4 @@
+import { emailTemplate } from './emailTemplates.js'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { fromNodeHeaders } from 'better-auth/node'
@@ -28,20 +29,12 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
   async function send(to: string, token: string, reset: boolean) {
     if (!testers.has(to) || !smtp || !transport) return
     const path = reset ? 'reset-password' : 'verify-email'
-    const subject = reset ? 'Reset your Globemory password' : 'Confirm your Globemory email'
-    const text =
-      subject +
-      ' using this link within ' +
-      (reset ? '30 minutes' : 'one hour') +
-      ':\n\n' +
-      origin +
-      '/' +
-      path +
-      '#' +
-      encodeURIComponent(token) +
-      '\n\nIf you did not request this, ignore this email.'
     try {
-      await transport.sendMail({ from: smtp.from, to, subject, text })
+      await transport.sendMail({
+        from: { name: 'Globemory', address: smtp.from },
+        to,
+        ...emailTemplate(origin, path, token),
+      })
     } catch {
       app.log.error({ operation: path }, 'SMTP delivery failed')
     }
