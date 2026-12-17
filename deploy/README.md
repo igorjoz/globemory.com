@@ -48,6 +48,12 @@ curl --fail http://127.0.0.1:3100/api/health
 6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, sign-in screen and closed registration. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
 7. Monitor `globemory_compose ps` and `globemory_compose logs --tail 100 api` for health, request failures and SMTP errors. Keep request bodies, token URLs and cookies out of logs.
 
+### Stage 3 migration
+
+Before applying `0001_country_years`, save a custom-format pg_dump of the production database outside the web root with mode 0600. Validate it with pg_restore --list. The migration retains the scalar year, backfills the arrays and gives each row a version. Pause journal writes from the old API during migration. Start the new API before switching the frontend. Verify the three authenticated collections return 401 without a session and follow the two-device check above.
+
+For a frontend regression, switch the symlink back and keep the new API and database running. The old server writes only the scalar year and cannot safely accept writes against a database with multi-year marks. If API recovery is needed, stop writes and deploy a compatible fix. Keep all years and the backup until recovery is verified.
+
 ## Rollback
 
-Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.
+Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a schema-compatible previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.
