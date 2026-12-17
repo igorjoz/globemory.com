@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Compass, MapPinned, Moon, Route, Sun } from 'lucide-react'
+import { ArrowRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
 import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
 import { userJournal, type Viewer } from './data/userJournal'
-import { isEmptyJournal, readUserJournal } from './domain/journal'
+import { PersonalAtlas, type AtlasMap } from './components/PersonalAtlas'
+import { readUserJournal } from './domain/journal'
 import { useAtlasSettings } from './hooks/useAtlasSettings'
 import { useJournal } from './hooks/useJournal'
 import '@fontsource-variable/caveat'
@@ -15,30 +16,21 @@ import './styles/atlas.css'
 import './styles/atlas-mobile.css'
 import './styles/signature.css'
 import './styles/start.css'
+import './styles/countries.css'
 
 const StartGlobe = lazy(() => import('./globe/StartGlobe'))
-const read = () => readUserJournal(userJournal)
-
-const choices = {
-  countries: {
-    title: 'Mark countries',
-    caption: 'Color in the places you’ve been.',
-    detail:
-      'Choose countries on the globe or find them in a list. Add a year if you remember it. You can fill in the details of each trip later.',
-    Icon: MapPinned,
-  },
-  journey: {
-    title: 'Add a journey',
-    caption: 'Tell the story of a trip.',
-    detail:
-      'Start with a name, a date and a place. Add stops in the order you visited them, then bring each stop to life with photos and notes.',
-    Icon: Route,
-  },
+async function read() {
+  const [journal, catalog] = await Promise.all([
+    readUserJournal(userJournal),
+    userJournal.listCountries(),
+  ])
+  return { journal, catalog }
 }
-type Panel = keyof typeof choices | 'guide'
+
+type Panel = 'guide' | 'journey'
 
 function Preview({ panel, close }: { panel: Panel; close: () => void }) {
-  const title = panel === 'guide' ? 'How it works' : choices[panel].title
+  const title = panel === 'guide' ? 'How it works' : 'Add a journey'
   return (
     <Dialog title={title} close={close} className="start-preview">
       <span className="mono">Globemory preview</span>
@@ -49,9 +41,9 @@ function Preview({ panel, close }: { panel: Panel; close: () => void }) {
           where the traveler went, or replay a journey from stop to stop.
         </p>
       ) : (
-        <p>{choices[panel].detail}</p>
+        <p>Start with a name, a date and a place. Journey editing is coming soon.</p>
       )}
-      <p>Saving your own travels is coming soon. For now, explore the demo journal.</p>
+      <p>You can already mark countries and add years to your own atlas.</p>
       <Link to="/demo" className="start-primary">
         Explore demo <ArrowRight size={18} />
       </Link>
@@ -94,7 +86,15 @@ function Welcome() {
   )
 }
 
-function MyAtlas({ viewer, open }: { viewer: Viewer; open: (panel: Panel) => void }) {
+function MyAtlas({
+  viewer,
+  open,
+  onMap,
+}: {
+  viewer: Viewer
+  open: (panel: Panel) => void
+  onMap: (map?: AtlasMap) => void
+}) {
   const { result, retry } = useJournal(read)
   if (!result) return <JournalStatus />
   if (result.status === 'error')
@@ -104,58 +104,13 @@ function MyAtlas({ viewer, open }: { viewer: Viewer; open: (panel: Panel) => voi
         <JournalStatus retry={retry} />
       </>
     )
-  const journal = result.data
-  const empty = isEmptyJournal(journal)
   return (
-    <>
-      <div className="atlas-owner">
-        <span className="mono">My atlas</span>
-        <AccountMenu viewer={viewer} />
-      </div>
-      <h1>
-        {empty ? (
-          <>
-            Your world
-            <br />
-            starts <em>here.</em>
-          </>
-        ) : (
-          'Your travels'
-        )}
-      </h1>
-      {empty ? (
-        <p>Where have you been?</p>
-      ) : (
-        <ul className="personal-list">
-          {journal.countries.map(({ country, year }) => (
-            <li key={country.code}>
-              {country.name} {year}
-            </li>
-          ))}
-          {journal.trips.map((trip) => (
-            <li key={trip.id}>
-              {trip.title} · {trip.startDate}
-              <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="start-choices">
-        {(['countries', 'journey'] as const).map((key) => {
-          const { Icon, title, caption } = choices[key]
-          return (
-            <button key={key} onClick={() => open(key)} aria-haspopup="dialog">
-              <Icon size={25} />
-              <span>
-                {title}
-                <small>{caption}</small>
-              </span>
-              <ArrowRight size={19} />
-            </button>
-          )
-        })}
-      </div>
-    </>
+    <PersonalAtlas
+      {...result.data}
+      viewer={viewer}
+      onMap={onMap}
+      openJourney={() => open('journey')}
+    />
   )
 }
 
@@ -166,6 +121,7 @@ export default function Start({
   atlas?: boolean
   screen?: AccountScreen
 }) {
+  const [map, setMap] = useState<AtlasMap>()
   const [panel, setPanel] = useState<Panel>()
   const { dark, changeLighting } = useAtlasSettings()
   // Keep the globe mounted across home/atlas navigation, but close the previous view's dialog.
@@ -214,13 +170,15 @@ export default function Start({
       <div className="start-spread">
         <section className="start-map" aria-label="World globe">
           <Suspense fallback={<div className="map-status">Drawing the world…</div>}>
-            <StartGlobe dark={dark} />
+            <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
           </Suspense>
         </section>
         <section className="start-copy">
           {atlas ? (
             <SessionGate atlas>
-              {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} open={setPanel} />}
+              {(viewer) =>
+                viewer && <MyAtlas key={viewer.id} viewer={viewer} open={setPanel} onMap={setMap} />
+              }
             </SessionGate>
           ) : screen === 'login' || screen === 'register' ? (
             <SessionGate>{() => <AccountForm key={screen} screen={screen} />}</SessionGate>

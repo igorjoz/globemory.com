@@ -3,7 +3,7 @@ import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useReducedMotion } from 'motion/react'
-import { style, updateScene, type Scene } from './layers'
+import { paintMarks, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
 import { capabilities } from '../domain/signature'
@@ -26,6 +26,8 @@ interface Props {
   ref: Ref<Controls>
   choose?: (trip: Trip, photo: Photo, zoom?: number) => void
   failed: () => void
+  countryColors?: ReadonlyMap<string, string>
+  mark?: (code: string) => void
   country?: (code: string) => void
   interrupt?: () => void
 }
@@ -62,7 +64,17 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
     zoom,
   }
 }
-export function World({ ref, scene, flat, choose, failed, country, interrupt }: Props) {
+export function World({
+  ref,
+  countryColors,
+  scene,
+  flat,
+  choose,
+  failed,
+  country,
+  mark,
+  interrupt,
+}: Props) {
   const annotations = useRef<HTMLDivElement>(null)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<WorldMap>()
@@ -71,10 +83,10 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
   const reduced = useReducedMotion()
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
-  const callbacks = useRef({ choose, failed, country, interrupt })
+  const callbacks = useRef({ choose, failed, country, mark, interrupt })
   useEffect(() => {
-    callbacks.current = { choose, failed, country, interrupt }
-  }, [choose, failed, country, interrupt])
+    callbacks.current = { choose, failed, country, mark, interrupt }
+  }, [choose, failed, country, mark, interrupt])
   useEffect(() => {
     const container = node.current!
     let world: WorldMap
@@ -170,6 +182,9 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
     }
   }, [map, flat])
   useEffect(() => {
+    if (map) paintMarks(map, countryColors)
+  }, [map, countryColors])
+  useEffect(() => {
     if (!map) return
     const detach = mountAnnotations(map, annotations.current!, scene, (photo, zoom) => {
       const trip = scene.trips.find((t) => t.id === photo.tripId)
@@ -208,6 +223,10 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       const trip = scene.trips.find((t) => t.id === photo?.tripId)
       if (click) {
         reset()
+        if (callbacks.current.mark && country) {
+          callbacks.current.mark(country.properties.code)
+          return
+        }
         if (
           trip &&
           photo &&
@@ -235,7 +254,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
           map.setFeatureState({ source: 'countries', id: hoverId }, { hover: true })
         }
       }
-      map.getCanvas().style.cursor = photo ? 'pointer' : 'zoom-in'
+      map.getCanvas().style.cursor = photo || callbacks.current.mark ? 'pointer' : 'zoom-in'
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
         name: photo?.place.name ?? country?.properties.name,

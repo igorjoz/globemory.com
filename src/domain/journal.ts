@@ -6,7 +6,8 @@ export interface JournalRepository<T = Trip> {
 
 export interface VisitedCountry {
   country: Country
-  year?: number
+  years: number[]
+  version: string
 }
 
 export interface UserTrip {
@@ -20,6 +21,9 @@ export interface UserTrip {
 
 export interface UserJournalRepository extends JournalRepository<UserTrip> {
   listVisitedCountries(): Promise<VisitedCountry[]>
+  listCountries(): Promise<Country[]>
+  saveMark(code: string, years: number[], version?: string): Promise<VisitedCountry>
+  removeMark(code: string, version: string): Promise<void>
 }
 
 export async function readUserJournal(repository: UserJournalRepository) {
