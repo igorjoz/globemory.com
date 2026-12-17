@@ -7,7 +7,7 @@
 ## Plan prac
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
-- [ ] **2. Konta i zapis** — wdrożone na globemory.com. Pozostał odbiór z rzeczywistą pocztą i telefonem.
+- [ ] **2. Konta i zapis** — wdrożone na globemory.com. Aktywacja konta potwierdzona. Pozostały próby nowych wiadomości i odczytu na telefonie.
 - [ ] **3. Odwiedzone kraje** — pokolorować swój globus w kilkanaście kliknięć.
 - [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
@@ -36,10 +36,18 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Sprawdzić izolację dwóch kont przez API i widoczność podróży w dwóch sesjach przeglądarki. Rozszerzać testy przy każdej nowej operacji na danych.
 - [x] Wdrożyć frontend, API i PostgreSQL na globemory.com. Sprawdzić przez HTTPS działanie demo i ochronę prywatnych danych.
 - [x] Skonfigurować [SMTP i listę testerów](deploy/README.md#private-configuration). Potwierdzić połączenie TLS i logowanie do Titan z działającego kontenera API.
-- [ ] Potwierdzić dostarczenie wiadomości aktywacyjnej i linku do resetu hasła na skrzynkę testera.
+- [x] Potwierdzić odbiór dotychczasowej wiadomości aktywacyjnej i aktywację konta na globemory.com.
 - [ ] Przeprowadzić [próbę na komputerze i fizycznym telefonie](ARCHITECTURE.md#two-device-check) na globemory.com.
 
 **Warunek ukończenia** — użytkownik widzi ten sam testowy wpis na komputerze i telefonie po ponownym zalogowaniu. Drugi użytkownik nie może go odczytać, zmienić ani usunąć, również przez bezpośrednie wywołanie API.
+
+### Etap 2.1. Wiadomości i aktywacja jednym kliknięciem
+
+- [x] Przygotować w stylu Signature Atlas wersje HTML i tekstowe wiadomości o [aktywacji konta](docs/screenshots/mail/verify-email-390.png) i [zmianie hasła](docs/screenshots/mail/reset-password-390.png).
+- [x] Po kliknięciu linku automatycznie potwierdzić adres i otworzyć logowanie bez dodatkowego przycisku i bez tworzenia sesji.
+- [x] Pokazać adres odbiorcy, możliwość jego poprawienia i odliczanie do ponownej wysyłki. Dodać podgląd hasła i sprawdzanie zgodności obu pól przy resecie.
+- [x] Sprawdzić w Mailpit i Playwright treść wiadomości, aktywację, ponowne otwarcie linku, błąd sieci i reset hasła.
+- [ ] Sprawdzić dostarczenie i wygląd obu nowych wiadomości w Titan Webmail i Gmailu. Potwierdzić na globemory.com przejście z linku aktywacyjnego do logowania i odzyskanie dostępu przez reset hasła.
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
