@@ -1,0 +1,64 @@
+import { describe, expect, it, vi } from 'vitest'
+import { userJournal } from '../data/userJournal'
+import { requestJournal } from '../hooks/useJournal'
+import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './journal'
+
+const country = { code: 'ITA', name: 'Italy', continent: 'Europe' }
+const marked: UserJournalRepository = {
+  ...userJournal,
+  async listVisitedCountries() {
+    return [{ country }]
+  },
+}
+const traveled: UserJournalRepository = {
+  ...userJournal,
+  async listTrips() {
+    return [
+      {
+        id: 'como-trip',
+        title: 'Como',
+        startDate: '2025-06-07',
+        stops: [
+          { place: { id: 'como', name: 'Como', position: [9.08, 45.81], country }, photoIds: [] },
+        ],
+      },
+    ]
+  },
+}
+
+describe('personal journal', () => {
+  it('starts fresh even after another visit', async () => {
+    const first = await readUserJournal(userJournal)
+    first.countries.push({ country })
+    expect(isEmptyJournal(await readUserJournal(userJournal))).toBe(true)
+  })
+  it('counts a country without a year or trips as a populated atlas', async () => {
+    const data = await readUserJournal(marked)
+    expect(isEmptyJournal(data)).toBe(false)
+    expect(data.countries).toEqual([{ country }])
+    expect(data.trips).toEqual([])
+  })
+  it('preserves a trip without a cover or any photos', async () => {
+    const data = await readUserJournal(traveled)
+    expect(isEmptyJournal(data)).toBe(false)
+    expect(data.trips[0].stops[0].photoIds).toEqual([])
+    expect(data.trips[0]).not.toHaveProperty('cover')
+  })
+  it('reports a failed read and allows a fresh attempt', async () => {
+    const publish = vi.fn()
+    const read = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([])
+    requestJournal(read, publish)
+    await Promise.resolve()
+    expect(publish).toHaveBeenLastCalledWith({ status: 'error' })
+    requestJournal(read, publish)
+    await Promise.resolve()
+    expect(publish).toHaveBeenLastCalledWith({ status: 'ready', data: [] })
+  })
+  it('ignores results and errors after leaving a view', async () => {
+    const publish = vi.fn()
+    requestJournal(() => Promise.resolve(['demo']), publish)()
+    requestJournal(() => Promise.reject(new Error('offline')), publish)()
+    await Promise.resolve()
+    expect(publish).not.toHaveBeenCalled()
+  })
+})

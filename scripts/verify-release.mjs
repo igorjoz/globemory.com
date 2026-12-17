@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../dist/', import.meta.url))
 const host = 'globemory.com'
 const routes = [
+  'atlas',
+  'demo',
+  'design-lab',
   'modern-atlas',
   'cinematic-earth',
   'expedition-journal',
@@ -29,6 +32,12 @@ for (const path of [
 const redirect = await get('/signature-atlas', 'http')
 assert.equal(redirect.status, 308)
 assert.equal(redirect.headers.get('location'), 'https://' + host + '/signature-atlas')
+const www = await fetch('https://www.' + host + '/demo?source=www', {
+  redirect: 'manual',
+  signal: AbortSignal.timeout(20000),
+})
+assert.equal(www.status, 301)
+assert.equal(www.headers.get('location'), 'https://' + host + '/demo?source=www')
 assert.equal((await get('/assets/nonexistent.js')).status, 404)
 
 const entries = await readdir(root, { recursive: true, withFileTypes: true })
@@ -57,7 +66,7 @@ await Promise.all(Array.from({ length: 4 }, verifyFiles))
 console.log(
   'Verified ' +
     count +
-    ' files, the lab, ' +
+    ' files, home, ' +
     routes.length +
-    ' prototype routes, HTTP redirect and missing asset handling.',
+    ' application routes, HTTP redirect and missing asset handling.',
 )

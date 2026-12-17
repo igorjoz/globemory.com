@@ -37,6 +37,17 @@ export function SearchJournal({
           ? 'Within the current timeline and filters'
           : 'No matches. Try another term or widen the timeline.'}
       </p>
+      {query && !countries.length && !journeys.length && !places.length && (
+        <button
+          className="back"
+          onClick={() => {
+            setQuery('')
+            input.current?.focus()
+          }}
+        >
+          Clear search
+        </button>
+      )}
       {!!countries.length && <h3 className="group-heading">Countries</h3>}
       {countries.map((c) => (
         <button

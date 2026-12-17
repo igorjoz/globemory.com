@@ -1,7 +1,7 @@
 {
   "name": "globemory.com",
   "version": "1.0.0",
-  "description": "Globemory travel journal design lab",
+  "description": "Globemory — a personal travel atlas and photo journal",
   "scripts": {
     "test": "vitest run src",
     "dev": "vite",

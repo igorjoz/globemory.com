@@ -1,6 +1,6 @@
 import { routeCamera } from './camera'
 import { expect, describe, it } from 'vitest'
-import { journal } from '../data/journal'
+import { demoJournal } from '../data/journal'
 import {
   days,
   yearsOf,
@@ -15,7 +15,7 @@ import {
 import { arc } from '../globe/layers'
 import { existsSync } from 'node:fs'
 
-const trips = await journal.listTrips()
+const trips = await demoJournal.listTrips()
 describe('demo journal', () => {
   it('links every entry to a dated local photo, a country and a trip', () => {
     expect(yearsOf(trips)).toEqual(Array.from({ length: 10 }, (_, i) => 2017 + i))

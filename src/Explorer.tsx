@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState, useMemo, useRef, useEffect } from 'react'
+import { lazy, Suspense, useState, useMemo, useRef } from 'react'
 import { Navigate, useParams, Link } from 'react-router-dom'
 import {
   Search,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   ChevronDown,
   Globe2,
@@ -18,7 +19,9 @@ import {
   Layers,
 } from 'lucide-react'
 import { World, type Controls } from './globe/World'
-import { journal } from './data/journal'
+import { demoJournal } from './data/journal'
+import { useJournal } from './hooks/useJournal'
+import { JournalStatus } from './components/JournalStatus'
 import {
   themes,
   type ReplayScope,
@@ -81,37 +84,24 @@ type Panel =
   | 'Search'
   | 'Atlas settings'
   | 'Place photos'
-export default function Explorer() {
+export default function Explorer({ demo = false }: { demo?: boolean }) {
   const { theme } = useParams()
-  const [data, setData] = useState<Trip[]>()
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    journal
-      .listTrips()
-      .then(setData)
-      .catch(() => setError(true))
-  }, [])
-  const variant = themes.find((t) => t === theme)
+  const { result, retry } = useJournal(demoJournal.listTrips)
+  const variant = demo ? 'signature-atlas' : themes.find((t) => t === theme)
   if (!variant) return <Navigate to="/" replace />
-  if (error)
-    return (
-      <div className="loading">
-        Journal unavailable. <Link to="/">Back to Design Lab</Link>
-      </div>
-    )
-  if (data && !data.length)
-    return (
-      <div className="loading">
-        No journeys yet. <Link to="/">Back to Design Lab</Link>
-      </div>
-    )
-  return data ? (
-    <Experience initial={data} theme={variant} />
-  ) : (
-    <div className="loading">Opening journal…</div>
-  )
+  if (!result) return <JournalStatus />
+  if (result.status === 'error' || !result.data.length) return <JournalStatus retry={retry} />
+  return <Experience initial={result.data} theme={variant} demo={demo} />
 }
-function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme }) {
+function Experience({
+  initial,
+  theme,
+  demo,
+}: {
+  initial: Trip[]
+  theme: PrototypeTheme
+  demo: boolean
+}) {
   const cinema = theme === 'cinematic-earth',
     living = theme === 'living-atlas',
     field = theme === 'expedition-journal'
@@ -385,6 +375,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
       }
       className={[
         'explorer',
+        demo ? 'public-demo' : '',
         theme,
         features.photoStories ? 'photo-atlas' : '',
         atlas ? 'atlas-v2' : '',
@@ -395,9 +386,13 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
         replay ? 'replaying' : '',
       ].join(' ')}
     >
+      <title>{'Globemory — ' + (demo ? 'Demo' : directions[theme].name)}</title>
       <header className="toolbar">
         <div className="trail">
-          <Link to="/" title="Design Lab" aria-label="Back to Design Lab">
+          <Link
+            to={demo ? '/' : '/design-lab'}
+            aria-label={demo ? 'Globemory home' : 'Back to Design Lab'}
+          >
             {atlas ? (
               <>
                 <img src="/mark.svg" width="32" alt="" />
@@ -410,10 +405,14 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
               </>
             )}
           </Link>
-          <button onClick={() => show('Designs')}>
-            {directions[theme].name}
-            <ChevronDown size={16} />
-          </button>
+          {demo ? (
+            <span className="demo-label mono">Demo</span>
+          ) : (
+            <button onClick={() => show('Designs')}>
+              {directions[theme].name}
+              <ChevronDown size={16} />
+            </button>
+          )}
         </div>
         <div className="tools">
           <button aria-label="Journeys" onClick={() => show('Journeys')}>
@@ -452,6 +451,11 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
             </button>
           )}
         </div>
+        {demo && (
+          <Link className="create-globe" to="/atlas">
+            Create my globe <ArrowRight size={16} />
+          </Link>
+        )}
       </header>
       <section className="stage">
         <div className="map-frame">
@@ -746,7 +750,7 @@ function Experience({ initial, theme }: { initial: Trip[]; theme: PrototypeTheme
                     {key === theme && <Layers size={16} />}
                   </Link>
                 ))}
-                <Link to="/" className="back">
+                <Link to="/design-lab" className="back">
                   <ArrowLeft size={16} />
                   Design Lab
                 </Link>

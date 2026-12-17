@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
-import { journal } from '../data/journal'
+import { demoJournal } from '../data/journal'
 import { routeSheet } from '../globe/terrain'
 import { countryHistory, monthSlice, changes, anniversary, sources, fullPhoto } from './atlas'
 
-const trips = await journal.listTrips()
+const trips = await demoJournal.listTrips()
 describe('atlas history', () => {
   it('keeps repeat visits and scopes photos to the country', () => {
     expect(countryHistory(trips, 'ITA')).toMatchObject({

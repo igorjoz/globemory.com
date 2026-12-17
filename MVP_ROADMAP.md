@@ -1,0 +1,107 @@
+# Globemory — roadmapa MVP
+
+**Cel pierwszej wersji** — użytkownik tworzy prywatny atlas podróży, dodaje do niego własne zdjęcia i wraca do wspomnień na telefonie lub komputerze. Pierwszą wersję udostępniamy grupie 30–50 osób w zamkniętej becie.
+
+**Pierwsze dwie minuty** — po zalogowaniu można zaznaczyć kilka odwiedzonych krajów albo od razu zapisać podróż z jednym miejscem i zdjęciem. Mierzymy, ile czasu zajmuje każda ścieżka. Użytkownik może później uzupełnić szczegóły.
+
+## Plan prac
+
+- [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
+- [ ] **2. Konta i zapis** — zalogować się do własnego dziennika na dwóch urządzeniach.
+- [ ] **3. Odwiedzone kraje** — pokolorować swój globus w kilkanaście kliknięć.
+- [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
+- [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
+- [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
+- [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
+
+Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
+
+## Etap 1. Jeden atlas i osobne demo
+
+Strona główna prowadzi do [demo](docs/screenshots/demo/390x844.jpg) pod adresem `/demo` oraz do [pustego atlasu](docs/screenshots/atlas/390x844.jpg) pod adresem `/atlas`. Design Lab jest dostępny pod `/design-lab`. Na tym etapie obie akcje w pustym atlasie otwierają podglądy. Zaznaczanie krajów powstanie w etapie 3, a edycja podróży w etapie 4.
+
+- Na stronie głównej pokazać Signature Atlas i dwie akcje „Utwórz mój globus” oraz „Zobacz demo”. Wybór pięciu prototypów pozostawić pod osobnym adresem do porównań.
+- Wprowadzić osobne widoki dla pustego atlasu, ładowania, błędu pobierania i braku wyników wyszukiwania. Na pustym globusie pokazać akcje „Zaznacz kraje” i „Dodaj podróż”.
+- Rozdzielić przykładowy dziennik i dane użytkownika za pomocą istniejącego `JournalRepository`. Przygotować dane testowe dla pustego konta, jednego kraju i podróży bez fotografii.
+
+**Warunek ukończenia** — na telefonie można obejrzeć demo, przejść do pustego atlasu i wybrać sposób rozpoczęcia. Awaria pobierania danych wyświetla możliwość ponowienia próby. Przykładowe wyjazdy są widoczne wyłącznie w demo.
+
+## Etap 2. Konta i trwały zapis
+
+- Uruchomić na środowisku testowym REST API w Node.js i TypeScript, z wymianą danych w JSON i bazą PostgreSQL. Wybrać framework serwerowy i ORM, a następnie podłączyć repozytorium użytkownika zgodnie z [planem migracji](ARCHITECTURE.md).
+- Dodać rejestrację przez e-mail, potwierdzenie adresu, logowanie, wylogowanie i odzyskiwanie dostępu.
+- Zapisywać osobno oznaczenia krajów, podróże, uporządkowane przystanki i zdjęcia. Przypisać dane do właściciela, a uprawnienia sprawdzać po stronie serwera.
+- Podłączyć atlas do API. Dodać automatyczne testy dla dwóch kont i powtarzać je przy każdej nowej operacji na danych.
+
+**Warunek ukończenia** — użytkownik widzi ten sam testowy wpis na komputerze i telefonie po ponownym zalogowaniu. Drugi użytkownik nie może go odczytać, zmienić ani usunąć, również przez bezpośrednie wywołanie API.
+
+## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
+
+- Umożliwić wybór wielu krajów z wyszukiwanej listy oraz bezpośrednio na globusie. Rok wizyty jest opcjonalny.
+- Po zapisaniu od razu odświeżyć kolory i liczniki krajów oraz kontynentów. Umożliwić poprawienie roku i cofnięcie oznaczenia.
+- Pokazywać wpisy bez daty w widoku całej historii. Na osi czasu umieszczać tylko wpisy ze znanym rokiem. Nie przypisywać fikcyjnych dat ani zdjęć.
+
+**Warunek ukończenia** — użytkownik zaznacza pięć krajów, podaje rok dla dwóch, odświeża stronę i nadal widzi pięć krajów. Po wybraniu konkretnego roku widzi wyłącznie pasujące wizyty. Całą operację może wykonać także bez WebGL.
+
+## Etap 4. Tworzenie i edycja podróży
+
+- Dodać formularz z nazwą, datą rozpoczęcia i co najmniej jednym miejscem. Data zakończenia, kolejne przystanki, typ wyjazdu i notatki są opcjonalne.
+- Wyszukiwać miejscowości z podpowiedzią kraju, zapisywać współrzędne i pozwolić zmieniać kolejność przystanków. Łączyć je na globusie linią poglądową. Pominąć dystans i przewyższenie przy braku rzeczywistego śladu.
+- Pozwolić dodać podróż z poziomu oznaczonego kraju, edytować ją i usunąć po potwierdzeniu. Liczyć każdy kraj raz, niezależnie od liczby wyjazdów i ręcznych oznaczeń.
+
+**Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. W statystykach widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
+
+## Etap 5. Własne zdjęcia na globusie
+
+- Umożliwić wybór kilku zdjęć z telefonu lub komputera, przypisanie do przystanku, wybór okładki i usuwanie fotografii.
+- Wprowadzić prywatny magazyn plików, limity rozmiaru i liczby zdjęć, walidację, obrót zgodnie z orientacją zdjęcia oraz generowanie miniatur. Usunąć zbędne metadane z wersji wyświetlanych w aplikacji.
+- Pokazać postęp przesyłania i pozwolić ponowić wysyłkę pojedynczego pliku. Zachować zapisany wyjazd po przerwaniu połączenia.
+- Po zapisie skierować globus na odwiedzone miejsce i pokazać okładkę. Po usunięciu ostatniego zdjęcia zachować podróż z prostym znacznikiem.
+
+**Warunek ukończenia** — zdjęcia przesłane z telefonu otwierają się na komputerze. Przerwanie i ponowienie wysyłki nie tworzy duplikatów. Drugie konto nie ma dostępu do plików ani miniatur.
+
+## Etap 6. Powrót do wspomnień
+
+- Podłączyć istniejące widoki Signature Atlas do prywatnego dziennika. Objąć tym oś czasu, album, wyszukiwarkę, statystyki i widok kraju.
+- Zapisywać ulubione na koncie. Dostosować wspomnienie dnia, pełnoekranową historię i odtwarzanie podróży do wpisów bez opisu, zdjęcia lub wielu przystanków.
+- Na telefonie umieścić „Dodaj podróż” w zasięgu kciuka. Zachować dostęp przez listę i album, gdy urządzenie nie obsługuje globusa 3D.
+
+**Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka, album i statystyki pokazują spójne dane.
+
+## Etap 7. Wdrożenie i zamknięta beta
+
+1. **Próba na środowisku testowym.** Uruchomić testy interfejsu i API oraz sprawdzić pełną ścieżkę na fizycznym iPhonie i telefonie z Androidem. Przetestować wolne połączenie, ponowienie wysyłki, brak WebGL i zmianę konta.
+2. **Ochrona danych.** Przygotować informację o prywatności, usuwanie konta wraz z plikami, kopie bazy i zdjęć. Przećwiczyć odtworzenie przykładowego atlasu z kopii.
+3. **Wdrożenie produkcyjne.** Rozszerzyć [obecną procedurę publikacji](deploy/README.md) o API, migracje bazy i kolejkę przetwarzania zdjęć. Sprawdzić możliwość powrotu do poprzedniej wersji bez utraty nowych wpisów. Monitorować błędy zapisu i przesyłania.
+4. **Próba z pięcioma osobami.** Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
+5. **Otwarcie bety dla 30–50 osób.** Rozszerzyć grupę po udanej próbie. Wstrzymać kolejne zaproszenia w razie utraty danych lub dostępu do cudzych wspomnień.
+
+**MVP jest gotowe**, gdy obie ścieżki działają na produkcji, użytkownicy mogą wrócić do własnych danych na innym urządzeniu, a zespół potrafi odtworzyć atlas z kopii. Uczestnicy mają dostęp do usuwania konta i zgłaszania problemów.
+
+### Jak ocenimy betę
+
+Poniższe wartości to hipotezy do sprawdzenia. Dla małej grupy zapiszmy też liczbę osób i powody rezygnacji. Do pomiaru wystarczą identyfikator testowy, rodzaj zdarzenia i czas. Pomijamy treść wspomnień, nazwy miejsc i zdjęcia.
+
+| Pytanie | Proponowany cel |
+| --- | --- |
+| Czy użytkownicy zaczynają zapełniać globus? | 70% nowych kont ma co najmniej jeden odwiedzony kraj w pierwszej sesji, z oznaczenia lub podróży |
+| Czy łatwo stworzyć pierwszą pamiątkę? | 50% nowych kont zapisuje podróż ze zdjęciem w pierwszej sesji. Mediana czasu od pierwszego logowania do takiego zapisu wynosi do 2 minut w tej grupie |
+| Czy użytkownicy chcą dodawać kolejne wyjazdy? | 30% nowych kont ma co najmniej dwie podróże w ciągu 7 dni |
+| Czy wracają do wspomnień? | 20% nowych użytkowników otwiera atlas ponownie w dniach 1–7 po rejestracji |
+
+## Po MVP — opcjonalne funkcjonalności
+
+Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na zaznaczeniu krajów, najpierw sprawdźmy, co utrudnia dodanie zdjęć. Jeśli tworzą albumy i chcą je komuś pokazać, zacznijmy od udostępniania.
+
+| Priorytet | Funkcja | Pierwsza użyteczna wersja |
+| --- | --- | --- |
+| Wysoki | Import zdjęć z EXIF | Zaproponować daty i przystanki na podstawie wybranych zdjęć. Przed zapisem użytkownik sprawdza i poprawia propozycje |
+| Wysoki | Udostępnianie jednej podróży | Link do podglądu bez konta, wybór widocznych zdjęć i miejsc, możliwość wyłączenia linku |
+| Wysoki | Eksport własnego archiwum | Pobranie zdjęć i dziennika z datami, opisami i współrzędnymi w jednym archiwum |
+| Średni | Logowanie przez Google lub Apple | Skrócić rejestrację i umożliwić powiązanie z istniejącym kontem |
+| Średni | Rocznice podróży | Opcjonalne przypomnienie ze zdjęciem i odnośnikiem do wspomnienia |
+| Średni | Import GPX | Pokazać zarejestrowany ślad, dystans i profil wysokości dla wycieczek pieszych lub rowerowych |
+| Średni | Film z podróży | Wyeksportować odtwarzanie trasy z wybranymi zdjęciami do krótkiego wideo |
+| Późniejszy | Wspólny album | Zaprosić współpodróżnika do dodawania zdjęć i notatek do wybranego wyjazdu |
+| Późniejszy | Publiczny atlas | Udostępnić wybrane podróże pod własnym adresem z podglądem tego, co zobaczą inni |
+| Późniejszy | Praca bez internetu | Zapisać wpis w podróży i zsynchronizować go po odzyskaniu połączenia |

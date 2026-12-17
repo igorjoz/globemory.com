@@ -63,6 +63,7 @@ The optional `-lg.webp` derivatives use the same credited Commons originals as t
 
 ## Terrain and geographic labels
 
+- The loading and fallback image `public/globe.jpg` is a local capture of the empty Signature Atlas globe rendered with MapLibre and the Natural Earth layers below.
 - Natural Earth [Shaded Relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/) and [Ocean Bottom](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-ocean-bottom/) are public domain rasters. The project reprojects, colors and tiles both at 1:50m. Country headings use Natural Earth label points. Selected coasts use [1:10m Admin 0 geometry](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_admin_0_countries.geojson).
 - [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) was accessed on 2026-12-16. The project decodes Mapzen Terrarium elevations and renders shaded relief around each demo trip. The [full Mapzen attribution](public/licenses/terrain.md) is bundled from [Tilezen’s attribution file](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). The route lines are illustrative and belong to the fictional journal.
 

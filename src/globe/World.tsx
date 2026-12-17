@@ -24,10 +24,10 @@ interface Props {
   scene: Scene
   flat: boolean
   ref: Ref<Controls>
-  choose: (trip: Trip, photo: Photo, zoom?: number) => void
+  choose?: (trip: Trip, photo: Photo, zoom?: number) => void
   failed: () => void
   country?: (code: string) => void
-  interrupt: () => void
+  interrupt?: () => void
 }
 interface Hint {
   x: number
@@ -126,7 +126,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
     world.on('movestart', (event) => {
       if (event.originalEvent) {
         home.current = false
-        callbacks.current.interrupt()
+        callbacks.current.interrupt?.()
       }
       setHint(undefined)
     })
@@ -173,7 +173,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
     if (!map) return
     const detach = mountAnnotations(map, annotations.current!, scene, (photo, zoom) => {
       const trip = scene.trips.find((t) => t.id === photo.tripId)
-      if (trip) callbacks.current.choose(trip, photo, zoom)
+      if (trip) callbacks.current.choose?.(trip, photo, zoom)
     })
     const clear = updateScene(map, scene, !reduced)
     const visits = latestVisits(scene.trips)
@@ -216,10 +216,10 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
           !scene.country
         )
           callbacks.current.country(photo.place.country.code)
-        else if (trip && photo) callbacks.current.choose(trip, photo)
+        else if (trip && photo) callbacks.current.choose?.(trip, photo)
         else {
           home.current = false
-          callbacks.current.interrupt()
+          callbacks.current.interrupt?.()
           map.easeTo({
             center: event.lngLat,
             zoom: Math.min(10, map.getZoom() + 1),
@@ -293,7 +293,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
         if (map.isMoving()) await map.once('moveend')
       },
       zoom(step) {
-        callbacks.current.interrupt()
+        callbacks.current.interrupt?.()
         home.current = false
         map?.zoomTo(map.getZoom() + step)
       },
