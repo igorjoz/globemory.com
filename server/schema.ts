@@ -1,0 +1,157 @@
+import { sql } from 'drizzle-orm'
+import {
+  pgTable,
+  text,
+  boolean,
+  timestamp,
+  uuid,
+  integer,
+  date,
+  doublePrecision,
+  unique,
+  index,
+  primaryKey,
+  foreignKey,
+  check,
+} from 'drizzle-orm/pg-core'
+
+const time = (name: string) => timestamp(name, { withTimezone: true })
+const authFields = () => ({
+  id: text('id').primaryKey(),
+  createdAt: time('created_at').defaultNow().notNull(),
+  updatedAt: time('updated_at')
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+})
+export const user = pgTable('user', {
+  ...authFields(),
+  name: text('name').notNull(),
+  email: text('email').unique().notNull(),
+  emailVerified: boolean('email_verified').default(false).notNull(),
+  image: text('image'),
+})
+const owner = () =>
+  text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' })
+export const session = pgTable(
+  'session',
+  {
+    ...authFields(),
+    userId: owner(),
+    token: text('token').unique().notNull(),
+    expiresAt: time('expires_at').notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+  },
+  (t) => [index().on(t.userId)],
+)
+export const account = pgTable(
+  'account',
+  {
+    ...authFields(),
+    userId: owner(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    password: text('password'),
+    scope: text('scope'),
+    accessTokenExpiresAt: time('access_token_expires_at'),
+    refreshTokenExpiresAt: time('refresh_token_expires_at'),
+  },
+  (t) => [index().on(t.userId), unique().on(t.providerId, t.accountId)],
+)
+export const verification = pgTable(
+  'verification',
+  {
+    ...authFields(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: time('expires_at').notNull(),
+  },
+  (t) => [index().on(t.identifier)],
+)
+
+export const countries = pgTable('countries', {
+  code: text('code').primaryKey(),
+  name: text('name').notNull(),
+  continent: text('continent').notNull(),
+})
+const country = () =>
+  text('country_code')
+    .notNull()
+    .references(() => countries.code)
+const id = () => uuid('id').primaryKey().defaultRandom()
+export const marks = pgTable(
+  'visited_countries',
+  { userId: owner(), code: country(), year: integer('year') },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.code] }),
+    check('year_range', sql`${t.year} between 1 and 9999`),
+  ],
+)
+export const trips = pgTable(
+  'trips',
+  {
+    id: id(),
+    userId: owner(),
+    title: text('title').notNull(),
+    startDate: date('start_date').notNull(),
+    endDate: date('end_date'),
+    type: text('type', {
+      enum: ['City break', 'Trekking', 'Mountains', 'Cycling', 'Road trip', 'Holiday'],
+    }),
+  },
+  (t) => [
+    unique().on(t.userId, t.id),
+    index().on(t.userId, t.startDate),
+    check('trip_dates', sql`${t.startDate} <= ${t.endDate}`),
+  ],
+)
+export const stops = pgTable(
+  'trip_stops',
+  {
+    id: id(),
+    userId: owner(),
+    tripId: uuid('trip_id').notNull(),
+    ordinal: integer('ordinal').notNull(),
+    name: text('name').notNull(),
+    code: country(),
+    longitude: doublePrecision('longitude').notNull(),
+    latitude: doublePrecision('latitude').notNull(),
+    note: text('note'),
+  },
+  (t) => [
+    unique().on(t.userId, t.id),
+    unique().on(t.tripId, t.ordinal),
+    foreignKey({
+      columns: [t.userId, t.tripId],
+      foreignColumns: [trips.userId, trips.id],
+    }).onDelete('cascade'),
+    check(
+      'coordinates',
+      sql`${t.longitude} between -180 and 180 and ${t.latitude} between -90 and 90`,
+    ),
+  ],
+)
+export const photos = pgTable(
+  'photos',
+  {
+    id: id(),
+    userId: owner(),
+    stopId: uuid('stop_id').notNull(),
+    objectKey: text('object_key').notNull().unique(),
+    width: integer('width'),
+    height: integer('height'),
+  },
+  (t) => [
+    index().on(t.userId, t.stopId),
+    foreignKey({
+      columns: [t.userId, t.stopId],
+      foreignColumns: [stops.userId, stops.id],
+    }).onDelete('cascade'),
+  ],
+)

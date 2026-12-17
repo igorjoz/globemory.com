@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "lib": ["ES2023"],
+    "rootDir": "..",
+    "outDir": "build",
+    "noEmit": false,
+    "esModuleInterop": true
+  },
+  "include": ["*.ts"],
+  "exclude": ["*.test.ts"]
+}

@@ -1,4 +1,4 @@
-import type { Country, Place, TravelType, Trip } from './model'
+import type { Country, Place, TravelType, Trip } from './model.js'
 
 export interface JournalRepository<T = Trip> {
   listTrips(): Promise<T[]>
@@ -15,7 +15,7 @@ export interface UserTrip {
   startDate: string
   endDate?: string
   type?: TravelType
-  stops: { place: Place; note?: string; photoIds: string[] }[]
+  stops: { id: string; place: Place; note?: string; photoIds: string[] }[]
 }
 
 export interface UserJournalRepository extends JournalRepository<UserTrip> {
