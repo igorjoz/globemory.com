@@ -1,15 +1,53 @@
 # Serving Globemory
 
-Caddy serves static files from `/var/www/globemory/current`. The main Caddyfile imports `/etc/caddy/globemory.caddy`. The routes `/atlas`, `/demo`, `/design-lab` and the five prototype routes resolve to the SPA entry with or without a trailing slash. The entry is revalidated on each visit. Vite's hashed assets are immutable. Photos and geographic assets have a one-hour cache lifetime.
+Caddy serves the SPA from `/var/www/globemory/current`. The main Caddyfile imports `/etc/caddy/globemory.caddy`. Only `/api/*` goes to Fastify on 127.0.0.1:3100. PostgreSQL uses the internal Compose network and the persistent `globemory_data` volume. The public domain hosts closed testing.
 
-## Release on the existing host
+## Private configuration
 
-1. From the project root run `npm ci`, `npm test`, `npm run build` and `npm run e2e`. See the [development guide](../README.md) for Chromium setup. Use the same tested `dist` for the release.
-2. Record the current symlink target. Create a fresh UTC timestamp directory under `/var/www/globemory/releases`. Copy the contents of `dist` and `ASSET_CREDITS.md` into that directory. Use readable files and traversable directories. Retain the previous build’s hashed chunks under `assets` so that open tabs can load deferred modules.
-3. When routes change, back up the installed site snippet and install [globemory.caddy](globemory.caddy). Validate the complete configuration with `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` before `sudo systemctl reload caddy`. Restore the backup if validation or reload fails.
-4. Create a temporary symlink beside `current` pointing to the release. Replace `current` atomically using `mv -Tf`. Leave the old release in place.
-5. From the same checkout run `node scripts/verify-release.mjs`. It compares HTTPS responses to the local build and checks route handling, redirects and a missing asset. In Chromium, open the home page, choose **Explore demo**, open and close a story, then choose **Create my globe**. Verify that the atlas opens with no example trips and both previews work after reload.
+Keep both files in `/etc/globemory` with mode 0600 and access for the deploy user. Never put them in the web root, a Docker build context or Git. Use separate random values from `openssl rand -hex 32` for `POSTGRES_PASSWORD`, `RUNTIME_PASSWORD` and `BETTER_AUTH_SECRET` in `api.env`. Keep them stable between releases. Set `RELEASE` to a unique image tag per release and record the previous tag.
+
+In `mail.env` use one raw, unquoted value per line. Leave `TESTER_EMAILS` empty to keep access closed.
+
+```dotenv
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
+TESTER_EMAILS=
+```
+
+Set the host, TLS port (465 for implicit TLS, 587 for STARTTLS), login, password, verified sender address and comma-separated individual tester addresses. Check the sender domain's SPF and DKIM settings against the SMTP provider's requirements. Preserve existing DNS mail routing. Only listed recipients receive account mail.
+
+Run the following commands at the repository root. To activate or change the list on an existing installation, run the SMTP check and recreate the API. A successful connection check does not send mail. Verify delivery through registration and recovery on an invited account.
+
+```sh
+globemory_compose() {
+  docker compose --env-file /etc/globemory/api.env -f deploy/compose.yaml "$@"
+}
+globemory_compose run --rm --no-deps api node server/build/server/check-mail.js
+globemory_compose up -d --wait --force-recreate --no-deps api
+```
+
+## Release
+
+1. Run `npm ci`, `npm run db:start` and `npm run check`. See the [development guide](../README.md) for Chromium setup. Keep the tested `dist`.
+2. Define the shell function above. Build the image, start PostgreSQL, apply reviewed migrations with the owner account and then start the API with the restricted runtime role. The initial migration creates the schema. Back up the database before subsequent migrations.
+
+```sh
+globemory_compose build api
+globemory_compose up -d --wait db
+globemory_compose run --rm migrate
+globemory_compose up -d --wait api
+curl --fail http://127.0.0.1:3100/api/health
+```
+
+3. Record the current symlink target. Create a fresh UTC timestamp directory under `/var/www/globemory/releases`. Copy the contents of `dist` and `ASSET_CREDITS.md` there. Retain the previous hashed chunks under `assets` so open tabs can load deferred modules.
+4. Back up the installed site snippet and install [globemory.caddy](globemory.caddy). Run `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` before `sudo systemctl reload caddy`. Restore the backup if validation or reload fails.
+5. Create a temporary symlink beside `current` pointing to the release. Replace `current` atomically using `mv -Tf`. Leave the old release in place.
+6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, sign-in screen and closed registration. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
+7. Monitor `globemory_compose ps` and `globemory_compose logs --tail 100 api` for health, request failures and SMTP errors. Keep request bodies, token URLs and cookies out of logs.
 
 ## Rollback
 
-Switch `current` back to the recorded release with the same symlink operation. Restore the saved site snippet if it changed, validate the full configuration and reload Caddy. Check the home page and the previous release’s direct links over HTTPS.
+Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.

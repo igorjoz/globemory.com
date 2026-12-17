@@ -7,7 +7,7 @@
 ## Plan prac
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
-- [ ] **2. Konta i zapis** — zalogować się do własnego dziennika na dwóch urządzeniach.
+- [ ] **2. Konta i zapis** — wdrożone na globemory.com. Pozostał odbiór z rzeczywistą pocztą i telefonem.
 - [ ] **3. Odwiedzone kraje** — pokolorować swój globus w kilkanaście kliknięć.
 - [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
@@ -28,10 +28,16 @@ Strona główna prowadzi do [demo](docs/screenshots/demo/390x844.jpg) pod adrese
 
 ## Etap 2. Konta i trwały zapis
 
-- Uruchomić na środowisku testowym REST API w Node.js i TypeScript, z wymianą danych w JSON i bazą PostgreSQL. Wybrać framework serwerowy i ORM, a następnie podłączyć repozytorium użytkownika zgodnie z [planem migracji](ARCHITECTURE.md).
-- Dodać rejestrację przez e-mail, potwierdzenie adresu, logowanie, wylogowanie i odzyskiwanie dostępu.
-- Zapisywać osobno oznaczenia krajów, podróże, uporządkowane przystanki i zdjęcia. Przypisać dane do właściciela, a uprawnienia sprawdzać po stronie serwera.
-- Podłączyć atlas do API. Dodać automatyczne testy dla dwóch kont i powtarzać je przy każdej nowej operacji na danych.
+Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testów. Dostęp do prywatnego atlasu wymaga potwierdzenia adresu z listy testerów. Obie akcje w pustym atlasie pozostają podglądami do etapów 3–4.
+
+- [x] Uruchomić REST API w Node.js i TypeScript z Fastify, Drizzle ORM i PostgreSQL oraz podłączyć repozytorium użytkownika.
+- [x] Dodać rejestrację, potwierdzenie adresu, logowanie, wylogowanie i odzyskiwanie hasła. Sprawdzić przepływ wiadomości lokalnie w Mailpit.
+- [x] Zapisywać osobno oznaczenia krajów, podróże, uporządkowane przystanki i metadane zdjęć. Weryfikować właściciela na serwerze i w bazie.
+- [x] Sprawdzić izolację dwóch kont przez API i widoczność podróży w dwóch sesjach przeglądarki. Rozszerzać testy przy każdej nowej operacji na danych.
+- [x] Wdrożyć frontend, API i PostgreSQL na globemory.com. Sprawdzić przez HTTPS działanie demo i ochronę prywatnych danych.
+- [x] Skonfigurować [SMTP i listę testerów](deploy/README.md#private-configuration). Potwierdzić połączenie TLS i logowanie do Titan z działającego kontenera API.
+- [ ] Potwierdzić dostarczenie wiadomości aktywacyjnej i linku do resetu hasła na skrzynkę testera.
+- [ ] Przeprowadzić [próbę na komputerze i fizycznym telefonie](ARCHITECTURE.md#two-device-check) na globemory.com.
 
 **Warunek ukończenia** — użytkownik widzi ten sam testowy wpis na komputerze i telefonie po ponownym zalogowaniu. Drugi użytkownik nie może go odczytać, zmienić ani usunąć, również przez bezpośrednie wywołanie API.
 
