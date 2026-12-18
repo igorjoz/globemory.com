@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
 import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
@@ -28,6 +28,22 @@ async function read() {
   return { journal, catalog }
 }
 
+function AuthorCredit() {
+  return (
+    <a
+      className="author-credit"
+      href="https://igorjoz.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>
+        Crafted by <strong>Igor Józefowicz</strong>
+      </span>
+      <ArrowUpRight size={14} aria-hidden="true" />
+    </a>
+  )
+}
+
 function Guide({ close }: { close: () => void }) {
   return (
     <Dialog title="How it works" close={close} className="start-preview">
@@ -41,6 +57,7 @@ function Guide({ close }: { close: () => void }) {
       <Link to="/demo" className="start-primary">
         Explore demo <ArrowRight size={18} />
       </Link>
+      <AuthorCredit />
     </Dialog>
   )
 }
@@ -76,6 +93,7 @@ function Welcome() {
           <Compass size={20} /> Explore demo
         </Link>
       </div>
+      <AuthorCredit />
     </>
   )
 }
