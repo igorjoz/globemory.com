@@ -59,6 +59,9 @@ export default function StartGlobe({
           <LocateFixed />
         </button>
       </div>
+      <a className="terrain-credit" href="/licenses/terrain.md" target="_blank" rel="noreferrer">
+        Mapzen · Natural Earth
+      </a>
       <div className="drag-note" aria-hidden="true">
         Drag to explore
         <svg

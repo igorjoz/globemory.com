@@ -225,7 +225,6 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   const { theme, dark, mode, year, trips, selected, pin } = scene
   const cinematic = theme === 'cinematic-earth',
     expedition = theme === 'expedition-journal'
-  const cleanupCartography = cartography(map, scene)
   const modern = capabilities(theme).shadedRelief
   const sea = dark
     ? cinematic
@@ -316,6 +315,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
     ])
   }
   map.setLayoutProperty('names', 'text-offset', [0, modern ? 1.26 : 0.9])
+  const cleanupCartography = cartography(map, scene)
   const reveal = () => {
     const detail = map.getSource<GeoJSONSource>('detail')!
     if (map.getZoom() >= 3.7 && typeof detail.serialize().data !== 'string')
@@ -418,6 +418,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
 // A mark changes only the wash above the relief, without recreating annotations or routes.
 export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) {
   if (!colors?.size) {
+    if (map.getLayer('fine-visited')) map.removeLayer('fine-visited')
     if (map.getLayer('visited')) map.removeLayer('visited')
     return
   }
@@ -430,6 +431,7 @@ export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) 
     ...others.flat(),
     'transparent',
   ]
+  if (map.getLayer('fine-visited')) map.setPaintProperty('fine-visited', 'fill-color', fill)
   if (map.getLayer('visited')) map.setPaintProperty('visited', 'fill-color', fill)
   else
     map.addLayer(
@@ -443,6 +445,24 @@ export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) 
           'fill-color-transition': { duration: 120 },
         },
       },
-      'border',
+      map.getLayer('shade') ? 'shade' : 'border',
     )
+  if (map.getLayer('fine-land') && !map.getLayer('fine-visited')) {
+    const layer = map.getLayer('visited')?.serialize()
+    if (layer?.type === 'fill') {
+      const active = map.getLayer('land')?.maxzoom === 4
+      map.addLayer(
+        {
+          ...layer,
+          id: 'fine-visited',
+          minzoom: 4,
+          source: 'geography',
+          'source-layer': 'land',
+          layout: { visibility: map.getLayoutProperty('fine-land', 'visibility') },
+        },
+        'visited',
+      )
+      map.setLayerZoomRange('visited', 0, active ? 4 : 24)
+    }
+  }
 }

@@ -176,6 +176,7 @@ export function World({
     function shade() {
       if (!map) return
       if (!container.clientHeight) return
+      container.toggleAttribute('data-terrain', map.getZoom() >= 4 && !!map.getSource('heights'))
       const d = container.clientHeight * 1.5
       const radius =
         (512 * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos((map.getCenter().lat * Math.PI) / 180))
@@ -187,9 +188,11 @@ export function World({
     }
     resize()
     shade()
+    map.on('idle', shade)
     map.on('move', shade)
     map.on('resize', shade)
     return () => {
+      map.off('idle', shade)
       map.off('move', shade)
       map.off('resize', shade)
       observer.disconnect()
@@ -232,9 +235,13 @@ export function World({
       scene.trips.flatMap((t) => t.entries.map((e) => [e.photo.id, e.photo] as const)),
     )
     let hoverId: number | undefined
+    function hover(id: number, value: boolean) {
+      map?.setFeatureState({ source: 'countries', id }, { hover: value })
+      if (map?.getSource('geography'))
+        map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { hover: value })
+    }
     const reset = () => {
-      if (hoverId !== undefined)
-        map.setFeatureState({ source: 'countries', id: hoverId }, { hover: false })
+      if (hoverId !== undefined) hover(hoverId, false)
       hoverId = undefined
       map.getCanvas().style.cursor = ''
       setHint(undefined)
@@ -250,7 +257,9 @@ export function World({
         ],
         { layers: ['places'] },
       )[0]
-      const country = map.queryRenderedFeatures(event.point, { layers: ['land'] })[0]
+      const country = map.queryRenderedFeatures(event.point, {
+        layers: map.getLayer('fine-land') ? ['land', 'fine-land'] : ['land'],
+      })[0]
       if (!point && !country) {
         reset()
         return
@@ -292,7 +301,7 @@ export function World({
         reset()
         if (country) {
           hoverId = Number(country.id)
-          map.setFeatureState({ source: 'countries', id: hoverId }, { hover: true })
+          hover(hoverId, true)
         }
       }
       map.getCanvas().style.cursor =

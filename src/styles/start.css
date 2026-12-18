@@ -508,3 +508,17 @@
     display: none;
   }
 }
+
+.terrain-credit {
+  display: none;
+  position: absolute;
+  bottom: 1%;
+  right: 3%;
+  font-size: 11px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.start-map:has([data-terrain]) .terrain-credit {
+  display: block;
+}
