@@ -7,9 +7,11 @@ import { JournalStatus } from './components/JournalStatus'
 import { useJournal } from './hooks/useJournal'
 import './styles/account.css'
 
+const invalidCredentials = 'Check your email and password.'
+
 const screens = {
-  register: ['Create your globe', 'Create account', 'sign-up/email'],
-  login: ['Welcome back', 'Sign in', 'sign-in/email'],
+  register: ['Create your account', 'Create account', 'sign-up/email'],
+  login: ['Sign in', 'Sign in', 'sign-in/email'],
   'forgot-password': ['Forgot your password?', 'Send reset link', 'request-password-reset'],
   'reset-password': ['Set a new password', 'Save password', 'reset-password'],
   'verify-email': ['Check your inbox', 'Resend email', 'send-verification-email'],
@@ -133,7 +135,10 @@ function PasswordField({
         />
         <button
           type="button"
-          aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
+          aria-label={
+            (visible ? 'Hide ' : 'Show ') +
+            (label === 'Create password' ? 'password' : label.toLowerCase())
+          }
           onClick={() => setVisible(!visible)}
         >
           {visible ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -283,17 +288,16 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       if (err instanceof ApiError && err.status === 429)
         setError('Too many attempts. Please wait a minute.')
       else if (err instanceof ApiError && err.message === 'INVITE_REQUIRED')
-        setError('This test is open to invited email addresses only.')
+        setError(
+          'Globemory is currently available to invited testers only. Use the email address from your invitation.',
+        )
       else if (err instanceof ApiError && err.message === 'EMAIL_NOT_VERIFIED') {
         setError('Confirm your email before signing in.')
         setUnverified(true)
       } else if (!(err instanceof ApiError) || err.status >= 500)
         setError('Couldn’t reach Globemory. Please try again.')
       else if (reset) setError('This link is invalid or has expired.')
-      else
-        setError(
-          login ? 'Check your email and password.' : 'Check your email address and try again.',
-        )
+      else setError(login ? invalidCredentials : 'Check your email address and try again.')
     } finally {
       setBusy(false)
     }
@@ -303,6 +307,26 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       <title>{title + ' — Globemory'}</title>
       <span className="mono">{verify && <MailCheck size={20} />}Closed testing</span>
       <h1>{verify && !waiting ? 'Request a new link' : title}</h1>
+      {(login || screen === 'register') && (
+        <nav className="account-switch" aria-label="Account access">
+          <Link
+            to="/login"
+            state={{ email }}
+            onClick={login ? (event) => event.preventDefault() : undefined}
+            aria-current={login ? 'page' : undefined}
+          >
+            Sign in
+          </Link>
+          <Link
+            to="/register"
+            state={{ email }}
+            onClick={!login ? (event) => event.preventDefault() : undefined}
+            aria-current={!login ? 'page' : undefined}
+          >
+            Create account
+          </Link>
+        </nav>
+      )}
       {notice && (
         <p className="account-success" role="status">
           <CircleCheck size={20} />
@@ -310,13 +334,14 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
         </p>
       )}
       {screen === 'register' && (
-        <p>Globemory is open to invited testers. Use the email address from your invitation.</p>
+        <p>First time here? Use the email address from your invitation and choose a password.</p>
       )}
-      {login && !notice && <p>Sign in with your invited email address.</p>}
+      {login && !notice && <p>Welcome back to your travel atlas.</p>}
       {waiting && (
         <>
           <p>
-            We sent an activation link to <strong className="recipient">{email}</strong>
+            If your email needs confirmation, check <strong className="recipient">{email}</strong>{' '}
+            for an activation link.
           </p>
           <p>
             Open it within an hour to confirm your email and sign in. If it’s missing, check your
@@ -347,12 +372,31 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
           {needPassword && (
             <PasswordField
               name="password"
-              label={reset ? 'New password' : 'Password'}
+              label={reset ? 'New password' : login ? 'Password' : 'Create password'}
               login={login}
             />
           )}
           {reset && <PasswordField name="repeat" label="Repeat password" />}
-          {error && <p role="alert">{error}</p>}
+          {login && (
+            <Link className="forgot-link" to="/forgot-password" state={{ email }}>
+              Forgot password?
+            </Link>
+          )}
+          {error && (
+            <p role="alert">
+              {error}
+              {login && error === invalidCredentials && (
+                <>
+                  {' '}
+                  First time here?{' '}
+                  <Link to="/register" state={{ email }}>
+                    Create an account
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          )}
           <button type="submit" className="start-primary" disabled={busy || counting}>
             {busy ? 'Please wait…' : counting ? 'Resend in ' + remaining + 's' : action}
             <ArrowRight size={17} />
@@ -360,14 +404,23 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
         </form>
       )}
       <div className="account-links">
-        {login ? (
+        {waiting ? (
           <>
-            <Link to="/forgot-password">Forgot password?</Link>
-            <Link to="/register">Create account</Link>
+            <div>
+              Already have an account?{' '}
+              <Link to="/login" state={{ email }}>
+                Sign in
+              </Link>
+            </div>
+            <Link to="/forgot-password" state={{ email }}>
+              Forgot password?
+            </Link>
           </>
-        ) : (
-          <Link to="/login">Sign in</Link>
-        )}
+        ) : forgot || verify || reset ? (
+          <Link to="/login" state={{ email }}>
+            Sign in
+          </Link>
+        ) : null}
         {waiting && (
           <Link to="/register" replace state={{ email }}>
             Change email address
