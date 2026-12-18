@@ -52,6 +52,7 @@ async function login(email: string, pass = password) {
 async function register(email: string) {
   const res = await request('', auth + 'sign-up/email', 'POST', { email, password })
   expect(res.statusCode, res.body).toBe(200)
+  expect(res.json()).toEqual({ status: true })
   expect((await request('', auth + 'sign-in/email', 'POST', { email, password })).statusCode).toBe(
     403,
   )
@@ -90,6 +91,16 @@ describe('two private journals', () => {
     } finally {
       config.testers.add(bob)
     }
+  })
+  it('accepts a duplicate registration without changing the existing login', async () => {
+    const duplicate = await request('', auth + 'sign-up/email', 'POST', {
+      email: alice,
+      password: 'another-registration-password',
+    })
+    expect(duplicate.statusCode).toBe(200)
+    expect(duplicate.json()).toEqual({ status: true })
+    expect(duplicate.cookies).toHaveLength(0)
+    await login(alice)
   })
   it('keeps marks independent, with an optional year', async () => {
     expect((await request(a, marks + '/ITA', 'PUT', {})).statusCode).toBe(200)
