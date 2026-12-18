@@ -10,7 +10,7 @@
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
 - [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
-- [ ] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
+- [x] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
 - [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
@@ -75,9 +75,9 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Pokazać osobny globus i listę planowanych krajów z notatkami. Po wizycie przenieść plan do „Completed”, zachować notatkę i umożliwić ponowne otwarcie.
 - [x] Sprawdzić w Playwright zapis bez zdjęć, edycję, konflikt dwóch sesji, utratę odpowiedzi, powtórne wizyty i obsługę bez WebGL.
 - [x] Wdrożyć migrację, katalog, API i frontend na globemory.com i sprawdzić prywatne endpointy przez HTTPS.
-- [ ] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-journey-check) na koncie testowym, w tym edycję na fizycznym telefonie i zachowanie ręcznego oznaczenia Włoch po usunięciu podróży na komputerze.
+- [x] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-journey-check) na koncie testowym, w tym edycję na fizycznym telefonie i zachowanie ręcznego oznaczenia Włoch po usunięciu podróży na komputerze.
 
-**Weryfikacja** — podczas próby na globemory.com wyszukiwarka znalazła wszystkie trzy miejscowości. Dla zapytania „Mediolan” wyświetliła „Milan”, czyli nazwę z katalogu. Test Playwright potwierdził liczniki, zmianę kolejności na drugim urządzeniu w emulacji i zachowanie ręcznego oznaczenia po usunięciu podróży.
+**Weryfikacja** — podczas próby na globemory.com wyszukiwarka znalazła wszystkie trzy miejscowości. Dla zapytania „Mediolan” wyświetliła „Milan”, czyli nazwę z katalogu. Test na telefonie i komputerze potwierdził poprawność liczników i zapis zmian kolejności przystanków oraz notatki. Po usunięciu podróży na komputerze Włochy pozostały oznaczone.
 
 **Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. W statystykach widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
 
