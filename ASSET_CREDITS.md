@@ -76,3 +76,7 @@ The optional `-lg.webp` derivatives use the same credited Commons originals as t
 * Fraunces, Inter, Caveat, Space Grotesk, DM Sans and IBM Plex Mono via Fontsource under the SIL Open Font License. Lucide icons under the ISC license.
 * Map detail and settlement lights use the public domain Natural Earth [populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/), [lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) and [river centerlines](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) at 1:10m. Settlement points are rounded to two decimals for night lights. The regional subset retains four decimals and selected names. Globe graticules and the procedural star field were created for the project.
 * Font, icon and MapLibre notices are bundled in [public/licenses](public/licenses). Additional attribution for image 37 is available from [Arne Müseler](https://www.arne-mueseler.com/).
+
+## Place search
+
+[GeoNames](https://www.geonames.org/) provides the [cities500, countryInfo and admin1CodesASCII extracts](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-18 import maps territories to atlas codes, adds regional labels and indexes normalized alternate names. The database and the generated import file stay off the public web root.

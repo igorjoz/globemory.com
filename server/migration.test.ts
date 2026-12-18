@@ -72,3 +72,43 @@ it('merges regional visits per owner and keeps trip stops', async () => {
     await db.$client.end()
   }
 })
+
+it('upgrades a populated journal without replacing existing trips or their stops', async () => {
+  const db = connect(testConfig().url)
+  const client = await db.$client.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query(`
+      CREATE SCHEMA migration_journeys;
+      SET LOCAL search_path TO migration_journeys;
+      CREATE TABLE countries (code text PRIMARY KEY);
+      CREATE TABLE "user" (id text PRIMARY KEY);
+      CREATE TABLE trips (id uuid PRIMARY KEY, user_id text, title text);
+      CREATE TABLE trip_stops (trip_id uuid, ordinal integer, longitude double precision, latitude double precision, note text);
+      INSERT INTO trips VALUES (gen_random_uuid(),'a','Original');
+      INSERT INTO trip_stops SELECT id, 0, 9.08, 45.81, 'Ferry' FROM trips;
+    `)
+    const migration = await readFile('server/migrations/0003_journeys.sql', 'utf8')
+    await client.query(migration.replaceAll('"public".', '"migration_journeys".'))
+    const { rows } = await client.query(
+      'SELECT * FROM trips JOIN trip_stops ON trips.id=trip_stops.trip_id',
+    )
+    expect(rows).toMatchObject([
+      {
+        user_id: 'a',
+        title: 'Original',
+        ordinal: 0,
+        longitude: 9.08,
+        latitude: 45.81,
+        note: 'Ferry',
+        geoname_id: null,
+        request_key: null,
+      },
+    ])
+    expect(rows[0].version).toBeTruthy()
+  } finally {
+    await client.query('ROLLBACK')
+    client.release()
+    await db.$client.end()
+  }
+})

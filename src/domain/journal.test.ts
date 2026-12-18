@@ -4,6 +4,13 @@ import { requestJournal } from '../hooks/useJournal'
 import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './journal'
 
 const userJournal: UserJournalRepository = {
+  searchPlaces: vi.fn(),
+  createTrip: vi.fn(),
+  updateTrip: vi.fn(),
+  removeTrip: vi.fn(),
+  listPlans: async () => [],
+  savePlan: vi.fn(),
+  removePlan: vi.fn(),
   listCountries: vi.fn(),
   saveMark: vi.fn(),
   removeMark: vi.fn(),
@@ -27,6 +34,7 @@ const traveled: UserJournalRepository = {
     return [
       {
         id: 'como-trip',
+        version: 'v',
         title: 'Como',
         startDate: '2025-06-07',
         stops: [

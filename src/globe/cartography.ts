@@ -1,6 +1,6 @@
 import type { Map as WorldMap, GeoJSONSource } from 'maplibre-gl'
 import { capabilities } from '../domain/signature'
-import { showTerrain } from './terrain'
+import { showTerrain, terrainForStops } from './terrain'
 import type { Scene } from './layers'
 
 export function cartography(map: WorldMap, scene: Scene) {
@@ -56,7 +56,10 @@ export function cartography(map: WorldMap, scene: Scene) {
       map.setPaintProperty(id, 'raster-hue-rotate', scene.dark && name === 'land' ? 160 : 0)
     }
   }
-  showTerrain(map, modern && !scene.country ? scene.selected?.id : undefined, scene.dark)
+  const terrain = scene.focused
+    ? terrainForStops(scene.focused.stops.map((stop) => stop.place.position))
+    : scene.selected?.id
+  showTerrain(map, modern && !scene.country ? terrain : undefined, scene.dark)
   const coast = map.getSource<GeoJSONSource>('countries')!
   const refine = () => {
     if (modern && map.getZoom() >= 4.5 && coast.serialize().data === '/geo/countries.json')
@@ -64,7 +67,7 @@ export function cartography(map: WorldMap, scene: Scene) {
   }
   refine()
   map.on('zoomend', refine)
-  const type = scene.selected?.type
+  const type = scene.focused?.type ?? scene.selected?.type
   map.setPaintProperty(
     'focus',
     'line-dasharray',

@@ -99,11 +99,49 @@ export const marks = pgTable(
     check('year_range', sql`${t.year} between 1 and 9999`),
   ],
 )
+export const places = pgTable('places', {
+  id: integer('id').primaryKey(),
+  name: text('name').notNull(),
+  region: text('region').notNull(),
+  code: country(),
+  longitude: doublePrecision('longitude').notNull(),
+  latitude: doublePrecision('latitude').notNull(),
+  population: integer('population').notNull(),
+})
+export const placeNames = pgTable(
+  'place_names',
+  {
+    term: text('term').notNull(),
+    placeId: integer('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.term, t.placeId] }),
+    index('place_prefix').on(t.term.op('text_pattern_ops')),
+  ],
+)
+
+export const plans = pgTable(
+  'country_plans',
+  {
+    userId: owner(),
+    code: country(),
+    note: text('note').notNull().default(''),
+    completedAt: time('completed_at'),
+    version: uuid('version').defaultRandom().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.code] })],
+)
+
 export const trips = pgTable(
   'trips',
   {
     id: id(),
     userId: owner(),
+    version: uuid('version').defaultRandom().notNull(),
+    requestKey: uuid('request_key'),
+    requestHash: text('request_hash'),
     title: text('title').notNull(),
     startDate: date('start_date').notNull(),
     endDate: date('end_date'),
@@ -114,6 +152,7 @@ export const trips = pgTable(
   (t) => [
     unique().on(t.userId, t.id),
     index().on(t.userId, t.startDate),
+    unique().on(t.userId, t.requestKey),
     check('trip_dates', sql`${t.startDate} <= ${t.endDate}`),
   ],
 )
@@ -123,6 +162,7 @@ export const stops = pgTable(
     id: id(),
     userId: owner(),
     tripId: uuid('trip_id').notNull(),
+    geonameId: integer('geoname_id'),
     ordinal: integer('ordinal').notNull(),
     name: text('name').notNull(),
     code: country(),

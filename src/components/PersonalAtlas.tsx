@@ -13,14 +13,22 @@ import {
   Trash2,
 } from 'lucide-react'
 import { AccountMenu } from '../Account'
-import type { Viewer } from '../data/userJournal'
+import { userJournal, type Viewer } from '../data/userJournal'
 import type { Country } from '../domain/model'
-import type { UserJournal } from '../domain/journal'
+import type { UserJournal, UserTrip } from '../domain/journal'
 import { countryView, findCountries, unknownColor, type Mark } from '../domain/countries'
 import { useCountryMarks } from '../hooks/useCountryMarks'
 import { Dialog } from './Dialog'
 
+import { JourneyEditor } from './JourneyEditor'
+import { JourneyDetails } from './JourneyDetails'
+import { CountryPlans } from './CountryPlans'
+import { countPlaces } from '../domain/journeys'
+
 export interface AtlasMap {
+  journeys?: UserTrip[]
+  focused?: UserTrip
+  chooseJourney?: (id: string) => void
   countryColors: Map<string, string>
   mark?: (code: string) => void
 }
@@ -137,10 +145,9 @@ interface Props {
   viewer: Viewer
   journal: UserJournal
   catalog: Country[]
-  openJourney: () => void
   onMap: (map?: AtlasMap) => void
 }
-export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: Props) {
+export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const { marks, change, saving, failed, conflicts, dismiss } = useCountryMarks(journal.countries)
   const [editing, setEditing] = useState(false)
   const [selected, select] = useState<string>()
@@ -149,13 +156,95 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
   const [visited, showVisited] = useState(false)
   const [folded, fold] = useState(false)
   const [last, setLast] = useState<string>()
+  const [trips, setTrips] = useState(journal.trips)
+  const [plans, setPlans] = useState(journal.plans)
+  const [planning, setPlanning] = useState(false)
+  const [destination, setDestination] = useState<Country>()
+  const [journeyList, showJourneys] = useState(!!trips.length)
+  const [active, setActive] = useState<string>()
+  const [editor, setEditor] = useState<{ trip?: UserTrip; preferred?: string }>()
+  const [planError, setPlanError] = useState(false)
+  const refreshId = useRef(0)
+  async function refreshPlans() {
+    const id = ++refreshId.current
+    const rows = await userJournal.listPlans()
+    if (id === refreshId.current) {
+      setPlans(rows)
+      setPlanError(false)
+    }
+  }
+  function syncPlans() {
+    void refreshPlans().catch(() => setPlanError(true))
+  }
+  const wasSaving = useRef(false)
+  useLayoutEffect(() => {
+    if (wasSaving.current && !saving) syncPlans()
+    wasSaving.current = saving
+  }, [saving])
   const filter = editing ? undefined : year
   const view = useMemo(
-    () => countryView([...marks.values()], journal.trips, filter),
-    [marks, journal.trips, filter],
+    () => countryView([...marks.values()], trips, filter),
+    [marks, trips, filter],
   )
+  const planned = useMemo(
+    () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, '#6675bd'])),
+    [plans],
+  )
+  const focused = view.trips.find((t) => t.id === active)
   const empty = !view.list.length
-  const detail = selected ? marks.get(selected) : undefined
+  const detail = selected ? catalog.find((c) => c.code === selected) : undefined
+  function openTrip(id: string) {
+    setEditing(false)
+    select(undefined)
+    setActive(id)
+    showJourneys(true)
+    setLast(undefined)
+    search('')
+    showVisited(false)
+    fold(false)
+    if (editing) setYear(undefined)
+  }
+  function saved(trip: UserTrip) {
+    setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
+    if (year && Number(trip.startDate.slice(0, 4)) !== year) setYear(undefined)
+    setEditor(undefined)
+    openTrip(trip.id)
+    syncPlans()
+  }
+  async function reload() {
+    const latest = await userJournal.listTrips()
+    setTrips(latest)
+    if (!latest.length) showJourneys(false)
+    if (year && !countryView([...marks.values()], latest, year).year) setYear(undefined)
+    setActive(undefined)
+    setEditor(undefined)
+    syncPlans()
+  }
+  const editorDialog = editor && (
+    <JourneyEditor
+      catalog={catalog}
+      {...editor}
+      close={() => setEditor(undefined)}
+      saved={saved}
+      reload={reload}
+    />
+  )
+  const modes = (
+    <div className="country-tabs atlas-modes" role="group" aria-label="Atlas view">
+      <button aria-pressed={!planning} onClick={() => setPlanning(false)}>
+        Visited
+      </button>
+      <button
+        aria-pressed={planning}
+        onClick={() => {
+          setPlanning(true)
+          syncPlans()
+        }}
+      >
+        Want to visit
+      </button>
+    </div>
+  )
   const toggle = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   function update(country: Country, years?: number[]) {
@@ -163,7 +252,7 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
     change(country, years)
   }
   function pick(country: Country) {
-    if (marks.has(country.code)) {
+    if (marks.has(country.code) || view.colors.has(country.code)) {
       select(country.code)
       fold(false)
     } else {
@@ -172,20 +261,27 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
     }
   }
   const pickRef = useRef(pick)
+  const openRef = useRef(openTrip)
   useLayoutEffect(() => {
     pickRef.current = pick
+    openRef.current = openTrip
   })
   useLayoutEffect(() => {
     onMap({
-      countryColors: view.colors,
-      mark: editing
-        ? (code) => {
-            const country = catalog.find((c) => c.code === code)
-            if (country) pickRef.current(country)
-          }
-        : undefined,
+      countryColors: planning ? planned : view.colors,
+      journeys: !planning && !editing ? view.trips : undefined,
+      focused: !planning && !editing ? focused : undefined,
+      chooseJourney: !planning && !editing ? (id) => openRef.current(id) : undefined,
+      mark: planning
+        ? (code) => setDestination(catalog.find((c) => c.code === code))
+        : editing
+          ? (code) => {
+              const country = catalog.find((c) => c.code === code)
+              if (country) pickRef.current(country)
+            }
+          : undefined,
     })
-  }, [onMap, view.colors, editing, catalog])
+  }, [onMap, view, editing, catalog, planning, planned, focused])
   useLayoutEffect(() => () => onMap(undefined), [onMap])
   useLayoutEffect(() => {
     if (editing) heading.current?.focus({ preventScroll: true })
@@ -208,6 +304,16 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
       <span>
         <strong>{view.continents}</strong> Continents
       </span>
+      {!editing && !!trips.length && (
+        <>
+          <span>
+            <strong>{view.trips.length}</strong> Journeys
+          </span>
+          <span>
+            <strong>{countPlaces(view.trips)}</strong> Places
+          </span>
+        </>
+      )}
     </div>
   )
   const actions = (
@@ -217,7 +323,7 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
         <span>Mark countries{empty && <small>Color in the places you’ve been.</small>}</span>
         <ArrowRight size={19} />
       </button>
-      <button onClick={openJourney} aria-haspopup="dialog">
+      <button onClick={() => setEditor({})} aria-haspopup="dialog">
         <Route size={25} />
         <span>Add a journey{empty && <small>Tell the story of a trip.</small>}</span>
         <ArrowRight size={19} />
@@ -242,10 +348,49 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
   )
   const owner = (
     <div className="atlas-owner">
-      <span className="mono">My atlas</span>
+      {planning || (!empty && !focused) ? modes : <span className="mono">My atlas</span>}
       <AccountMenu viewer={viewer} />
     </div>
   )
+  if (planning)
+    return (
+      <div className="country-panel planning">
+        {owner}
+        {planError && (
+          <p role="alert">
+            Could not reload plans. <button onClick={syncPlans}>Try again</button>
+          </p>
+        )}
+        <CountryPlans
+          catalog={catalog}
+          plans={plans}
+          selected={destination}
+          select={setDestination}
+          refresh={refreshPlans}
+        />
+      </div>
+    )
+  if (focused && !editing)
+    return (
+      <div className="country-panel">
+        {owner}
+        <JourneyDetails
+          key={focused.id}
+          trip={focused}
+          edit={() => setEditor({ trip: focused })}
+          back={() => setActive(undefined)}
+          reload={reload}
+          remove={() => {
+            const remaining = trips.filter((t) => t.id !== focused.id)
+            setTrips(remaining)
+            setActive(undefined)
+            if (!remaining.length) showJourneys(false)
+            if (year && !countryView([...marks.values()], remaining, year).year) setYear(undefined)
+          }}
+        />
+        {editorDialog}
+      </div>
+    )
   if (!editing && empty)
     return (
       <>
@@ -258,6 +403,16 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
         <p>Where have you been?</p>
         {errors}
         {actions}
+        <button
+          className="empty-plan"
+          onClick={() => {
+            setPlanning(true)
+            syncPlans()
+          }}
+        >
+          Want to visit <ChevronRight size={16} />
+        </button>
+        {editorDialog}
       </>
     )
   const visible = new Set(view.list.map((m) => m.country.code))
@@ -267,6 +422,7 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
   return (
     <div className={'country-panel' + (editing ? ' marking' : '') + (folded ? ' folded' : '')}>
       {!editing && owner}
+      {editorDialog}
       <div className="country-title">
         <h1 tabIndex={-1} ref={heading}>
           {editing ? 'Mark countries' : 'Your travels'}
@@ -300,12 +456,45 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
                   : 'Select a country on the globe or in the list.'}
           </div>
           {detail ? (
-            <Years
-              key={detail.country.code}
-              mark={detail}
-              change={update}
-              back={() => select(undefined)}
-            />
+            <div className="country-detail">
+              {marks.has(detail.code) ? (
+                <Years
+                  key={detail.code}
+                  mark={marks.get(detail.code)!}
+                  change={update}
+                  back={() => select(undefined)}
+                />
+              ) : (
+                <>
+                  <button className="country-back" onClick={() => select(undefined)}>
+                    <ChevronLeft size={17} /> Countries
+                  </button>
+                  <h2>{detail.name}</h2>
+                  <button className="text-action" onClick={() => update(detail, [])}>
+                    Mark as visited separately
+                  </button>
+                </>
+              )}
+              <button
+                className="start-primary"
+                disabled={saving || !!failed.length}
+                onClick={() => setEditor({ preferred: detail.code })}
+              >
+                Add a journey
+              </button>
+              <ul className="country-list summary-list">
+                {trips
+                  .filter((t) => t.stops.some((s) => s.place.country.code === detail.code))
+                  .map((t) => (
+                    <li key={t.id}>
+                      <button disabled={saving || !!failed.length} onClick={() => openTrip(t.id)}>
+                        {t.title}
+                        <small>{t.startDate}</small>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           ) : (
             <div className="country-picker">
               <div className="country-search">
@@ -355,7 +544,7 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
                             {mark ? mark.years.join(', ') || 'Year unknown' : 'From journey'}
                           </small>
                         )}
-                        {mark && <ChevronRight size={16} />}
+                        {marked && <ChevronRight size={16} />}
                       </button>
                     </li>
                   )
@@ -366,6 +555,7 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
         </>
       ) : (
         <>
+          {actions}
           {!!view.years.length && (
             <div className="country-timeline" role="group" aria-label="Visit years">
               <button aria-pressed={!view.year} onClick={() => setYear(undefined)}>
@@ -394,31 +584,51 @@ export function PersonalAtlas({ viewer, journal, catalog, openJourney, onMap }: 
               )}
             </div>
           )}
+          {!!trips.length && (
+            <div className="country-tabs" role="group" aria-label="Travel list">
+              <button aria-pressed={!journeyList} onClick={() => showJourneys(false)}>
+                Countries
+              </button>
+              <button aria-pressed={journeyList} onClick={() => showJourneys(true)}>
+                Journeys
+              </button>
+            </div>
+          )}
           <ul className="country-list summary-list">
-            {view.list.map(({ country, years }) => (
-              <li key={country.code}>
-                <button
-                  onClick={() => {
-                    setEditing(true)
-                    if (marks.has(country.code)) select(country.code)
-                    else search(country.name)
-                  }}
-                >
-                  <i style={{ background: view.colors.get(country.code) }} />
-                  {country.name}
-                  <small>{years.join(', ') || 'Year unknown'}</small>
-                  <ChevronRight size={16} />
-                </button>
-              </li>
-            ))}
-            {view.trips.map((trip) => (
-              <li key={trip.id} className="country-trip">
-                {trip.title} · {trip.startDate}
-                <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
-              </li>
-            ))}
+            {(!journeyList || !trips.length) &&
+              view.list.map(({ country, years }) => (
+                <li key={country.code}>
+                  <button
+                    onClick={() => {
+                      setEditing(true)
+                      select(country.code)
+                    }}
+                  >
+                    <i style={{ background: view.colors.get(country.code) }} />
+                    {country.name}
+                    <small>{years.join(', ') || 'Year unknown'}</small>
+                    <ChevronRight size={16} />
+                  </button>
+                </li>
+              ))}
+            {journeyList && !!trips.length && !view.trips.length && (
+              <li className="no-countries">No journeys this year.</li>
+            )}
+            {journeyList &&
+              [...view.trips]
+                .sort((a, b) => b.startDate.localeCompare(a.startDate))
+                .map((trip) => (
+                  <li key={trip.id} className="country-trip">
+                    <button onClick={() => openTrip(trip.id)}>
+                      <span>
+                        {trip.title} · {trip.startDate}
+                        <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
+                      </span>
+                      <ChevronRight size={16} />
+                    </button>
+                  </li>
+                ))}
           </ul>
-          {actions}
         </>
       )}
     </div>

@@ -9,3 +9,4 @@ playwright-report
 server/build/
 
 .cache/terrain/
+.cache/places/

@@ -12,11 +12,19 @@ for (const path of ['verify-email', 'reset-password'] as const) {
       expect(
         await page.evaluate(() => [...document.images].every((img) => img.naturalWidth > 0)),
       ).toBe(true)
-      if (width !== 320)
+      if (width !== 320) {
+        // Wait for the resized page to paint before capturing a fresh Chromium surface.
+        await page.evaluate(async () => {
+          await Promise.all([...document.images].map((image) => image.decode()))
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          )
+        })
         await page.screenshot({
           path: 'docs/screenshots/mail/' + path + '-' + width + '.png',
           fullPage: true,
         })
+      }
     }
     await page.route('**/mail/*', (route) => route.abort())
     await page.setContent(

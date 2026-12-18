@@ -54,6 +54,25 @@ Before applying `0001_country_years`, save a custom-format pg_dump of the produc
 
 For a frontend regression, switch the symlink back and keep the new API and database running. The old server writes only the scalar year and cannot safely accept writes against a database with multi-year marks. If API recovery is needed, stop writes and deploy a compatible fix. Keep all years and the backup until recovery is verified.
 
+### Stage 4 migration and gazetteer
+
+On a new installation or upgrade to stage 4, run the following steps between the migration and starting the new API in release step 2. Prepare the extract in advance using Python 3 and `npm run places:prepare`. The script caches the three GeoNames source files in `.cache/places`. Move the cache aside to fetch a new snapshot. Never serve this directory.
+
+Back up the existing database before migration and validate the archive using `pg_restore --list`. Apply `0003_journeys` with the owner role. It preserves the IDs and order of existing stops. It adds per-trip versions and nullable GeoNames IDs, creates the plan and search tables and grants the runtime role read access to the catalog. Run the import only for initial setup or a deliberate catalog refresh. It replaces the two catalog tables in a transaction and can briefly block searches.
+
+```sh
+globemory_compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory < .cache/places/import.sql
+globemory_compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory <<'SQL'
+SET ROLE journal_api;
+SELECT count(*) FROM places;
+SELECT count(*) FROM place_names;
+SELECT p.name, p.country_code FROM places p JOIN place_names n ON p.id = n.place_id
+WHERE p.country_code = 'ITA' AND n.term IN ('mediolan', 'como', 'bellagio');
+SQL
+```
+
+Check for Milan, Como and Bellagio before switching the frontend. The test suite seeds its own offline catalog. After publication check the unauthenticated endpoints with the release script, then follow the [journey check](../ARCHITECTURE.md#two-device-journey-check). For frontend rollback retain the stage 4 API and data. The previous API cannot enforce versions or complete plans during journal writes.
+
 ## Rollback
 
 Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a schema-compatible previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.

@@ -1,17 +1,19 @@
 import { useMemo, useRef, useState } from 'react'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 import { World, type Controls } from './World'
+import type { AtlasMap } from '../components/PersonalAtlas'
 import type { Scene } from './layers'
 
 export default function StartGlobe({
   dark,
   countryColors,
   mark,
+  journeys,
+  focused,
+  chooseJourney,
 }: {
   dark: boolean
-  countryColors?: ReadonlyMap<string, string>
-  mark?: (code: string) => void
-}) {
+} & Partial<AtlasMap>) {
   const ref = useRef<Controls>(null)
   const [failed, setFailed] = useState(false)
   const scene = useMemo<Scene>(
@@ -22,9 +24,11 @@ export default function StartGlobe({
       mode: 'Memory Fade',
       year: new Date().getFullYear(),
       trips: [],
+      journeys,
+      focused,
       showPhotos: false,
     }),
-    [dark],
+    [dark, journeys, focused],
   )
   if (failed)
     return (
@@ -38,6 +42,7 @@ export default function StartGlobe({
       <World
         countryColors={countryColors}
         mark={mark}
+        chooseJourney={chooseJourney}
         ref={ref}
         scene={scene}
         flat={false}

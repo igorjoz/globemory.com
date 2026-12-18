@@ -25,6 +25,23 @@ export function routeSheet(id: string) {
   return { url: '/geo/routes/' + id + '.webp', coordinates, project, z }
 }
 
+// Only use a local relief sheet when it actually contains a stop.
+export function terrainForStops(points: Coordinates[]) {
+  let best: string | undefined
+  let covered = 0
+  for (const id of Object.keys(sheets)) {
+    const sheet = routeSheet(id)!
+    const count = points.filter((point) =>
+      sheet.project(point).every((v) => v >= 0 && v <= 1024),
+    ).length
+    if (count > covered) {
+      best = id
+      covered = count
+    }
+  }
+  return best
+}
+
 export function showTerrain(map: WorldMap, id?: string, dark = false) {
   const sheet = id ? routeSheet(id) : undefined
   const key = 'route-relief'

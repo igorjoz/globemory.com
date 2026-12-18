@@ -13,7 +13,7 @@ async function withoutWebGL(page: Page) {
   })
 }
 
-test('mobile demo leads to a clean atlas, country picker and journey preview without WebGL', async ({
+test('mobile demo leads to a clean atlas, country picker and journey editor without WebGL', async ({
   page,
 }) => {
   await withoutWebGL(page)
@@ -46,8 +46,8 @@ test('mobile demo leads to a clean atlas, country picker and journey preview wit
   const choice = page.getByRole('button', { name: 'Add a journey' })
   await choice.click()
   const dialog = page.getByRole('dialog', { name: 'Add a journey' })
-  await expect(dialog).toContainText('Journey editing is coming soon')
-  await expect(dialog.getByRole('link')).toHaveAttribute('href', '/demo')
+  await expect(dialog.getByLabel('Journey name')).toBeVisible()
+  await expect(dialog.getByLabel('Find a place')).toBeVisible()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(choice).toBeFocused()
   await page.getByRole('link', { name: 'Globemory home' }).click()

@@ -17,7 +17,11 @@ import type {
 } from '../domain/model'
 import { latestVisits, splitLine, visitColor, yearOf } from '../domain/history'
 
+import { journeyPins } from '../domain/journeys'
+import type { UserTrip } from '../domain/journal'
 export interface Scene {
+  journeys?: UserTrip[]
+  focused?: UserTrip
   theme: PrototypeTheme
   dark: boolean
   mode: ColoringMode
@@ -259,6 +263,16 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   ]
   map.setPaintProperty('sea', 'background-color', sea)
   map.setPaintProperty('lakes', 'fill-color', sea)
+  map.setFilter(
+    'cities',
+    scene.focused
+      ? [
+          'all',
+          ['==', ['geometry-type'], 'Point'],
+          ['!', ['in', ['get', 'name'], ['literal', scene.focused.stops.map((s) => s.place.name)]]],
+        ]
+      : ['==', ['geometry-type'], 'Point'],
+  )
   map.setPaintProperty('cities', 'text-color', dark ? '#ebf3fc' : '#394946')
   map.setPaintProperty('cities', 'text-halo-color', dark ? '#142637' : '#faf9ef')
   // At trail scale tone down the country wash so the route stays legible.
@@ -306,7 +320,8 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
     const detail = map.getSource<GeoJSONSource>('detail')!
     if (map.getZoom() >= 3.7 && typeof detail.serialize().data !== 'string')
       detail.setData('/geo/detail.json')
-    for (const layer of ['glow', 'places', 'names'])
+    const layers = scene.focused ? ['glow', 'places'] : ['glow', 'places', 'names']
+    for (const layer of layers)
       map.setFilter(layer, map.getZoom() < 3.7 ? ['==', ['get', 'primary'], true] : null)
   }
   reveal()
@@ -350,7 +365,32 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
     const from = trips[trips.indexOf(selected) - 1]?.cover.place
     if (from) focusLines.push(...lines(arc(from.position, selected.cover.place.position)))
   }
-  data('focus', focusLines)
+  if (scene.journeys) {
+    const visible = scene.focused ? [scene.focused] : scene.journeys
+    const pins = journeyPins(visible).map(({ id, place, journey }) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: place.position },
+      properties: {
+        id,
+        journey,
+        name: place.name,
+        primary: true,
+        active: false,
+        numbered: false,
+        halo: accent,
+        color: scene.focused ? '#a44726' : accent,
+      },
+    }))
+    data('pins', pins)
+    const paths = visible.flatMap((trip) =>
+      trip.stops
+        .slice(1)
+        .flatMap(({ place }, i) => lines(arc(trip.stops[i].place.position, place.position))),
+    )
+    data(scene.focused ? 'focus' : 'paths', paths)
+    if (!scene.focused) map.setPaintProperty('paths', 'line-opacity', 0.66)
+  }
+  if (!scene.focused) data('focus', focusLines)
   let frame = 0
   const start = performance.now()
   function draw(now: number) {
@@ -399,7 +439,7 @@ export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) 
         type: 'fill',
         paint: {
           'fill-color': fill,
-          'fill-opacity': 0.78,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.78, 8, 0.14],
           'fill-color-transition': { duration: 120 },
         },
       },

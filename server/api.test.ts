@@ -30,8 +30,14 @@ function request(
   method: 'POST' | 'PUT' | 'GET' | 'DELETE' = 'GET',
   payload?: object,
   origin = config.origin,
+  version?: string,
 ) {
-  return app.inject({ method, url, payload, headers: { cookie, origin } })
+  return app.inject({
+    method,
+    url,
+    payload,
+    headers: { cookie, origin, ...(version && { 'if-match': JSON.stringify(version) }) },
+  })
 }
 async function login(email: string, pass = password) {
   const reply = await request('', auth + 'sign-in/email', 'POST', { email, password: pass })
@@ -139,6 +145,7 @@ describe('two private journals', () => {
     for (const data of [
       { userId: 'other' },
       { startDate: '2025-02-29' },
+      { startDate: '9999-12-31' },
       { endDate: '2020-01-01' },
       { stops: [] },
       ...[
@@ -169,7 +176,10 @@ describe('two private journals', () => {
       title: 'Changed',
       stops: [{ ...trip.stops[0], id: entry.stops[0].id }],
     }
-    expect((await request(b, trips + '/' + other.id, 'PUT', attempted)).statusCode).toBe(404)
+    expect(
+      (await request(b, trips + '/' + other.id, 'PUT', attempted, undefined, other.version))
+        .statusCode,
+    ).toBe(404)
     expect((await request(b, trips + '/' + other.id)).json()).toEqual(other)
     expect((await request(a, path)).json()).toEqual(entry)
     const [second] = await db.select().from(user).where(eq(user.email, bob))
@@ -177,10 +187,80 @@ describe('two private journals', () => {
       db.insert(photos).values({ userId: second.id, stopId: entry.stops[0].id, objectKey: 'test' }),
     ).rejects.toThrow()
     const swapped = trip.stops.map((s, i) => ({ ...s, id: entry.stops[i].id })).reverse()
-    const updated = await request(a, path, 'PUT', { ...trip, stops: swapped })
+    const updated = await request(
+      a,
+      path,
+      'PUT',
+      { ...trip, stops: swapped },
+      undefined,
+      entry.version,
+    )
     expect(updated.json().stops).toEqual([...entry.stops].reverse())
-    expect((await request(a, path, 'DELETE')).statusCode).toBe(204)
+    expect((await request(a, path, 'DELETE', undefined, undefined, entry.version)).statusCode).toBe(
+      412,
+    )
+    expect(
+      (await request(a, path, 'DELETE', undefined, undefined, updated.json().version)).statusCode,
+    ).toBe(204)
     expect((await request(a, marks)).json()).toHaveLength(1)
+  })
+  it('searches places, retries creates safely and completes plans atomically', async () => {
+    const plans = '/api/v1/country-plans'
+    const plan = plans + '/ITA'
+    const places = '/api/v1/places?q='
+    expect((await request('', places + 'Como')).statusCode).toBe(401)
+    expect((await request('', plans)).statusCode).toBe(401)
+    expect((await request(a, places + 'a')).statusCode).toBe(400)
+    expect((await request(a, places + 'Como&country=AUS')).json()[0].countryCode).toBe('AUS')
+    const { region, ...stop } = (await request(a, places + 'Mediolan')).json()[0]
+    expect(region).toBe('Lombardy')
+    expect(stop).toMatchObject({ name: 'Milan', countryCode: 'ITA', position: [9.18951, 45.46427] })
+    const initial = (await request(a, plan, 'PUT', { note: 'See the lake' })).json()
+    expect(initial.completedAt).toBeNull()
+    expect((await request(b, plans)).json()).toEqual([])
+    expect(
+      (await request(b, plan, 'DELETE', undefined, undefined, initial.version)).statusCode,
+    ).toBe(412)
+    expect(
+      (await request(b, plan, 'PUT', { note: 'x' }, undefined, initial.version)).statusCode,
+    ).toBe(412)
+    const key = crypto.randomUUID()
+    const create = (title: string) =>
+      app.inject({
+        method: 'POST',
+        url: trips,
+        headers: { cookie: a, origin: config.origin, 'idempotency-key': key },
+        payload: { ...trip, title, stops: [stop] },
+      })
+    expect(
+      (await request(a, trips, 'POST', { ...trip, stops: [{ ...stop, countryCode: 'AUS' }] }))
+        .statusCode,
+    ).toBe(400)
+    expect((await request(a, plans)).json()).toEqual([initial])
+    const first = (await create('Trip')).json()
+    expect(first.stops[0].geonameId).toBe(stop.geonameId)
+    expect((await create('Trip')).json()).toEqual(first)
+    expect((await create('Different')).statusCode).toBe(409)
+    const [completed] = (await request(a, plans)).json()
+    expect(completed.completedAt).toBeTruthy()
+    expect(completed.note).toBe(initial.note)
+    expect(
+      (await request(a, plan, 'PUT', { note: 'Old' }, undefined, initial.version)).statusCode,
+    ).toBe(412)
+    await request(a, trips + '/' + first.id, 'DELETE', undefined, undefined, first.version)
+    expect((await request(a, plans)).json()).toEqual([completed])
+    const reopened = (
+      await request(a, plan, 'PUT', { note: 'Return' }, undefined, completed.version)
+    ).json()
+    expect(reopened.completedAt).toBeNull()
+    await request(a, marks + '/ITA', 'PUT', {})
+    expect((await request(a, plans)).json()).toEqual([reopened])
+    await request(a, marks + '/ITA', 'PUT', { year: 2025 })
+    const [done] = (await request(a, plans)).json()
+    expect(done.completedAt).toBeTruthy()
+    expect((await request(a, plan, 'DELETE', undefined, undefined, done.version)).statusCode).toBe(
+      204,
+    )
   })
   it('reads the same trip after restarting the service and limits account requests over HTTPS', async () => {
     const origin = 'https://globemory.com'
