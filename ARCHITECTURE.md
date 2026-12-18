@@ -8,7 +8,7 @@
 - `src/Explorer.tsx` coordinates selections, filters, replay, reader state and camera snapshots. It derives a single scene for the renderer. The five compositions choose different presentation order, controls, photography and map layers.
 - `src/components` provides the memory, reader, timeline, tools and native modal dialogs. The photo viewer and grid are loaded on demand. A mobile photo swipe and arrow keys use the same wrapped index.
 - `src/domain` holds typed models, filtering, dates, color functions, statistics, route splitting and camera framing. It has no dependency on React or WebGL.
-- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The HTTP user repository reads country marks and trips in parallel after the session check. Independent country marks can contain multiple years or none. Personal trips support stops without photos. The atlas is empty only when both lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
+- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The HTTP user repository reads country marks, plans and trips in parallel after the session check. Independent country marks can contain multiple years or none. Personal trips support stops without photos. The atlas is empty only when all three lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
 - `src/data/journal.ts` supplies the demo repository for the public demo and comparison routes. Each fictional trip contains dated entries with a primary photograph, photo list and place. Country membership works across borders and repeat visits. Routes use longitude first. The demo has one route per trip and a single photograph per entry.
 - `src/globe` owns renderer resources, map events, styling, route animation and the imperative camera commands. `src/styles` holds shared layout, theme-specific rules and mobile adaptations.
 - `src/prototypes` contains the Modern Atlas chapter and plate, the Living Atlas composition, Signature Atlas discovery and navigation, and the lazy full-screen story. Both photographic layouts use the same print component. Native dialogs allow a nested viewer to close back to the same point in the story. The print receives keyboard focus after closing. The hero selects a source using both screen dimensions. Local metadata supplies width, height, dominant tone and optional crop position.
@@ -58,21 +58,18 @@ Writes for one code run in order, coalescing queued edits. Distinct codes save i
 
 Use synthetic data. Start with a blank tester account and time the first five marks from sign-in. Choose Poland, Italy, France, Japan and Brazil. Add 2019 and 2024 to Italy and 2024 to Japan. Reload on a second device. All time should show five countries and three continents, 2019 one and one, and 2024 two and two. Remove Italy’s years and verify it remains amber. Remove its mark and verify four countries remain. Check that another account cannot see or change the entries. Repeat with WebGL disabled.
 
-After registration and verification, sign in as tester A. Run this request once in the signed-in browser console, then reload the atlas.
+### Two-device journey check
 
-```js
-await fetch('/api/v1/trips', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    title: 'Lake Como',
-    startDate: '2025-06-07',
-    stops: [
-      { name: 'Como', countryCode: 'ITA', position: [9.08, 45.81] },
-      { name: 'Bellagio', countryCode: 'ITA', position: [9.26, 45.98] },
-    ],
-  }),
-}).then(response => response.json())
-```
+On a clean tester account, mark Italy manually, then open Italy and choose **Add a journey**. Save Lake Como with a start date of 7 June 2025 and stops Milan, Como and Bellagio. Check the numbered route. Pinch to zoom out until only small dots remain, then zoom back in to recover the numbers and return to the list. Expect one country, one continent, one journey and three places. On a physical phone, log in to the same account, change the order, add a note to Como and save. Try saving a stale edit on the desktop, then reload to verify the phone's changes. Verify that a different tester cannot access this trip. Delete it and confirm that Italy stays until its manual mark is cleared.
 
-Sign in again on a desktop and a phone. Confirm the same trip and stop order. Sign in as tester B in a separate session. The list must exclude A's entry and direct read, update and deletion of that trip must return 404. Repeat the two-account checks in `server/api.test.ts` for every new operation.
+Plan a visit to Japan with a note. Mark Japan visited and verify the plan moves to Completed. Check that removing the visit keeps the completed note, then reopen the plan. Repeat with WebGL disabled.
+
+## Stage 4 · Journeys and places
+
+Authenticated `GET /api/v1/places?q=Milano&country=ITA` looks up prefixes in the PostgreSQL GeoNames index. It accepts a minimum of two characters and returns up to twelve distinct places. Exact matches rank first, followed by preferred country and population. The atlas never sends searches to an external provider. Catalog results include a numeric `geonameId`, region, name, three-letter country code and position in longitude, latitude order. Manual stops omit the catalog ID. A saved stop retains its own snapshot when the catalog changes. Place counts use the catalog ID and fall back to country, normalized name and coordinates rounded to four decimals for manual stops and older entries.
+
+Journey creates use a per-draft UUID in `Idempotency-Key`. A retry with the same payload and owner returns the existing journey. Different content under the same key returns 409. Trip edits and deletes require the latest quoted UUID in `If-Match`. Concurrent edits return 412 and the editor keeps the draft until the user reloads or discards it. A missing or foreign trip returns 404. Journey start dates cannot be later than today in UTC. The year filter uses the start date.
+
+`GET /api/v1/country-plans` lists private country plans. `PUT /api/v1/country-plans/:code` takes a note and creates an active plan, or edits and reopens it when given the current version. Updates and deletes require `If-Match`. A new manual mark, added visit year or newly included journey country completes an active plan inside the write transaction. Removing visits never changes completed plans.
+
+The personal map renders ordered stops and great-circle segments using the existing MapLibre sources. The selected trip controls camera framing. Its numbered badges and stop labels appear at zoom 5 and above when the nearest distinct stop is at least 36 CSS pixels away. Closer stops retain their small dots. A repeated position uses the first stop number, and the list keeps every visit. Planned countries use a separate color layer state. The list, forms and notes remain available without WebGL.

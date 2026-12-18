@@ -2,7 +2,7 @@
 
 Every journey leaves a trace.
 
-Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** remains a preview.
+Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places and notes. **Want to visit** keeps a separate country wish list.
 
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
@@ -13,10 +13,13 @@ Use Node.js 22.12 or newer in the 22.x line with npm and Docker Compose. The pro
 ```sh
 npm ci
 npm run db:start
+npm run places:import
 npm run dev
 ```
 
-Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) includes a sample API write.
+The first place import requires Python 3 and internet access to GeoNames. Repeat it only to rebuild the local catalog. The test database uses an offline sample.
+
+Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) covers the journey editor.
 
 | Product view | Desktop | Phone |
 | --- | --- | --- |
@@ -31,6 +34,21 @@ Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Regis
 Choose **Mark countries**, then tap countries on the globe or search by name or three-letter map code. **Visited** narrows the list to your selections and journeys. Tap a marked country again to add, change or remove years. Clear all its years to keep an undated mark. **Remove country** clears only the manual mark. **Done** returns to the atlas after the last write succeeds.
 
 **All time** counts each country or territory once across manual marks and journey stops. Amber indicates an unknown year. Green fades with time since the most recent known visit. Select a year to show just those visits. Search, editing, counts and year selection also work without WebGL.
+
+## Record journeys and plans
+
+Choose **Add a journey** in the atlas or open a visited country to prefer its places. Enter a name, a start date and a town or city. Select a result with its country and region or use **Enter manually** for coordinates in decimal degrees. Add optional dates, a journey type and notes at each stop. The arrows change the order. **Save journey** opens the numbered route. The connecting line illustrates the order of visits.
+
+Open **Journeys** to view, edit or delete a trip. A return to the same place counts once in the selected year or across all time. Deleting a trip preserves manual country marks.
+
+Choose **Want to visit** and select a country on the globe or list. Save an optional note. A new visit moves the plan to **Completed** with the note intact. Reopen it to plan a return. Plans stay separate from visit counts.
+
+| View | Desktop | Phone |
+| --- | --- | --- |
+| Journey editor | [Preview](docs/screenshots/journey-editor/1440x900.jpg) | [Preview](docs/screenshots/journey-editor/390x844.jpg) |
+| Route | [Preview](docs/screenshots/journey/1440x900.jpg) | [Preview](docs/screenshots/journey/390x844.jpg) |
+
+## Design Lab
 
 Use the [Design Lab](http://127.0.0.1:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 

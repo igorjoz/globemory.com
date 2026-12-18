@@ -10,7 +10,7 @@
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
 - [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
-- [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
+- [ ] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
 - [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
@@ -51,7 +51,7 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
-[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. „Dodaj podróż” pozostaje podglądem do etapu 4.
+[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. W etapie 4 podgląd „Dodaj podróż” zastępuje edytor.
 
 - [x] Udostępnić tryb „Mark countries” z wyszukiwaniem po nazwie i kodzie, wyborem na globusie i automatycznym zapisem.
 - [x] Pozwolić dodać, poprawić i usunąć wiele lat wizyt. Usunięcie ostatniego roku pozostawia kraj oznaczony. Cofnięcie ręcznego oznaczenia zachowuje podróże.
@@ -63,11 +63,21 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 
 **Warunek ukończenia** — użytkownik zaznacza pięć krajów, podaje rok dla dwóch, odświeża stronę i nadal widzi pięć krajów. Po wybraniu konkretnego roku widzi wyłącznie pasujące wizyty. Całą operację może wykonać także bez WebGL.
 
-## Etap 4. Tworzenie i edycja podróży
+## Etap 4. Podróże i miejsca
 
-- Dodać formularz z nazwą, datą rozpoczęcia i co najmniej jednym miejscem. Data zakończenia, kolejne przystanki, typ wyjazdu i notatki są opcjonalne.
-- Wyszukiwać miejscowości z podpowiedzią kraju, zapisywać współrzędne i pozwolić zmieniać kolejność przystanków. Łączyć je na globusie linią poglądową. Pominąć dystans i przewyższenie przy braku rzeczywistego śladu.
-- Pozwolić dodać podróż z poziomu oznaczonego kraju, edytować ją i usunąć po potwierdzeniu. Liczyć każdy kraj raz, niezależnie od liczby wyjazdów i ręcznych oznaczeń.
+[Edytor na telefonie](docs/screenshots/journey-editor/390x844.jpg) i [widok trasy na komputerze](docs/screenshots/journey/1440x900.jpg) działają w prywatnym atlasie. Przełącznik „Visited” i „Want to visit” rozdziela odbyte wizyty od planów.
+
+- [x] Udostępnić formularz z nazwą, datą rozpoczęcia i co najmniej jednym miejscem. Data zakończenia, typ wyjazdu i notatki przy przystankach są opcjonalne.
+- [x] Wyszukiwać miejscowości z regionem i krajem we własnej kopii GeoNames. Pozwolić wpisać nazwę, kraj i współrzędne ręcznie.
+- [x] Dodać podróż z poziomu kraju, zmieniać kolejność przystanków, edytować wyjazd i usuwać go po potwierdzeniu. Pokazywać na globusie ponumerowane miejsca i linię poglądową bez dystansu i przewyższenia.
+- [x] Przy oddalaniu globusa ukrywać numery i podpisy przystanków, zostawiając [małe punkty](docs/screenshots/journey/zoom-out.png). Po przybliżeniu przywracać numery tam, gdzie jest dość miejsca.
+- [x] Liczyć każdy kraj i każde miejsce raz w wybranym okresie, również przy kolejnych wizytach i ręcznych oznaczeniach.
+- [x] Pokazać osobny globus i listę planowanych krajów z notatkami. Po wizycie przenieść plan do „Completed”, zachować notatkę i umożliwić ponowne otwarcie.
+- [x] Sprawdzić w Playwright zapis bez zdjęć, edycję, konflikt dwóch sesji, utratę odpowiedzi, powtórne wizyty i obsługę bez WebGL.
+- [x] Wdrożyć migrację, katalog, API i frontend na globemory.com i sprawdzić prywatne endpointy przez HTTPS.
+- [ ] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-journey-check) na koncie testowym, w tym edycję na fizycznym telefonie i zachowanie ręcznego oznaczenia Włoch po usunięciu podróży na komputerze.
+
+**Weryfikacja** — podczas próby na globemory.com wyszukiwarka znalazła wszystkie trzy miejscowości. Dla zapytania „Mediolan” wyświetliła „Milan”, czyli nazwę z katalogu. Test Playwright potwierdził liczniki, zmianę kolejności na drugim urządzeniu w emulacji i zachowanie ręcznego oznaczenia po usunięciu podróży.
 
 **Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. W statystykach widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
 
@@ -120,6 +130,7 @@ Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na z
 | Wysoki | Eksport własnego archiwum | Pobranie zdjęć i dziennika z datami, opisami i współrzędnymi w jednym archiwum |
 | Średni | Logowanie przez Google lub Apple | Skrócić rejestrację i umożliwić powiązanie z istniejącym kontem |
 | Średni | Rocznice podróży | Opcjonalne przypomnienie ze zdjęciem i odnośnikiem do wspomnienia |
+| Średni | Planowanie podróży | Zapisać przyszły wyjazd z opisem, proponowanymi datami i uporządkowanymi miejscami. Po powrocie przekształcić plan w odbytą podróż |
 | Średni | Import GPX | Pokazać zarejestrowany ślad, dystans i profil wysokości dla wycieczek pieszych lub rowerowych |
 | Średni | Film z podróży | Wyeksportować odtwarzanie trasy z wybranymi zdjęciami do krótkiego wideo |
 | Późniejszy | Wspólny album | Zaprosić współpodróżnika do dodawania zdjęć i notatek do wybranego wyjazdu |
