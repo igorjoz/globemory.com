@@ -82,6 +82,8 @@ for (const webgl of [true, false]) {
       await page.reload()
       const stats = page.locator('.country-stats strong')
       await expect(stats).toHaveText(['5', '3'])
+      await expect(button(page, 'Add a journey')).toHaveCount(1)
+      await expect(button(page, 'Mark countries')).toHaveCount(1)
       await expect(row(page, 'Italy')).toContainText('2019, 2024')
       if (webgl) {
         await expect(page.locator('.map-status')).toHaveCount(0)
