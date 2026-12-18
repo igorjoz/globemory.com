@@ -5,6 +5,7 @@ import { capabilities } from '../domain/signature'
 import { photoUrl, yearOf } from '../domain/history'
 import labels from './labels.json'
 import capitals from './capitals.json'
+import { journeyPins, visibleStopNumbers } from '../domain/journeys'
 import type { Scene } from './layers'
 
 interface Annotation {
@@ -151,8 +152,18 @@ export function mountAnnotations(
     fragment.append(el)
     return { ...a, el }
   })
-  if (!rows.length) return () => {}
+  const stops = journeyPins(scene.focused ? [scene.focused] : []).map(({ id, place, number }) => {
+    const el = document.createElement('span')
+    el.className = 'annotation journey-number'
+    el.setAttribute('aria-hidden', 'true')
+    el.textContent = String(number)
+    el.hidden = true
+    fragment.append(el)
+    return { id, position: place.position, el }
+  })
+  if (!rows.length && !stops.length) return () => {}
   host.append(fragment)
+  let labeled: string[] | undefined
   let visible = new Set<HTMLElement>()
   // Positions are MapLibre projections, recomputed outside React while dragging.
   function place() {
@@ -180,6 +191,29 @@ export function mountAnnotations(
           })
         }
     const next = new Set<HTMLElement>()
+    if (stops.length) {
+      const points = stops.map(({ position }) => map.project(position))
+      const show = visibleStopNumbers(zoom, points)
+      const ids: string[] = []
+      stops.forEach(({ id, position, el }, i) => {
+        const { x, y } = points[i]
+        if (x < 0 || y < 0 || x > w || y > h) return
+        if (isGlobe && map.unproject(points[i]).distanceTo(LngLat.convert(position)) > 5000) return
+        const numbered = show[i] && x >= 13 && y >= 13 && x <= w - 13 && y <= h - 13
+        const size = numbered ? 36 : 16
+        occupied.push({ x, y, w: size, h: size })
+        if (!numbered) return
+        ids.push(id)
+        next.add(el)
+        el.hidden = false
+        el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)'
+      })
+      // Keep native label collision handling, but omit captions that would cover nearby dots.
+      if (ids.length !== labeled?.length || ids.some((id, i) => id !== labeled?.[i])) {
+        map.setFilter('names', ['in', ['get', 'id'], ['literal', ids]])
+        labeled = ids
+      }
+    }
     for (const a of rows) {
       const { el, kind } = a
       if (zoom + (w < 600 && !a.photo ? 1 : 0) < a.min || zoom > a.max) continue

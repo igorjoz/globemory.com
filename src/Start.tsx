@@ -17,6 +17,7 @@ import './styles/atlas-mobile.css'
 import './styles/signature.css'
 import './styles/start.css'
 import './styles/countries.css'
+import './styles/journeys.css'
 
 const StartGlobe = lazy(() => import('./globe/StartGlobe'))
 async function read() {
@@ -27,23 +28,16 @@ async function read() {
   return { journal, catalog }
 }
 
-type Panel = 'guide' | 'journey'
-
-function Preview({ panel, close }: { panel: Panel; close: () => void }) {
-  const title = panel === 'guide' ? 'How it works' : 'Add a journey'
+function Guide({ close }: { close: () => void }) {
   return (
-    <Dialog title={title} close={close} className="start-preview">
-      <span className="mono">Globemory preview</span>
-      <h2>{title}</h2>
-      {panel === 'guide' ? (
-        <p>
-          Spin the globe in the demo and select a photo to open a travel story. Choose a year to see
-          where the traveler went, or replay a journey from stop to stop.
-        </p>
-      ) : (
-        <p>Start with a name, a date and a place. Journey editing is coming soon.</p>
-      )}
-      <p>You can already mark countries and add years to your own atlas.</p>
+    <Dialog title="How it works" close={close} className="start-preview">
+      <span className="mono">Globemory</span>
+      <h2>How it works</h2>
+      <p>
+        Mark countries, save journeys with stops and notes, or keep a list of places you want to
+        visit.
+      </p>
+      <p>Explore the demo to see travel stories and replay a journey from stop to stop.</p>
       <Link to="/demo" className="start-primary">
         Explore demo <ArrowRight size={18} />
       </Link>
@@ -86,15 +80,7 @@ function Welcome() {
   )
 }
 
-function MyAtlas({
-  viewer,
-  open,
-  onMap,
-}: {
-  viewer: Viewer
-  open: (panel: Panel) => void
-  onMap: (map?: AtlasMap) => void
-}) {
+function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) => void }) {
   const { result, retry } = useJournal(read)
   if (!result) return <JournalStatus />
   if (result.status === 'error')
@@ -104,14 +90,7 @@ function MyAtlas({
         <JournalStatus retry={retry} />
       </>
     )
-  return (
-    <PersonalAtlas
-      {...result.data}
-      viewer={viewer}
-      onMap={onMap}
-      openJourney={() => open('journey')}
-    />
-  )
+  return <PersonalAtlas {...result.data} viewer={viewer} onMap={onMap} />
 }
 
 export default function Start({
@@ -122,10 +101,10 @@ export default function Start({
   screen?: AccountScreen
 }) {
   const [map, setMap] = useState<AtlasMap>()
-  const [panel, setPanel] = useState<Panel>()
+  const [panel, setPanel] = useState(false)
   const { dark, changeLighting } = useAtlasSettings()
   // Keep the globe mounted across home/atlas navigation, but close the previous view's dialog.
-  useEffect(() => setPanel(undefined), [atlas, screen])
+  useEffect(() => setPanel(false), [atlas, screen])
   return (
     <main
       className={
@@ -151,7 +130,7 @@ export default function Start({
             <button
               className="start-guide"
               aria-label="How it works"
-              onClick={() => setPanel('guide')}
+              onClick={() => setPanel(true)}
               aria-haspopup="dialog"
             >
               <BookOpen size={18} /> How it works
@@ -176,9 +155,7 @@ export default function Start({
         <section className="start-copy">
           {atlas ? (
             <SessionGate atlas>
-              {(viewer) =>
-                viewer && <MyAtlas key={viewer.id} viewer={viewer} open={setPanel} onMap={setMap} />
-              }
+              {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} onMap={setMap} />}
             </SessionGate>
           ) : screen === 'login' || screen === 'register' ? (
             <SessionGate>{() => <AccountForm key={screen} screen={screen} />}</SessionGate>
@@ -189,7 +166,7 @@ export default function Start({
           )}
         </section>
       </div>
-      {panel && <Preview panel={panel} close={() => setPanel(undefined)} />}
+      {panel && <Guide close={() => setPanel(false)} />}
     </main>
   )
 }

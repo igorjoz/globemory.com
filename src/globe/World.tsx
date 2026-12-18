@@ -24,6 +24,7 @@ interface Props {
   scene: Scene
   flat: boolean
   ref: Ref<Controls>
+  chooseJourney?: (id: string) => void
   choose?: (trip: Trip, photo: Photo, zoom?: number) => void
   failed: () => void
   countryColors?: ReadonlyMap<string, string>
@@ -70,6 +71,7 @@ export function World({
   scene,
   flat,
   choose,
+  chooseJourney,
   failed,
   country,
   mark,
@@ -83,10 +85,13 @@ export function World({
   const reduced = useReducedMotion()
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
-  const callbacks = useRef({ choose, failed, country, mark, interrupt })
+  const framing = useRef(false)
+  const framedTrip = useRef(scene.focused)
+
+  const callbacks = useRef({ choose, chooseJourney, failed, country, mark, interrupt })
   useEffect(() => {
-    callbacks.current = { choose, failed, country, mark, interrupt }
-  }, [choose, failed, country, mark, interrupt])
+    callbacks.current = { choose, chooseJourney, failed, country, mark, interrupt }
+  }, [choose, chooseJourney, failed, country, mark, interrupt])
   useEffect(() => {
     const container = node.current!
     let world: WorldMap
@@ -138,6 +143,7 @@ export function World({
     world.on('movestart', (event) => {
       if (event.originalEvent) {
         home.current = false
+        framing.current = false
         callbacks.current.interrupt?.()
       }
       setHint(undefined)
@@ -156,6 +162,14 @@ export function World({
       if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
       map.resize()
       if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
+      else if (framing.current && framedTrip.current)
+        map.jumpTo(
+          routeCamera(
+            framedTrip.current.stops.map((stop) => stop.place.position),
+            container.clientWidth,
+            container.clientHeight,
+          ),
+        )
     }
     const observer = new ResizeObserver(resize)
     observer.observe(container)
@@ -181,6 +195,28 @@ export function World({
       observer.disconnect()
     }
   }, [map, flat])
+  useEffect(() => {
+    if (!map) return
+    const previous = framedTrip.current
+    framedTrip.current = scene.focused
+    if (scene.focused) {
+      home.current = false
+      framing.current = true
+      const { clientWidth, clientHeight } = map.getContainer()
+      map.flyTo({
+        ...routeCamera(
+          scene.focused.stops.map((s) => s.place.position),
+          clientWidth,
+          clientHeight,
+        ),
+        duration: reduced ? 0 : 900,
+      })
+    } else if (previous) {
+      framing.current = false
+      home.current = true
+      map.easeTo({ ...overview(map, flat), duration: reduced ? 0 : 650 })
+    }
+  }, [map, scene.focused, reduced, flat])
   useEffect(() => {
     if (map) paintMarks(map, countryColors)
   }, [map, countryColors])
@@ -223,6 +259,10 @@ export function World({
       const trip = scene.trips.find((t) => t.id === photo?.tripId)
       if (click) {
         reset()
+        if (point?.properties.journey && callbacks.current.chooseJourney) {
+          callbacks.current.chooseJourney(point.properties.journey)
+          return
+        }
         if (callbacks.current.mark && country) {
           callbacks.current.mark(country.properties.code)
           return
@@ -238,6 +278,7 @@ export function World({
         else if (trip && photo) callbacks.current.choose?.(trip, photo)
         else {
           home.current = false
+          framing.current = false
           callbacks.current.interrupt?.()
           map.easeTo({
             center: event.lngLat,
@@ -254,10 +295,11 @@ export function World({
           map.setFeatureState({ source: 'countries', id: hoverId }, { hover: true })
         }
       }
-      map.getCanvas().style.cursor = photo || callbacks.current.mark ? 'pointer' : 'zoom-in'
+      map.getCanvas().style.cursor =
+        photo || point?.properties.journey || callbacks.current.mark ? 'pointer' : 'zoom-in'
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
-        name: photo?.place.name ?? country?.properties.name,
+        name: photo?.place.name ?? point?.properties.name ?? country?.properties.name,
         x: Math.max(6, Math.min(w - 265, x + 280 > w ? x - 265 : x + 15)),
         y: Math.max(5, Math.min(y + 12, h - (photo ? 305 : 56))),
         photo,
@@ -312,11 +354,13 @@ export function World({
         if (map.isMoving()) await map.once('moveend')
       },
       zoom(step) {
+        framing.current = false
         callbacks.current.interrupt?.()
         home.current = false
         map?.zoomTo(map.getZoom() + step)
       },
       reset() {
+        framing.current = false
         home.current = true
         if (map)
           map.easeTo({ ...overview(map, flat, openingPhoto.current), duration: reduced ? 0 : 900 })
