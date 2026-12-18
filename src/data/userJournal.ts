@@ -18,6 +18,7 @@ export async function api<T>(
   body?: object,
   method = body ? 'POST' : 'GET',
   version?: string,
+  requestKey?: string,
 ): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
@@ -26,6 +27,7 @@ export async function api<T>(
     body: body && JSON.stringify(body),
     headers: {
       ...(body && { 'Content-Type': 'application/json' }),
+      ...(requestKey && { 'Idempotency-Key': requestKey }),
       ...(version && { 'If-Match': '"' + version + '"' }),
     },
   })
@@ -41,6 +43,14 @@ export async function api<T>(
 export const session = async () => (await api<{ user: Viewer | null }>('auth/get-session')).user
 
 export const userJournal: UserJournalRepository = {
+  searchPlaces: (q, country) =>
+    api('v1/places?' + new URLSearchParams({ q, ...(country && { country }) })),
+  createTrip: (input, key) => api('v1/trips', input, 'POST', undefined, key),
+  updateTrip: (trip, input) => api('v1/trips/' + trip.id, input, 'PUT', trip.version),
+  removeTrip: (trip) => api('v1/trips/' + trip.id, undefined, 'DELETE', trip.version),
+  listPlans: () => api('v1/country-plans'),
+  savePlan: (code, note, version) => api('v1/country-plans/' + code, { note }, 'PUT', version),
+  removePlan: (plan) => api('v1/country-plans/' + plan.code, undefined, 'DELETE', plan.version),
   listCountries: () => api('v1/countries'),
   saveMark: (code, years, version) => api('v1/country-marks/' + code, { years }, 'PUT', version),
   removeMark: (code, version) => api('v1/country-marks/' + code, undefined, 'DELETE', version),

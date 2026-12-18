@@ -1,8 +1,10 @@
-import { and, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
+import { createHash } from 'node:crypto'
+import { searchPlaces } from './catalog.js'
+import { and, isNull, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { UserTrip } from '../src/domain/journal.js'
-import { countries, marks, trips, stops, photos } from './schema.js'
+import { countries, marks, trips, stops, photos, plans, places } from './schema.js'
 import type { Database } from './db.js'
 
 const code = z.string().regex(/^[A-Z]{3}$/)
@@ -18,7 +20,15 @@ const markInput = z.union([
   z.strictObject({ year: visitYear.optional() }),
 ])
 const singleYear = sql`cardinality(${marks.years}) <= 1`
-const changed = () => Object.assign(Error('Country mark changed'), { statusCode: 412 })
+const changed = () => Object.assign(Error('Entry changed'), { statusCode: 412 })
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
+async function completePlans(tx: Transaction, owner: string, codes: string[]) {
+  if (!codes.length) return
+  await tx
+    .update(plans)
+    .set({ completedAt: new Date(), version: sql`gen_random_uuid()` })
+    .where(and(eq(plans.userId, owner), inArray(plans.code, codes), isNull(plans.completedAt)))
+}
 function matchVersion(req: FastifyRequest) {
   const match = req.headers['if-match']
   if (match === undefined) return
@@ -30,13 +40,14 @@ const date = z.iso.date().refine((value) => !value.startsWith('0000'))
 const tripInput = z
   .strictObject({
     title: label,
-    startDate: date,
+    startDate: date.refine((value) => value <= new Date().toISOString().slice(0, 10)),
     endDate: date.optional(),
     type: z.enum(trips.type.enumValues).optional(),
     stops: z
       .array(
         z.strictObject({
           id: z.uuid().optional(),
+          geonameId: z.number().int().positive().max(2147483647).optional(),
           name: label,
           countryCode: code,
           position: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
@@ -70,6 +81,7 @@ async function readTrips(db: Query, userId: string, id?: string) {
     if (result.at(-1)?.id !== trip.id)
       result.push({
         id: trip.id,
+        version: trip.version,
         title: trip.title,
         startDate: trip.startDate,
         endDate: trip.endDate ?? undefined,
@@ -80,6 +92,7 @@ async function readTrips(db: Query, userId: string, id?: string) {
     if (list.at(-1)?.id !== stop.id)
       list.push({
         id: stop.id,
+        geonameId: stop.geonameId ?? undefined,
         place: { id: stop.id, name: stop.name, country, position: [stop.longitude, stop.latitude] },
         note: stop.note ?? undefined,
         photoIds: [],
@@ -89,24 +102,54 @@ async function readTrips(db: Query, userId: string, id?: string) {
   return result
 }
 
-async function save(db: Database, userId: string, body: unknown, id?: string) {
-  const { stops: items, ...trip } = tripInput.parse(body)
+async function lockTrip(tx: Transaction, owner: string, id: string, version?: string) {
+  const [trip] = await tx
+    .select({ version: trips.version })
+    .from(trips)
+    .where(and(eq(trips.userId, owner), eq(trips.id, id)))
+    .for('update')
+  if (!trip) throw missing()
+  if (trip.version !== version) throw changed()
+}
+async function save(db: Database, req: FastifyRequest, id?: string) {
+  const userId = req.owner
+  const { stops: items, ...trip } = tripInput.parse(req.body)
   const ids = items.flatMap((s) => (s.id ? [s.id] : []))
   if ((!id && ids.length) || new Set(ids).size !== ids.length) throw invalid()
+  const requestKey = z.uuid().optional().parse(req.headers['idempotency-key'])
+  const requestHash = requestKey
+    ? createHash('sha256')
+        .update(JSON.stringify([trip, items]))
+        .digest('hex')
+    : null
   return db.transaction(async (tx) => {
     const data = { ...trip, endDate: trip.endDate ?? null, type: trip.type ?? null }
-    const [saved] = id
-      ? await tx
-          .update(trips)
-          .set(data)
-          .where(and(eq(trips.id, id), eq(trips.userId, userId)))
-          .returning()
-      : await tx
-          .insert(trips)
-          .values({ ...data, userId })
-          .returning()
-    if (!saved) throw missing()
-    const tripId = saved.id
+    let tripId: string
+    if (id) {
+      await lockTrip(tx, userId, id, matchVersion(req))
+      await tx
+        .update(trips)
+        .set({ ...data, version: sql`gen_random_uuid()` })
+        .where(and(eq(trips.id, id), eq(trips.userId, userId)))
+      tripId = id
+    } else {
+      const [saved] = await tx
+        .insert(trips)
+        .values({ ...data, userId, requestKey, requestHash })
+        .onConflictDoNothing({ target: [trips.userId, trips.requestKey] })
+        .returning()
+      if (!saved && requestKey) {
+        const [existing] = await tx
+          .select()
+          .from(trips)
+          .where(and(eq(trips.userId, userId), eq(trips.requestKey, requestKey)))
+          .for('update')
+        if (!existing || existing.requestHash !== requestHash)
+          throw Object.assign(Error('Duplicate key'), { statusCode: 409 })
+        return (await readTrips(tx, userId, existing.id))[0]
+      }
+      tripId = saved.id
+    }
     const codes = new Set(items.map((item) => item.countryCode))
     if (
       (
@@ -118,6 +161,38 @@ async function save(db: Database, userId: string, body: unknown, id?: string) {
     )
       throw invalid()
     const belongs = and(eq(stops.userId, userId), eq(stops.tripId, tripId))
+    const previous = id ? await tx.select().from(stops).where(belongs) : []
+    const catalogIds = items.flatMap((item) => (item.geonameId ? [item.geonameId] : []))
+    const entries = catalogIds.length
+      ? await tx.select().from(places).where(inArray(places.id, catalogIds))
+      : []
+    for (const item of items) {
+      if (!item.geonameId) continue
+      const old = previous.find((row) => row.id === item.id && row.geonameId === item.geonameId)
+      // Preserve the original snapshot when a catalog entry changes or disappears.
+      if (
+        old &&
+        old.code === item.countryCode &&
+        old.name === item.name &&
+        old.longitude === item.position[0] &&
+        old.latitude === item.position[1]
+      )
+        continue
+      const match = entries.find((row) => row.id === item.geonameId)
+      if (
+        !match ||
+        match.code !== item.countryCode ||
+        match.name !== item.name ||
+        match.longitude !== item.position[0] ||
+        match.latitude !== item.position[1]
+      )
+        throw invalid()
+    }
+    await completePlans(
+      tx,
+      userId,
+      [...codes].filter((code) => !previous.some((row) => row.code === code)),
+    )
     if (id) {
       // Temporarily move existing stops out of the final ordinal range so swaps preserve IDs.
       const old = await tx
@@ -132,6 +207,7 @@ async function save(db: Database, userId: string, body: unknown, id?: string) {
     for (const [ordinal, item] of items.entries()) {
       const [longitude, latitude] = item.position
       const values = {
+        geonameId: item.geonameId ?? null,
         name: item.name,
         code: item.countryCode,
         longitude,
@@ -159,6 +235,48 @@ export function journalRoutes(
     req.owner = await authorize(req)
   })
   app.get('/countries', () => db.select().from(countries).orderBy(countries.name))
+  app.get('/places', (req) => searchPlaces(db, req.query))
+  const planFields = {
+    code: plans.code,
+    note: plans.note,
+    version: plans.version,
+    completedAt: plans.completedAt,
+  }
+  app.get('/country-plans', (req) =>
+    db.select(planFields).from(plans).where(eq(plans.userId, req.owner)),
+  )
+  app.put('/country-plans/:code', async (req, reply) => {
+    const { code: key } = z.object({ code }).parse(req.params)
+    const { note } = z.strictObject({ note: z.string().trim().max(5000) }).parse(req.body)
+    const version = matchVersion(req)
+    const [country] = await db.select().from(countries).where(eq(countries.code, key))
+    if (!country) throw invalid()
+    const [saved] = await (version
+      ? db
+          .update(plans)
+          .set({ note, completedAt: null, version: sql`gen_random_uuid()` })
+          .where(and(eq(plans.userId, req.owner), eq(plans.code, key), eq(plans.version, version)))
+          .returning(planFields)
+      : db
+          .insert(plans)
+          .values({ userId: req.owner, code: key, note })
+          .onConflictDoNothing()
+          .returning(planFields))
+    if (!saved) throw changed()
+    reply.header('ETag', '"' + saved.version + '"')
+    return saved
+  })
+  app.delete('/country-plans/:code', async (req, reply) => {
+    const { code: key } = z.object({ code }).parse(req.params)
+    const version = matchVersion(req)
+    if (!version) throw changed()
+    const deleted = await db
+      .delete(plans)
+      .where(and(eq(plans.userId, req.owner), eq(plans.code, key), eq(plans.version, version)))
+      .returning()
+    if (!deleted.length) throw changed()
+    reply.code(204).send()
+  })
   app.get('/country-marks', async (req) => {
     const rows = await db
       .select({ country: getTableColumns(countries), years: marks.years, version: marks.version })
@@ -180,21 +298,31 @@ export function journalRoutes(
     const values = { year, years, version: sql<string>`gen_random_uuid()` }
     const owned = and(eq(marks.userId, req.owner), eq(marks.code, key))
     // A stale update must never recreate a mark deleted by another device.
-    const insert = db.insert(marks).values({ userId: req.owner, code: key, year, years })
-    const write = version
-      ? db
-          .update(marks)
-          .set(values)
-          .where(and(owned, eq(marks.version, version), legacy ? singleYear : undefined))
-      : legacy
-        ? insert.onConflictDoUpdate({
-            target: [marks.userId, marks.code],
-            set: values,
-            setWhere: singleYear,
-          })
-        : insert.onConflictDoNothing()
-    const [saved] = await write.returning()
-    if (!saved) throw changed()
+    const saved = await db.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ years: marks.years })
+        .from(marks)
+        .where(owned)
+        .for('update')
+      const insert = tx.insert(marks).values({ userId: req.owner, code: key, year, years })
+      const write = version
+        ? tx
+            .update(marks)
+            .set(values)
+            .where(and(owned, eq(marks.version, version), legacy ? singleYear : undefined))
+        : legacy
+          ? insert.onConflictDoUpdate({
+              target: [marks.userId, marks.code],
+              set: values,
+              setWhere: singleYear,
+            })
+          : insert.onConflictDoNothing()
+      const [saved] = await write.returning()
+      if (!saved) throw changed()
+      if (!before || years.some((year) => !before.years.includes(year)))
+        await completePlans(tx, req.owner, [key])
+      return saved
+    })
     reply.header('ETag', '"' + saved.version + '"')
     return { country, years, year: year ?? undefined, version: saved.version }
   })
@@ -214,21 +342,32 @@ export function journalRoutes(
   })
   const tripId = (req: FastifyRequest) => z.object({ id: z.uuid() }).parse(req.params).id
   app.get('/trips', (req) => readTrips(db, req.owner))
-  app.get('/trips/:id', async (req) => {
+  app.get('/trips/:id', async (req, reply) => {
     const [trip] = await readTrips(db, req.owner, tripId(req))
     if (!trip) throw missing()
+    reply.header('ETag', '"' + trip.version + '"')
     return trip
   })
-  app.post('/trips', async (req, reply) =>
-    reply.code(201).send(await save(db, req.owner, req.body)),
-  )
-  app.put('/trips/:id', (req) => save(db, req.owner, req.body, tripId(req)))
+  // Up to 200 notes of 5,000 Unicode characters, plus their place metadata.
+  const tripOptions = { bodyLimit: 5 * 1024 * 1024 }
+  app.post('/trips', tripOptions, async (req, reply) => {
+    const trip = await save(db, req)
+    return reply
+      .header('ETag', '"' + trip.version + '"')
+      .code(201)
+      .send(trip)
+  })
+  app.put('/trips/:id', tripOptions, async (req, reply) => {
+    const trip = await save(db, req, tripId(req))
+    reply.header('ETag', '"' + trip.version + '"')
+    return trip
+  })
   app.delete('/trips/:id', async (req, reply) => {
-    const deleted = await db
-      .delete(trips)
-      .where(and(eq(trips.id, tripId(req)), eq(trips.userId, req.owner)))
-      .returning()
-    if (!deleted.length) throw missing()
+    const id = tripId(req)
+    await db.transaction(async (tx) => {
+      await lockTrip(tx, req.owner, id, matchVersion(req))
+      await tx.delete(trips).where(and(eq(trips.id, id), eq(trips.userId, req.owner)))
+    })
     reply.code(204).send()
   })
 }

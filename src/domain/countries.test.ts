@@ -11,6 +11,7 @@ const marks = [
 ]
 const trip: UserTrip = {
   id: 'a',
+  version: 'v',
   title: 'Trip',
   startDate: '2025-03-01',
   stops: ['a', 'b'].map((id) => ({

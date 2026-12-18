@@ -17,7 +17,9 @@
     "db:start": "docker compose up -d --wait && npm run db:migrate",
     "test:api": "tsc -p server/tsconfig.test.json && vitest run server",
     "e2e:api": "tsx server/test/start.ts",
-    "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e"
+    "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e",
+    "places:prepare": "python3 scripts/places.py",
+    "places:import": "npm run places:prepare && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory_dev < .cache/places/import.sql"
   },
   "repository": {
     "type": "git",
