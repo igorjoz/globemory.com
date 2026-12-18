@@ -7,6 +7,7 @@
 ## Plan prac
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
+  - [x] **1.1. Topografia atlasu** — pokazać szczegółową rzeźbę terenu, granice i wody od z4 oraz poziomice od z8. [Porównania siedmiu regionów](docs/screenshots/topography/README.md).
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
 - [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.

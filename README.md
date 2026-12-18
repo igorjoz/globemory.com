@@ -96,12 +96,14 @@ The check runs unit tests, API integration tests, both builds and Playwright. Th
 The processed assets are already included. The optional commands below are for changes to the cartography or sample routes. See [asset credits](ASSET_CREDITS.md) for the source data.
 
 - Unpack Natural Earth Shaded Relief and Ocean Bottom in a directory with `SR_50M.tif` and `OB_50M.tif` at its root. Run `node scripts/build-relief.mjs /path/to/rasters` to rebuild both WebP pyramids.
+- [Compare the close-up map in seven regions](docs/screenshots/topography/README.md). Topography loads from zoom 4 on the globe, personal atlas, demo, Modern and Signature views. Set `VITE_TOPOGRAPHY=false` before building to restore the previous map. The default build uses the API to fetch uncached heights.
+- The versioned vector archive is checked in. To rebuild it from the repository root, run `npm ci`, install `pmtiles==3.8.2` and `shapely==2.2.0` in a Python virtual environment and run `python scripts/build-topography.py`. The first run downloads Natural Earth v5.1.2 to `.cache/terrain/data`. Run `npm test` to validate the generated archive. Increment the archive version in the builder, client and tests when publishing changed data.
 - Run `node scripts/build-routes.mjs` to fetch missing Mapzen elevation tiles, shade them locally and write the 18 route sheets with their coordinate index. The default cache is `.cache/terrain`. Review the attribution when adding new regions.
 - Run `npm run format`, `npm test` and `npm run build` after regenerating the assets.
 
 ## Implementation
 
-React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, cartography and photos are local. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
+React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, vector maps and photos are local. Elevations are cached on the application server. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
 
 - [MVP roadmap (in Polish)](MVP_ROADMAP.md)
 - [Implementation plan](IMPLEMENTATION_PLAN.md)

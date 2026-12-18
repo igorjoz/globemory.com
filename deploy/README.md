@@ -76,3 +76,11 @@ Check for Milan, Como and Bellagio before switching the frontend. The test suite
 ## Rollback
 
 Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a schema-compatible previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.
+
+## Topographic atlas
+
+Deploy the API and its writable `terrain` volume before the new frontend. No database changes are needed. The API needs HTTPS access to `s3.amazonaws.com/elevation-tiles-prod/terrarium/` for misses only. Keep the 5 GiB tile cache on persistent storage with additional space for filesystem overhead. Use one API process per cache directory. Use a disposable cache separate from backups of the journal.
+
+Verify that `GET /api/v1/terrain/8/143/88.png` returns a 256 px PNG with 30-day public caching. The public route accepts XYZ levels 4–11, limits requests to 600 per minute per IP, runs up to 12 concurrent downloads and coalesces identical requests. Secure deployments log minute totals under `Terrain cache`. Monitor failed requests, average duration (elapsedMs / requests), hits and cacheBytes. No user credentials go upstream.
+
+Keep HTTP byte ranges enabled for `/geo/topography-v1.pmtiles`. A request with `Range: bytes=0-16383` should return 206 and exactly 16384 bytes. Check the Tatras and Como on a phone and desktop, including a marked country, dark mode and a saved journey. Target 30 FPS on mobile and 50 FPS on desktop while panning. For rollback rebuild with `VITE_TOPOGRAPHY=false` or switch the frontend symlink back.
