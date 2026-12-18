@@ -32,12 +32,15 @@ services:
     restart: unless-stopped
     init: true
     read_only: true
+    volumes:
+      - terrain:/app/terrain
     ports: ["127.0.0.1:3100:3100"]
     env_file:
       - path: /etc/globemory/mail.env
         format: raw
     environment:
       NODE_ENV: production
+      TERRAIN_CACHE: /app/terrain
       APP_ORIGIN: https://globemory.com
       DATABASE_URL: postgres://journal_api:${RUNTIME_PASSWORD:?}@db:5432/globemory
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
@@ -47,4 +50,5 @@ services:
       timeout: 5s
       retries: 6
 volumes:
+  terrain:
   data:

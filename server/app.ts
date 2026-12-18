@@ -1,3 +1,4 @@
+import { terrainRoutes } from './terrain.js'
 import Fastify, { LogController } from 'fastify'
 import rateLimit from '@fastify/rate-limit'
 import { sql } from 'drizzle-orm'
@@ -42,6 +43,7 @@ export async function createApp(config: Config) {
     reply.code(status).send({ code: codes[status] ?? 'REQUEST_FAILED' })
   })
   await app.register(rateLimit, { global: false })
+  terrainRoutes(app)
   app.get('/api/health', async () => {
     await db.execute(sql`select 1 from countries limit 1`)
     return { status: 'ok' }

@@ -171,7 +171,7 @@ export function mountAnnotations(
       h = host.clientHeight,
       zoom = map.getZoom()
     const occupied: { x: number; y: number; w: number; h: number }[] = []
-    const isGlobe = map.getProjection().type === 'globe' && zoom < 6
+    const isGlobe = map.getProjection().type === 'globe'
     const cos = Math.cos((map.getCenter().lat * Math.PI) / 180)
     const radius = (512 * 2 ** zoom) / (2 * Math.PI * cos)
     const disc = radius / Math.sqrt(1 + (2 * radius) / (h * 1.5))
@@ -222,7 +222,7 @@ export function mountAnnotations(
       if (x < 8 || y < 8 || x > w - 8 || y > h - 8) continue
       if (isGlobe && map.unproject(point).distanceTo(LngLat.convert(a.position)) > 5000) continue
       const distance = Math.hypot(x - w / 2, y - h / 2)
-      const opacity = isGlobe ? Math.min(1, (disc - distance) / (disc * 0.16)) : 1
+      const opacity = isGlobe && zoom < 6 ? Math.min(1, (disc - distance) / (disc * 0.16)) : 1
       if (opacity < 0.32) continue
       const isPrint = kind === 'print'
       const width = isPrint

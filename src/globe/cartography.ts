@@ -59,10 +59,47 @@ export function cartography(map: WorldMap, scene: Scene) {
   const terrain = scene.focused
     ? terrainForStops(scene.focused.stops.map((stop) => stop.place.position))
     : scene.selected?.id
-  showTerrain(map, modern && !scene.country ? terrain : undefined, scene.dark)
+  const enabled = modern && import.meta.env.VITE_TOPOGRAPHY !== 'false'
+  const sheet = modern && !scene.country ? terrain : undefined
+  let disposed = false
+  let requested = false
+  let detach: (() => void) | undefined
+  function approach() {
+    if (!enabled || requested || (map.getZoom() < 3.8 && !map.getSource('geography'))) return
+    requested = true
+    import('./topography')
+      .then(({ topography }) => {
+        if (!disposed) detach = topography(map, scene.dark, sheet)
+      })
+      .catch((error) => {
+        if (!disposed) {
+          console.warn('Topography unavailable', error)
+          showTerrain(map, sheet, scene.dark)
+        }
+      })
+  }
+  if (!enabled) {
+    showTerrain(map, sheet, scene.dark)
+    if (map.getSource('geography')) {
+      for (const id of ['land', 'border', 'hover', 'outline', 'visited', 'lakes', 'rivers']) {
+        if (!map.getLayer('fine-' + id)) continue
+        map.setLayerZoomRange(id, id === 'rivers' ? 5 : id === 'lakes' ? 4 : 0, 24)
+        map.setLayoutProperty('fine-' + id, 'visibility', 'none')
+      }
+      for (const id of ['shade', 'contours', 'elevations'])
+        map.setLayoutProperty(id, 'visibility', 'none')
+    }
+  }
+  map.on('zoom', approach)
+  approach()
   const coast = map.getSource<GeoJSONSource>('countries')!
   const refine = () => {
-    if (modern && map.getZoom() >= 4.5 && coast.serialize().data === '/geo/countries.json')
+    if (
+      !enabled &&
+      modern &&
+      map.getZoom() >= 4.5 &&
+      coast.serialize().data === '/geo/countries.json'
+    )
       coast.setData('/geo/coasts.json')
   }
   refine()
@@ -89,6 +126,9 @@ export function cartography(map: WorldMap, scene: Scene) {
   map.setPaintProperty('outline', 'line-opacity', scene.country ? 1 : 0)
   map.setFilter('outline', ['==', ['get', 'code'], scene.country ?? ''])
   return () => {
+    disposed = true
+    detach?.()
+    map.off('zoom', approach)
     map.off('zoomend', refine)
   }
 }

@@ -181,3 +181,45 @@ test('map click, independent writes, retry and lost response', async ({ page }) 
   await page.reload()
   await expect(page.locator('.country-stats strong')).toHaveText(['3', '2'])
 })
+
+test('topography loads on approach and detailed country clicks survive a terrain outage', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  let tiles = 0,
+    ranges = 0
+  page.on('response', (response) => {
+    if (response.url().endsWith('.pmtiles') && response.status() === 206) ranges++
+  })
+  await page.route('**/api/v1/terrain/**', (route) => {
+    tiles++
+    return route.abort()
+  })
+  await page.goto('/atlas')
+  const canvas = page.locator('.world canvas')
+  await expect(canvas).toBeVisible()
+  await expect(page.locator('.map-status')).toHaveCount(0)
+  expect([tiles, ranges]).toEqual([0, 0])
+  const box = (await canvas.boundingBox())!
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2
+  await page.mouse.click(x, y - page.viewportSize()!.width * 0.033)
+  for (let i = 0; i < 4; i++) {
+    await button(page, 'Zoom in').click()
+    await page.waitForTimeout(450)
+  }
+  await expect.poll(() => ranges).toBeGreaterThan(1)
+  await expect.poll(() => tiles).toBeGreaterThan(0)
+  await expect(page.locator('.terrain-credit')).toBeVisible()
+  await page.getByRole('button', { name: 'Mark countries' }).click()
+  await page.mouse.move(x, y)
+  await expect(page.locator('.hint')).toContainText('Italy')
+  await page.mouse.click(x, y)
+  await expect(page.locator('.mark-status')).toContainText('Saved · Italy')
+  await button(page, 'Dark mode').click()
+  await expect(canvas).toBeVisible()
+  await button(page, 'World view').click()
+  await expect(page.locator('.terrain-credit')).toBeHidden()
+  expect(errors).toEqual([])
+})
