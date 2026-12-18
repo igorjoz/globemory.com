@@ -2,7 +2,7 @@
 
 Every journey leaves a trace.
 
-Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places and notes. **Want to visit** keeps a separate country wish list.
+Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create account** opens account registration for [invited testers](docs/tester-invitation.md). Returning travelers can choose **Sign in**. Both links open the atlas when signed in. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places, notes and private photos. **Want to visit** keeps a separate country wish list.
 
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
@@ -47,6 +47,12 @@ Choose **Want to visit** and select a country on the globe or list. Save an opti
 | --- | --- | --- |
 | Journey editor | [Preview](docs/screenshots/journey-editor/1440x900.jpg) | [Preview](docs/screenshots/journey-editor/390x844.jpg) |
 | Route | [Preview](docs/screenshots/journey/1440x900.jpg) | [Preview](docs/screenshots/journey/390x844.jpg) |
+
+## Journey photos
+
+Choose **Add photos** at any stop. Pick JPEG, PNG, WebP or HEIC files up to 25 MiB and 60 megapixels each. Choose **Cover** to place one photograph on the globe. **Save journey** saves the route before uploading. Keep the tab open until the upload finishes. **Retry** resends one failed file. After a reload, select unsent files again.
+
+Open a thumbnail to view the large photo, swipe or use the arrow keys to browse, or change its stop or cover status. Deleting a stop or journey deletes its photos and originals. The [mobile preview](docs/screenshots/photos/390x844.png) shows a test journey. The local API stores originals and generated WebP files in `.cache/photos` by default. Keep this directory private and separate from the public demo assets. See the [deployment guide](deploy/README.md#private-journey-photos) for quotas and backups.
 
 ## Design Lab
 

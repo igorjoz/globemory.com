@@ -1,3 +1,6 @@
+import sharp from 'sharp'
+import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { beforeAll, afterAll, describe, expect, it } from 'vitest'
 import { createApp } from './app.js'
 import { fresh, testConfig } from './test/setup.js'
@@ -262,6 +265,112 @@ describe('two private journals', () => {
       204,
     )
   })
+  it('keeps originals private, normalizes phone pictures, deduplicates retries and cleans up cascades', async () => {
+    const entry = (await request(a, trips, 'POST', trip)).json()
+    const path = trips + '/' + entry.id
+    const base = '/api/v1/photos/'
+    const upload = (data: Buffer, key = crypto.randomUUID(), cookie = a) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/stops/' + entry.stops[0].id + '/photos',
+        headers: {
+          cookie,
+          origin: config.origin,
+          'idempotency-key': key,
+          'content-type': 'multipart/form-data; boundary=example',
+        },
+        payload: Buffer.concat([
+          Buffer.from(
+            '--example\r\nContent-Disposition: form-data; name="file"; filename="image.jpg"\r\nContent-Type: image/jpeg\r\n\r\n',
+          ),
+          data,
+          Buffer.from('\r\n--example--\r\n'),
+        ]),
+      })
+    const key = crypto.randomUUID()
+    const image = sharp({ create: { width: 640, height: 240, channels: 3, background: 'red' } })
+    const jpeg = await image.clone().withMetadata({ orientation: 6 }).jpeg().toBuffer()
+    expect((await upload(jpeg, key, b)).statusCode).toBe(404)
+    const result = await upload(jpeg, key)
+    expect(result.statusCode, result.body).toBe(202)
+    const id = result.json().id
+    expect((await upload(jpeg, key)).json().id).toBe(id)
+    expect((await upload(jpeg)).json().id).toBe(id)
+    expect((await upload(Buffer.concat([jpeg, Buffer.from('other')]), key)).statusCode).toBe(409)
+    const ids = [id]
+    for (const data of [
+      await image.clone().png().toBuffer(),
+      await image.clone().webp().toBuffer(),
+      await readFile('server/test/sample.heic'),
+    ]) {
+      ids.push((await upload(data)).json().id)
+    }
+    expect((await upload(Buffer.from('not a jpeg'))).statusCode).toBe(415)
+    expect((await upload(Buffer.alloc(25 * 1024 * 1024 + 1))).statusCode).toBe(413)
+    const invalid = (await upload(jpeg.subarray(0, 20))).json().id
+    await expect
+      .poll(async () => (await request(a, base + invalid)).json().status, { timeout: 20000 })
+      .toBe('failed')
+    for (const photo of ids) {
+      expect((await request(a, base + photo)).json().status).toBe('ready')
+      for (const suffix of ['', '/display', '/thumbnail'])
+        expect((await request(b, base + photo + suffix)).statusCode).toBe(404)
+    }
+    expect((await request('', base + id + '/display')).statusCode).toBe(401)
+    {
+      const data = await image.clone().resize(100).png().toBuffer()
+      const parallel = await Promise.all([upload(data), upload(data)])
+      expect(parallel[0].json().id).toBe(parallel[1].json().id)
+      const tempId = parallel[0].json().id
+      await expect
+        .poll(async () => (await request(a, base + tempId)).json().status, { timeout: 10000 })
+        .toBe('ready')
+      const current = (await request(a, path)).json()
+      expect(
+        (await request(a, base + tempId, 'DELETE', undefined, undefined, current.version))
+          .statusCode,
+      ).toBe(204)
+    }
+    expect((await request(a, base + id + '/original')).statusCode).toBe(404)
+    expect(await readFile(config.photoRoot + '/originals/' + id)).toEqual(jpeg)
+    const thumb = await request(a, base + id + '/thumbnail')
+    expect(thumb.headers['cache-control']).toBe('private, no-store')
+    const meta = await sharp(thumb.rawPayload).metadata()
+    expect(meta.height).toBe(480)
+    expect(meta.exif).toBeUndefined()
+    const latest = async () => (await request(a, path)).json()
+    expect((await latest()).stops[0].photoIds).toEqual(ids)
+    expect((await request(b, base + id, 'DELETE')).statusCode).toBe(404)
+    expect(
+      (await request(a, path + '/cover', 'PUT', { photoId: ids[1] }, undefined, entry.version))
+        .statusCode,
+    ).toBe(412)
+    expect(
+      (
+        await request(
+          a,
+          path + '/cover',
+          'PUT',
+          { photoId: ids[1] },
+          undefined,
+          (await latest()).version,
+        )
+      ).statusCode,
+    ).toBe(204)
+    expect((await latest()).coverPhotoId).toBe(ids[1])
+    expect(
+      (await request(a, base + ids[1], 'DELETE', undefined, undefined, (await latest()).version))
+        .statusCode,
+    ).toBe(204)
+    expect((await latest()).coverPhotoId).toBe(id)
+    expect(
+      (await request(a, path, 'DELETE', undefined, undefined, (await latest()).version)).statusCode,
+    ).toBe(204)
+    expect((await request(a, base + id + '/display')).statusCode).toBe(404)
+    await expect
+      .poll(() => existsSync(config.photoRoot + '/originals/' + id), { timeout: 6000 })
+      .toBe(false)
+  }, 35000)
   it('reads the same trip after restarting the service and limits account requests over HTTPS', async () => {
     const origin = 'https://globemory.com'
     const secureApp = await createApp({ ...config, origin, secure: true, smtp: null })

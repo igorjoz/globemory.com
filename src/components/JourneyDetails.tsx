@@ -1,3 +1,5 @@
+import { JourneyPhotos } from './JourneyPhotos'
+import type { Upload } from './PhotoUploads'
 import { useState } from 'react'
 import { ChevronLeft, Trash2 } from 'lucide-react'
 import type { UserTrip } from '../domain/journal'
@@ -7,11 +9,17 @@ import { Dialog } from './Dialog'
 
 export function JourneyDetails({
   trip,
+  enqueue,
+  refresh,
+  uploading,
   back,
   edit,
   remove,
   reload,
 }: {
+  enqueue: (items: Upload[]) => void
+  refresh: (id: string) => Promise<void>
+  uploading: boolean
   trip: UserTrip
   back: () => void
   edit: () => void
@@ -54,19 +62,26 @@ export function JourneyDetails({
         {trip.stops.map(({ id, place, note }, i) => (
           <li className="journey-row" key={id}>
             <span className="stop-index">{i + 1}</span>
-            <div>
+            <div className="stop-content">
               <strong>{place.name}</strong>
               <small>{place.country.name}</small>
               {note && <p>{note}</p>}
+              <JourneyPhotos
+                trip={trip}
+                stop={trip.stops[i]}
+                busy={uploading}
+                refresh={refresh}
+                enqueue={enqueue}
+              />
             </div>
           </li>
         ))}
       </ol>
       <div className="journey-actions">
-        <button className="start-primary" onClick={edit}>
+        <button className="start-primary" disabled={uploading} onClick={edit}>
           Edit journey
         </button>
-        <button className="country-remove" onClick={() => setConfirm(true)}>
+        <button className="country-remove" disabled={uploading} onClick={() => setConfirm(true)}>
           <Trash2 size={16} /> Delete journey
         </button>
       </div>
@@ -80,6 +95,12 @@ export function JourneyDetails({
         >
           <h2>Delete {trip.title}?</h2>
           <p>
+            {trip.stops.some((s) => s.photos?.length) && (
+              <>
+                This will delete {trip.stops.reduce((n, s) => n + (s.photos?.length ?? 0), 0)}{' '}
+                photo(s) and their originals.{' '}
+              </>
+            )}
             All stops and notes will be deleted. Countries you marked yourself will stay in your
             atlas.
           </p>

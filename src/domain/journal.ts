@@ -30,6 +30,7 @@ export interface PlaceMatch extends StopInput {
   region: string
 }
 export interface TripInput {
+  coverPhotoId?: string
   title: string
   startDate: string
   endDate?: string
@@ -37,17 +38,36 @@ export interface TripInput {
   stops: StopInput[]
 }
 
+export interface UserPhoto {
+  id: string
+  status: 'pending' | 'processing' | 'ready' | 'failed'
+  width: number | null
+  height: number | null
+}
 export interface UserTrip {
+  coverPhotoId?: string
   version: string
   id: string
   title: string
   startDate: string
   endDate?: string
   type?: TravelType
-  stops: { id: string; geonameId?: number; place: Place; note?: string; photoIds: string[] }[]
+  stops: {
+    id: string
+    geonameId?: number
+    place: Place
+    note?: string
+    photoIds: string[]
+    photos?: UserPhoto[]
+  }[]
 }
 
 export interface UserJournalRepository extends JournalRepository<UserTrip> {
+  getTrip(id: string): Promise<UserTrip>
+  photo(id: string): Promise<UserPhoto>
+  setCover(trip: UserTrip, photoId: string): Promise<void>
+  movePhoto(trip: UserTrip, id: string, stopId: string): Promise<void>
+  removePhoto(trip: UserTrip, id: string): Promise<void>
   searchPlaces(query: string, country?: string): Promise<PlaceMatch[]>
   createTrip(input: TripInput, key: string): Promise<UserTrip>
   updateTrip(trip: UserTrip, input: TripInput): Promise<UserTrip>

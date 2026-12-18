@@ -1,3 +1,4 @@
+import { journeyFrame } from '../domain/journeys'
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -165,7 +166,7 @@ export function World({
       else if (framing.current && framedTrip.current)
         map.jumpTo(
           routeCamera(
-            framedTrip.current.stops.map((stop) => stop.place.position),
+            journeyFrame(framedTrip.current),
             container.clientWidth,
             container.clientHeight,
           ),
@@ -203,15 +204,20 @@ export function World({
     const previous = framedTrip.current
     framedTrip.current = scene.focused
     if (scene.focused) {
+      const frame = journeyFrame(scene.focused)
+      if (
+        previous &&
+        previous !== scene.focused &&
+        previous.id === scene.focused.id &&
+        previous.coverPhotoId === scene.focused.coverPhotoId &&
+        JSON.stringify(journeyFrame(previous)) === JSON.stringify(frame)
+      )
+        return
       home.current = false
       framing.current = true
       const { clientWidth, clientHeight } = map.getContainer()
       map.flyTo({
-        ...routeCamera(
-          scene.focused.stops.map((s) => s.place.position),
-          clientWidth,
-          clientHeight,
-        ),
+        ...routeCamera(frame, clientWidth, clientHeight),
         duration: reduced ? 0 : 900,
       })
     } else if (previous) {
@@ -225,10 +231,16 @@ export function World({
   }, [map, countryColors])
   useEffect(() => {
     if (!map) return
-    const detach = mountAnnotations(map, annotations.current!, scene, (photo, zoom) => {
-      const trip = scene.trips.find((t) => t.id === photo.tripId)
-      if (trip) callbacks.current.choose?.(trip, photo, zoom)
-    })
+    const detach = mountAnnotations(
+      map,
+      annotations.current!,
+      scene,
+      (photo, zoom) => {
+        const trip = scene.trips.find((t) => t.id === photo.tripId)
+        if (trip) callbacks.current.choose?.(trip, photo, zoom)
+      },
+      (id) => callbacks.current.chooseJourney?.(id),
+    )
     const clear = updateScene(map, scene, !reduced)
     const visits = latestVisits(scene.trips)
     const photos = new Map(

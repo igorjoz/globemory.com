@@ -84,10 +84,14 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 
 ## Etap 5. Własne zdjęcia na globusie
 
-- Umożliwić wybór kilku zdjęć z telefonu lub komputera, przypisanie do przystanku, wybór okładki i usuwanie fotografii.
-- Wprowadzić prywatny magazyn plików, limity rozmiaru i liczby zdjęć, walidację, obrót zgodnie z orientacją zdjęcia oraz generowanie miniatur. Usunąć zbędne metadane z wersji wyświetlanych w aplikacji.
-- Pokazać postęp przesyłania i pozwolić ponowić wysyłkę pojedynczego pliku. Zachować zapisany wyjazd po przerwaniu połączenia.
-- Po zapisie skierować globus na odwiedzone miejsce i pokazać okładkę. Po usunięciu ostatniego zdjęcia zachować podróż z prostym znacznikiem.
+[Podgląd na telefonie](docs/screenshots/photos/390x844.png) pokazuje okładkę podróży przy wybranym przystanku. [Instrukcja wdrożenia](deploy/README.md#private-journey-photos) opisuje wolumen, limity, kopie i przywracanie poprzedniej wersji.
+
+- [x] Wybór wielu zdjęć JPEG, PNG, WebP i HEIC, przypisanie do przystanku, jedna okładka na podróż, zmiana miejsca i usuwanie.
+- [x] Prywatne oryginały, walidacja i limity, uwzględnienie orientacji oraz dwie wersje WebP bez EXIF.
+- [x] Zapis podróży przed wysyłką, postęp i ponowienie pojedynczego pliku po utracie połączenia.
+- [x] Kadrowanie globusa na przystanku z okładką, powrót do zwykłych znaczników po usunięciu zdjęć oraz galeria dostępna bez WebGL.
+- [x] Sprawdzenie izolacji kont, dwóch sesji, utraty odpowiedzi, wznowienia przetwarzania po restarcie i usuwania plików w środowisku testowym.
+- [ ] Potwierdzić na fizycznym iPhonie i Androidzie wybór zdjęć z biblioteki, odczyt na komputerze i czas do pierwszego zapisu.
 
 **Warunek ukończenia** — zdjęcia przesłane z telefonu otwierają się na komputerze. Przerwanie i ponowienie wysyłki nie tworzy duplikatów. Drugie konto nie ma dostępu do plików ani miniatur.
 

@@ -24,6 +24,25 @@ export function configuration(env: NodeJS.ProcessEnv) {
     : null
   return {
     origin,
+    photoRoot: env.PHOTO_ROOT ?? '.cache/photos',
+    photoLimit: z.coerce
+      .number()
+      .int()
+      .positive()
+      .parse(env.PHOTO_LIMIT ?? 500),
+    tripLimit: z.coerce
+      .number()
+      .int()
+      .positive()
+      .parse(env.TRIP_PHOTO_LIMIT ?? 100),
+    storageLimit:
+      z.coerce
+        .number()
+        .int()
+        .positive()
+        .parse(env.PHOTO_STORAGE_MIB ?? 2048) *
+      1024 *
+      1024,
     secure,
     testers,
     smtp,
