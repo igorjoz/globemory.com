@@ -14,5 +14,6 @@ COPY --from=build /app/server/build ./server/build
 COPY package.json ./
 COPY server/migrations ./server/migrations
 COPY public/geo/countries.json ./public/geo/
+RUN mkdir /app/terrain && chown node:node /app/terrain
 USER node
 CMD ["node", "server/build/server/index.js"]
