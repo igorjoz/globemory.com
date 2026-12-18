@@ -43,6 +43,12 @@ export async function api<T>(
 export const session = async () => (await api<{ user: Viewer | null }>('auth/get-session')).user
 
 export const userJournal: UserJournalRepository = {
+  getTrip: (id) => api('v1/trips/' + id),
+  photo: (id) => api('v1/photos/' + id),
+  setCover: (trip, photoId) =>
+    api('v1/trips/' + trip.id + '/cover', { photoId }, 'PUT', trip.version),
+  movePhoto: (trip, id, stopId) => api('v1/photos/' + id, { stopId }, 'PATCH', trip.version),
+  removePhoto: (trip, id) => api('v1/photos/' + id, undefined, 'DELETE', trip.version),
   searchPlaces: (q, country) =>
     api('v1/places?' + new URLSearchParams({ q, ...(country && { country }) })),
   createTrip: (input, key) => api('v1/trips', input, 'POST', undefined, key),

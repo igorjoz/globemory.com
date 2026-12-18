@@ -38,6 +38,8 @@ export async function createApp(config: Config) {
       404: 'NOT_FOUND',
       409: 'KEY_REUSED',
       412: req.url.includes('country-marks') ? 'MARK_CHANGED' : 'ENTRY_CHANGED',
+      413: 'PHOTO_LIMIT',
+      415: 'INVALID_PHOTO',
       429: 'RATE_LIMIT',
     }
     reply.code(status).send({ code: codes[status] ?? 'REQUEST_FAILED' })
@@ -49,6 +51,8 @@ export async function createApp(config: Config) {
     return { status: 'ok' }
   })
   const authorize = accounts(app, db, config)
-  await app.register(async (api) => journalRoutes(api, db, authorize), { prefix: '/api/v1' })
+  await app.register(async (api) => journalRoutes(api, db, authorize, config), {
+    prefix: '/api/v1',
+  })
   return app
 }

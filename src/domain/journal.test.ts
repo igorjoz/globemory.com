@@ -4,6 +4,11 @@ import { requestJournal } from '../hooks/useJournal'
 import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './journal'
 
 const userJournal: UserJournalRepository = {
+  getTrip: vi.fn(),
+  photo: vi.fn(),
+  setCover: vi.fn(),
+  movePhoto: vi.fn(),
+  removePhoto: vi.fn(),
   searchPlaces: vi.fn(),
   createTrip: vi.fn(),
   updateTrip: vi.fn(),

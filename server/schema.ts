@@ -142,6 +142,7 @@ export const trips = pgTable(
     version: uuid('version').defaultRandom().notNull(),
     requestKey: uuid('request_key'),
     requestHash: text('request_hash'),
+    coverPhotoId: uuid('cover_photo_id'),
     title: text('title').notNull(),
     startDate: date('start_date').notNull(),
     endDate: date('end_date'),
@@ -190,14 +191,31 @@ export const photos = pgTable(
     userId: owner(),
     stopId: uuid('stop_id').notNull(),
     objectKey: text('object_key').notNull().unique(),
+    format: text('format'),
+    bytes: integer('bytes'),
+    digest: text('digest'),
+    requestKey: uuid('request_key'),
+    status: text('status', { enum: ['pending', 'processing', 'ready', 'failed'] })
+      .default('pending')
+      .notNull(),
+    error: text('error'),
+    createdAt: time('created_at').defaultNow().notNull(),
     width: integer('width'),
     height: integer('height'),
   },
   (t) => [
     index().on(t.userId, t.stopId),
+    unique().on(t.userId, t.requestKey),
+    unique().on(t.stopId, t.digest),
+    index().on(t.status, t.createdAt),
     foreignKey({
       columns: [t.userId, t.stopId],
       foreignColumns: [stops.userId, stops.id],
     }).onDelete('cascade'),
   ],
 )
+
+export const photoCleanup = pgTable('photo_cleanup', {
+  key: text('object_key').primaryKey(),
+  queuedAt: time('queued_at').defaultNow().notNull(),
+})

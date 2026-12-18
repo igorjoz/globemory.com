@@ -10,6 +10,7 @@ export const testConfig = () =>
     DATABASE_URL: 'postgres://globemory:local@127.0.0.1:15432/globemory_test',
     APP_ORIGIN: 'http://127.0.0.1:4173',
     PORT: '3102',
+    PHOTO_ROOT: '.cache/photos-test',
   })
 export async function fresh() {
   const db = connect(testConfig().url)

@@ -34,6 +34,7 @@ services:
     read_only: true
     volumes:
       - terrain:/app/terrain
+      - photos:/app/photos
     ports: ["127.0.0.1:3100:3100"]
     env_file:
       - path: /etc/globemory/mail.env
@@ -41,6 +42,7 @@ services:
     environment:
       NODE_ENV: production
       TERRAIN_CACHE: /app/terrain
+      PHOTO_ROOT: /app/photos
       APP_ORIGIN: https://globemory.com
       DATABASE_URL: postgres://journal_api:${RUNTIME_PASSWORD:?}@db:5432/globemory
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
@@ -51,4 +53,5 @@ services:
       retries: 6
 volumes:
   terrain:
+  photos:
   data:

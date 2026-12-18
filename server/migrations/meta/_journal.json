@@ -29,6 +29,13 @@
       "when": 1797621654977,
       "tag": "0003_journeys",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797627461782,
+      "tag": "0004_photos",
+      "breakpoints": true
     }
   ]
 }

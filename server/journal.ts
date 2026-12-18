@@ -1,3 +1,5 @@
+import { photoRoutes } from './photos.js'
+import type { Config } from './config.js'
 import { createHash } from 'node:crypto'
 import { searchPlaces } from './catalog.js'
 import { and, isNull, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
@@ -39,6 +41,7 @@ const label = z.string().trim().min(1).max(200)
 const date = z.iso.date().refine((value) => !value.startsWith('0000'))
 const tripInput = z
   .strictObject({
+    coverPhotoId: z.uuid().optional(),
     title: label,
     startDate: date.refine((value) => value <= new Date().toISOString().slice(0, 10)),
     endDate: date.optional(),
@@ -68,20 +71,21 @@ async function readTrips(db: Query, userId: string, id?: string) {
       trip: getTableColumns(trips),
       stop: getTableColumns(stops),
       country: getTableColumns(countries),
-      photo: photos.id,
+      photo: { id: photos.id, width: photos.width, height: photos.height, status: photos.status },
     })
     .from(trips)
     .innerJoin(stops, eq(stops.tripId, trips.id))
     .innerJoin(countries, eq(stops.code, countries.code))
     .leftJoin(photos, eq(photos.stopId, stops.id))
     .where(and(eq(trips.userId, userId), id ? eq(trips.id, id) : undefined))
-    .orderBy(trips.startDate, trips.id, stops.ordinal, photos.id)
+    .orderBy(trips.startDate, trips.id, stops.ordinal, photos.createdAt, photos.id)
   const result: UserTrip[] = []
   for (const { trip, stop, country, photo } of rows) {
     if (result.at(-1)?.id !== trip.id)
       result.push({
         id: trip.id,
         version: trip.version,
+        coverPhotoId: trip.coverPhotoId ?? undefined,
         title: trip.title,
         startDate: trip.startDate,
         endDate: trip.endDate ?? undefined,
@@ -96,8 +100,16 @@ async function readTrips(db: Query, userId: string, id?: string) {
         place: { id: stop.id, name: stop.name, country, position: [stop.longitude, stop.latitude] },
         note: stop.note ?? undefined,
         photoIds: [],
+        photos: [],
       })
-    if (photo) list.at(-1)!.photoIds.push(photo)
+    if (photo) {
+      list.at(-1)!.photos!.push(photo)
+      if (photo.status === 'ready') list.at(-1)!.photoIds.push(photo.id)
+    }
+  }
+  for (const trip of result) {
+    const ready = trip.stops.flatMap((s) => s.photoIds)
+    if (!trip.coverPhotoId || !ready.includes(trip.coverPhotoId)) trip.coverPhotoId = ready[0]
   }
   return result
 }
@@ -123,6 +135,23 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
         .digest('hex')
     : null
   return db.transaction(async (tx) => {
+    if (trip.coverPhotoId) {
+      if (!id || !ids.length) throw invalid()
+      const [cover] = await tx
+        .select()
+        .from(photos)
+        .innerJoin(stops, eq(photos.stopId, stops.id))
+        .where(
+          and(
+            eq(photos.id, trip.coverPhotoId),
+            eq(photos.userId, userId),
+            eq(stops.tripId, id),
+            eq(photos.status, 'ready'),
+            inArray(stops.id, ids),
+          ),
+        )
+      if (!cover) throw invalid()
+    }
     const data = { ...trip, endDate: trip.endDate ?? null, type: trip.type ?? null }
     let tripId: string
     if (id) {
@@ -229,11 +258,13 @@ export function journalRoutes(
   app: FastifyInstance,
   db: Database,
   authorize: (req: FastifyRequest) => Promise<string>,
+  config: Config,
 ) {
   app.decorateRequest('owner', '')
-  app.addHook('preHandler', async (req) => {
+  app.addHook('onRequest', async (req) => {
     req.owner = await authorize(req)
   })
+  photoRoutes(app, db, config)
   app.get('/countries', () => db.select().from(countries).orderBy(countries.name))
   app.get('/places', (req) => searchPlaces(db, req.query))
   const planFields = {
