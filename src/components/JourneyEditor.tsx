@@ -1,3 +1,4 @@
+import { DraftPhotos, type Selection, type Upload } from './PhotoUploads'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, MapPin, Plus, Trash2 } from 'lucide-react'
 import type { Country, TravelType } from '../domain/model'
@@ -20,7 +21,7 @@ interface Props {
   preferred?: string
   trip?: UserTrip
   close: () => void
-  saved: (trip: UserTrip) => void
+  saved: (trip: UserTrip, uploads: Upload[]) => void
   reload: () => Promise<void>
 }
 
@@ -223,6 +224,15 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   const [stops, setStops] = useState<DraftStop[]>(
     () => trip?.stops.map((s) => ({ ...stopInput(s), key: s.id })) ?? [],
   )
+  const [files, setFiles] = useState<Selection[]>([])
+  const [chosen, choose] = useState<string>()
+  const existing =
+    trip?.stops.filter((s) => stops.some((item) => item.id === s.id)).flatMap((s) => s.photoIds) ??
+    []
+  const available = [...existing, ...files.map((f) => f.key)]
+  const cover = [chosen, trip?.coverPhotoId, ...available].find(
+    (id) => id && available.includes(id),
+  )
   const [picker, setPicker] = useState<string | undefined>(trip ? undefined : 'new')
   const [changed, setChanged] = useState(false)
   const [discard, setDiscard] = useState(false)
@@ -247,6 +257,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   }, [changed])
   function update(next: DraftStop[]) {
     dirty()
+    setFiles((old) => old.filter((f) => next.some((s) => s.key === f.stop)))
     setStops(next)
     setPicker(next.length ? undefined : 'new')
     setError('')
@@ -261,6 +272,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
     if (!title.trim()) return setError('Give your journey a name.')
     if (!stops.length || picker) return setError('Choose a place or finish editing the stop.')
     const body: TripInput = {
+      ...(cover && existing.includes(cover) ? { coverPhotoId: cover } : {}),
       title: title.trim(),
       startDate: start,
       endDate: end || undefined,
@@ -270,8 +282,21 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
     setBusy(true)
     setError('')
     try {
+      const result = trip
+        ? await userJournal.updateTrip(trip, body)
+        : await userJournal.createTrip(body, key)
       saved(
-        trip ? await userJournal.updateTrip(trip, body) : await userJournal.createTrip(body, key),
+        result,
+        files.map((file) => {
+          const stop = result.stops[stops.findIndex((s) => s.key === file.stop)]
+          return {
+            ...file,
+            stop: stop.id,
+            place: stop.place.name,
+            tripId: result.id,
+            cover: file.key === cover,
+          }
+        }),
       )
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0
@@ -383,11 +408,35 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                   <button
                     type="button"
                     aria-label={'Remove ' + s.name}
-                    onClick={() => update(stops.filter((t) => t !== s))}
+                    onClick={() => {
+                      const count =
+                        (trip?.stops.find((t) => t.id === s.id)?.photos?.length ?? 0) +
+                        files.filter((f) => f.stop === s.key).length
+                      if (
+                        !count ||
+                        confirm('Remove this stop and ' + count + ' photo(s) when you save?')
+                      )
+                        update(stops.filter((t) => t !== s))
+                    }}
                   >
                     <Trash2 size={17} />
                   </button>
                 </div>
+                <DraftPhotos
+                  existing={trip}
+                  stop={s.key}
+                  stops={stops}
+                  items={files}
+                  cover={cover}
+                  choose={(id) => {
+                    choose(id)
+                    dirty()
+                  }}
+                  change={(items) => {
+                    setFiles(items)
+                    dirty()
+                  }}
+                />
                 <details open={!!trip?.stops.find((t) => t.id === s.id)?.note}>
                   <summary>{s.note ? 'Note' : 'Add a note'}</summary>
                   <textarea

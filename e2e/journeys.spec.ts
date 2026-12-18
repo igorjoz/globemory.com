@@ -197,3 +197,107 @@ test('plans, manual coordinates, repeated visits and multi-country journeys with
     .click()
   await expect(japan).toHaveCount(0)
 })
+
+test('phone uploads survive a lost response and open on another device without WebGL', async ({
+  page,
+  browser,
+}) => {
+  page.setDefaultTimeout(45000)
+  test.setTimeout(240000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/atlas')
+  await page
+    .getByRole('button', { name: /Add a journey/i })
+    .first()
+    .click()
+  await page.getByLabel('Journey name').fill('Postcards')
+  await page.getByLabel('Start date').fill('2025-06-07')
+  await pick(page, 'Milan', 'Milan')
+  await button(page, 'Add another place').click()
+  await pick(page, 'Como', 'Lombardy')
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles(['public/photos/1.webp', 'public/photos/2.webp'])
+  await page.getByLabel('Move selected photo').last().selectOption({ index: 1 })
+  await button(page, 'Cover').last().click()
+  await page.route(
+    '**/stops/*/photos?cover=1',
+    async (route) => {
+      await route.fetch()
+      await route.abort()
+    },
+    { times: 1 },
+  )
+  await button(page, 'Save journey').click()
+  await button(page, 'Retry').click()
+  await expect(page.locator('.photo-uploads')).toHaveCount(0)
+  await expect(button(page, 'Open journey Postcards')).toBeVisible()
+  await expect(page.locator('.stop-photos img')).toHaveCount(2)
+  await expect(page.locator('.stop-photos').last()).toContainText('Cover')
+  await page.screenshot({ path: 'test-results/photos-mobile.png' })
+  await button(page, 'Open Como photo 1').click()
+  await button(page, 'Previous photo').click()
+  await button(page, 'Set as cover').click()
+  await expect(button(page, 'Cover')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const other = await browser.newPage({ baseURL: origin })
+  try {
+    await signIn(other)
+    await other.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null
+    })
+    await other.goto('/atlas')
+    await other.locator('.country-trip button').click()
+    await button(other, 'Open Milan photo 1').click()
+    await expect(other.locator('.viewer-stage img')).toHaveJSProperty('complete', true)
+    expect(
+      await other
+        .locator('.viewer-stage img')
+        .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    ).toBeGreaterThan(0)
+    await other.getByLabel('Move photo to').selectOption({ index: 1 })
+    await expect(other.locator('.private-viewer p')).toContainText('Como')
+    other.on('dialog', (d) => d.accept())
+    for (let i = 0; i < 2; i++) {
+      await button(other, 'Delete photo').click()
+      await expect(other.locator('.private-viewer')).toHaveCount(0)
+      if (!i) await button(other, 'Open Como photo 1').click()
+    }
+    await expect(other.locator('.stop-photos img')).toHaveCount(0)
+    await page.reload()
+    await expect(page.locator('.country-trip button')).toBeVisible()
+    await expect(page.locator('.annotation.print')).toHaveCount(0)
+  } finally {
+    await other.close()
+  }
+})
+
+test('HEIC preview, save and reopen from the list', async ({ page }) => {
+  await page.addInitScript(() => {
+    const context = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...args: unknown[]
+    ) {
+      return kind.startsWith('webgl') ? null : Reflect.apply(context, this, [kind, ...args])
+    } as typeof context
+  })
+  await page.goto('/atlas')
+  await page
+    .getByRole('button', { name: /Add a journey/i })
+    .first()
+    .click()
+  await page.getByLabel('Journey name').fill('HEIC')
+  await page.getByLabel('Start date').fill('2025-06-07')
+  await pick(page, 'Milan', 'Milan')
+  await page.locator('input[type=file]').setInputFiles('server/test/sample.heic')
+  await expect(page.locator('.photo-preview img')).toHaveJSProperty('naturalWidth', 42)
+  await button(page, 'Save journey').click()
+  await expect(button(page, 'Open Milan photo 1')).toBeVisible()
+  await page.reload()
+  await page.locator('.country-trip button').click()
+  await button(page, 'Open Milan photo 1').click()
+  await expect(page.locator('.viewer-stage img')).toHaveJSProperty('naturalHeight', 60)
+})

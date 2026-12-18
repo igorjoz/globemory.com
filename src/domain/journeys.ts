@@ -52,3 +52,10 @@ export function visibleStopNumbers(zoom: number, points: { x: number; y: number 
       zoom >= 5 && !points.some((p, j) => i !== j && (p.x - x) ** 2 + (p.y - y) ** 2 < 36 ** 2),
   )
 }
+
+// A cover belongs to a stop. A journey without a cover keeps its full route in view.
+export function journeyFrame(trip: UserTrip) {
+  const id = trip.coverPhotoId
+  const stop = id && trip.stops.find((s) => s.photoIds.includes(id))
+  return stop ? [stop.place.position] : trip.stops.map((s) => s.place.position)
+}

@@ -14,6 +14,7 @@ interface Annotation {
   kind: 'ocean' | 'country' | 'mountain' | 'city' | 'print' | 'sequence'
   min: number
   max: number
+  cover?: { id: string; tripId: string; year: string; chosen: boolean }
   photo?: Photo
 }
 const oceans: [string, number, number][] = [
@@ -89,6 +90,29 @@ function candidates(scene: Scene) {
       })),
     )
   }
+  if (scene.journeys) {
+    const journeys = [...scene.journeys]
+      .reverse()
+      .sort((a, b) => Number(b.id === scene.focused?.id) - Number(a.id === scene.focused?.id))
+    for (const t of journeys) {
+      const id = t.coverPhotoId
+      const stop = id && t.stops.find((s) => s.photoIds.includes(id))
+      if (id && stop)
+        rows.push({
+          kind: 'print',
+          name: t.title,
+          position: stop.place.position,
+          min: 0,
+          max: 24,
+          cover: {
+            id,
+            tripId: t.id,
+            year: t.startDate.slice(0, 4),
+            chosen: t.id === scene.focused?.id,
+          },
+        })
+    }
+  }
   if (!photoMarkers || scene.showPhotos === false)
     return geographicLabels ? [...rows, ...typography] : []
   const covers = scene.trips
@@ -126,12 +150,20 @@ export function mountAnnotations(
   host: HTMLDivElement,
   scene: Scene,
   select: (p: Photo, zoom?: number) => void,
+  journey: (id: string) => void,
 ) {
   const fragment = document.createDocumentFragment()
   const rows = candidates(scene).map((a) => {
-    const el = document.createElement(a.photo ? 'button' : 'span')
+    const el = document.createElement(a.photo || a.cover ? 'button' : 'span')
     el.className = 'annotation ' + a.kind
-    if (a.photo) {
+    if (a.cover) {
+      const cover = a.cover
+      el.setAttribute('aria-label', 'Open journey ' + a.name)
+      el.onclick = () => journey(cover.tripId)
+      el.classList.toggle('chosen', cover.chosen)
+      el.append(document.createElement('small'))
+      el.style.setProperty('--tilt', ((parseInt(cover.id.slice(0, 2), 16) % 7) - 3) * 1.6 + 'deg')
+    } else if (a.photo) {
       const photo = a.photo
       el.setAttribute(
         'aria-label',
@@ -236,7 +268,7 @@ export function mountAnnotations(
       const offset = (w < 600 ? 37 : 46) + (combined ? 8 : 0)
       const top = isPrint ? y - offset : y
       if (x < width / 2 || x > w - width / 2 || top < height / 2 || top > h - height / 2) continue
-      if (!a.photo && x > w - 280 && (top > h - 44 || top < 50)) continue
+      if (!a.photo && !a.cover && x > w - 280 && (top > h - 44 || top < 50)) continue
       if (isPrint) {
         const cluster = prints.find(
           (p) => Math.abs(p.x - x) < width && Math.abs(p.y - top) < height,
@@ -252,15 +284,21 @@ export function mountAnnotations(
             (b) =>
               Math.abs(x - b.x) < (width + b.w) / 2 &&
               Math.abs(top - b.y) < (height + b.h) / 2 &&
-              (b.w === 20 || (zoom >= 3.7 && a.photo !== scene.pin)),
+              (b.w === 20 || (zoom >= 3.7 && (a.cover ? !a.cover.chosen : a.photo !== scene.pin))),
           )
         )
           continue
-        prints.push({ x, y: top, el, date: String(yearOf(a.photo!.date)), count: 1 })
+        prints.push({
+          x,
+          y: top,
+          el,
+          date: a.cover?.year ?? String(yearOf(a.photo!.date)),
+          count: 1,
+        })
         if (el.childElementCount === 1) {
           const img = new Image()
           img.alt = ''
-          img.src = photoUrl(a.photo!)
+          img.src = a.cover ? '/api/v1/photos/' + a.cover.id + '/thumbnail' : photoUrl(a.photo!)
           el.prepend(img)
         }
       } else if (

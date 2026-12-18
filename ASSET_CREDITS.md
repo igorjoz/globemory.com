@@ -82,3 +82,5 @@ The optional `-lg.webp` derivatives use the same credited Commons originals as t
 ## Place search
 
 [GeoNames](https://www.geonames.org/) provides the [cities500, countryInfo and admin1CodesASCII extracts](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-18 import maps territories to atlas codes, adds regional labels and indexes normalized alternate names. The database and the generated import file stay off the public web root.
+
+HEIC previews use [libheif-js 1.23.7](https://github.com/catdad-experiments/libheif-js) and [libheif](https://github.com/strukturag/libheif) in a separate worker. [License](public/licenses/libheif.txt).

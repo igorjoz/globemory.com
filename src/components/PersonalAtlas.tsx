@@ -1,3 +1,4 @@
+import { usePhotoUploads, type Upload } from './PhotoUploads'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -157,6 +158,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const [folded, fold] = useState(false)
   const [last, setLast] = useState<string>()
   const [trips, setTrips] = useState(journal.trips)
+  const uploads = usePhotoUploads(trips, (updated) =>
+    setTrips((old) => old.map((t) => (t.id === updated.id ? updated : t))),
+  )
   const [plans, setPlans] = useState(journal.plans)
   const [planning, setPlanning] = useState(false)
   const [destination, setDestination] = useState<Country>()
@@ -204,7 +208,8 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     fold(false)
     if (editing) setYear(undefined)
   }
-  function saved(trip: UserTrip) {
+  function saved(trip: UserTrip, files: Upload[]) {
+    if (files.length) uploads.enqueue(files)
     setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
     if (year && Number(trip.startDate.slice(0, 4)) !== year) setYear(undefined)
     setEditor(undefined)
@@ -347,10 +352,13 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     </>
   )
   const owner = (
-    <div className="atlas-owner">
-      {planning || (!empty && !focused) ? modes : <span className="mono">My atlas</span>}
-      <AccountMenu viewer={viewer} />
-    </div>
+    <>
+      <div className="atlas-owner">
+        {planning || (!empty && !focused) ? modes : <span className="mono">My atlas</span>}
+        <AccountMenu viewer={viewer} />
+      </div>
+      {uploads.panel}
+    </>
   )
   if (planning)
     return (
@@ -375,6 +383,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       <div className="country-panel">
         {owner}
         <JourneyDetails
+          enqueue={uploads.enqueue}
+          refresh={uploads.refresh}
+          uploading={uploads.busy(focused.id)}
           key={focused.id}
           trip={focused}
           edit={() => setEditor({ trip: focused })}
