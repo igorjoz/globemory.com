@@ -1,3 +1,4 @@
+import { tr, label, countryName, quantity, locale, numberText } from '../i18n'
 import {
   ArrowRight,
   ChevronLeft,
@@ -34,7 +35,8 @@ export function Picture({
       onError={(e) => {
         const el = e.currentTarget
         el.removeAttribute('srcset')
-        if (el.src.endsWith('-sm.webp')) el.alt = 'Photo unavailable · ' + photo.place.name
+        if (el.src.endsWith('-sm.webp'))
+          el.alt = tr('photo.photoUnavailableDot') + ' ' + photo.place.name
         else el.src = photoUrl(photo)
       }}
     />
@@ -47,17 +49,17 @@ export function Profile({ trip }: { trip: Trip }) {
       <div className="flex items-center justify-between">
         <span>
           <RouteIcon />
-          {distance} km
+          {numberText(distance)} km
         </span>
         {ascent && (
           <span>
-            <ArrowUpRight />+{ascent.toLocaleString('en')} m
+            <ArrowUpRight />+{ascent.toLocaleString(locale())} m
           </span>
         )}
         {elevations && (
           <span>
             <Mountain />
-            {Math.max(...elevations).toLocaleString('en')} m
+            {Math.max(...elevations).toLocaleString(locale())} m
           </span>
         )}
       </div>
@@ -66,7 +68,7 @@ export function Profile({ trip }: { trip: Trip }) {
           viewBox="0 0 300 60"
           preserveAspectRatio="none"
           role="img"
-          aria-label="Illustrative elevation profile"
+          aria-label={tr('photo.illustrativeElevationProfile')}
         >
           <path
             fill="currentColor"
@@ -121,20 +123,20 @@ export function Memory({
     cinema = theme === 'cinematic-earth'
   const [lng, lat] = pin.place.position
   const caption = field
-    ? 'Chapter ' + String(index + 1).padStart(2, '0') + '  /  ' + trip.type
+    ? tr('photo.chapter') + ' ' + String(index + 1).padStart(2, '0') + '  /  ' + label(trip.type)
     : cinema
-      ? 'Now exploring'
-      : 'Travel journal'
+      ? tr('photo.nowExploring')
+      : tr('photo.travelJournal')
   const controls = (
     <div className="memory-nav flex items-center justify-between">
       <span className="mono">{caption}</span>
       <div>
         {count > 1 && (
           <>
-            <button aria-label="Previous trip" onClick={() => step(-1)}>
+            <button aria-label={tr('photo.previousTrip')} onClick={() => step(-1)}>
               <ChevronLeft />
             </button>
-            <button aria-label="Next trip" onClick={() => step(1)}>
+            <button aria-label={tr('photo.nextTrip')} onClick={() => step(1)}>
               <ChevronRight />
             </button>
           </>
@@ -147,7 +149,7 @@ export function Memory({
     <button
       className="cover"
       onClick={() => open(pin)}
-      aria-label={'View photo of ' + pin.place.name}
+      aria-label={tr('photo.viewPhotoOf') + ' ' + pin.place.name}
     >
       <Picture photo={pin} large />
     </button>
@@ -156,19 +158,27 @@ export function Memory({
     <div className="memory-text">
       <button className="location" onClick={() => locate(pin)}>
         <MapPin size={15} />
-        {pin.place.name}, {pin.place.country.name}
+        {pin.place.name}, {countryName(pin.place.country)}
       </button>
       {!field && title}
       <div className="date">
-        {formatDate(trip.startDate)} &nbsp;·&nbsp; {days(trip)} days &nbsp;·&nbsp;{' '}
-        {trip.entries.length} photos
+        {formatDate(trip.startDate)} &nbsp;·&nbsp; {quantity('days', days(trip))} &nbsp;·&nbsp;{' '}
+        {quantity('photos', trip.entries.length)}
       </div>
       <p>{trip.description}</p>
       {field && (
         <>
           <div className="mono">
-            {Math.abs(lat).toFixed(3)}° {lat > 0 ? 'N' : 'S'} &nbsp; {Math.abs(lng).toFixed(3)}°{' '}
-            {lng > 0 ? 'E' : 'W'}
+            {Math.abs(lat).toLocaleString(locale(), {
+              minimumFractionDigits: 3,
+              maximumFractionDigits: 3,
+            })}
+            ° {lat > 0 ? 'N' : 'S'} &nbsp;{' '}
+            {Math.abs(lng).toLocaleString(locale(), {
+              minimumFractionDigits: 3,
+              maximumFractionDigits: 3,
+            })}
+            ° {lng > 0 ? 'E' : 'W'}
           </div>
           <Profile trip={trip} />
         </>
@@ -176,13 +186,17 @@ export function Memory({
       <div className="memory-actions flex items-center justify-between">
         <button className="read" onClick={read}>
           {field && <BookOpen size={16} />}
-          {field ? 'Read chapter' : replay ? 'Explore memory' : 'Open journal'}{' '}
+          {field
+            ? tr('photo.readChapter')
+            : replay
+              ? tr('photo.exploreMemory')
+              : tr('photo.openJournal')}{' '}
           <ArrowRight size={17} />
         </button>
         <button
           className="round"
           onClick={favorite}
-          aria-label="Favorite trip"
+          aria-label={tr('photo.favoriteTrip')}
           aria-pressed={trip.favorite}
         >
           <Heart fill={trip.favorite ? 'currentColor' : 'none'} />
@@ -218,14 +232,15 @@ export function Reader({
   return (
     <article className="reader">
       <button className="back" autoFocus onClick={close}>
-        <ChevronLeft /> Back to world
+        <ChevronLeft /> {tr('photo.backToWorld')}
       </button>
       <button className="cover" onClick={() => open(trip.cover)}>
         <Picture photo={trip.cover} large />
       </button>
       <div className="reader-body">
         <span className="mono">
-          {trip.type} · {unique(trip.entries.map((e) => e.place.country.name)).join(' / ')}
+          {label(trip.type)} ·{' '}
+          {unique(trip.entries.map((e) => countryName(e.place.country))).join(' / ')}
         </span>
         <h1>{trip.title}</h1>
         <small>
@@ -233,7 +248,7 @@ export function Reader({
         </small>
         <p>{trip.description}</p>
         <Profile trip={trip} />
-        <h3>Along the route</h3>
+        <h3>{tr('photo.alongTheRoute')}</h3>
         {trip.entries.map(({ photo, note, date, place }, index) => (
           <section key={photo.id}>
             <button onClick={() => open(photo)}>

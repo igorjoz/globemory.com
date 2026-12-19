@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useRef, useState, type ReactNode } from 'react'
 export function AtlasSheet({
   children,
@@ -32,7 +33,7 @@ export function AtlasSheet({
     >
       <button
         className="grip"
-        aria-label="Resize memory panel"
+        aria-label={tr('atlas.resizeMemoryPanel')}
         onClick={() => setHeight((height + 1) % 3)}
       >
         <span />

@@ -1,3 +1,4 @@
+import { tr, quantity, language } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, History, Play } from 'lucide-react'
 import type { TimelineProps } from './Timeline'
@@ -15,9 +16,6 @@ interface Props extends TimelineProps {
   setMonth: (m: number) => void
   choose: (t: Trip) => void
 }
-const months = Array.from({ length: 12 }, (_, i) =>
-  new Date(2020, i, 1).toLocaleDateString('en', { month: 'short' }),
-)
 export function AtlasTimeline({
   photographic,
   monthly,
@@ -34,6 +32,9 @@ export function AtlasTimeline({
   choose,
   selected,
 }: Props) {
+  const months = Array.from({ length: 12 }, (_, i) =>
+    new Date(2020, i, 1).toLocaleDateString(language(), { month: 'short' }),
+  )
   const [expanded, setExpanded] = useState(false)
   const [hover, setHover] = useState<Trip>()
   const [small, setSmall] = useState(false)
@@ -76,11 +77,11 @@ export function AtlasTimeline({
         onClick={() => change({ index: -1, playing: true, speed: 1 })}
       >
         <Play fill="currentColor" size={14} />
-        Replay journeys
+        {tr('atlas.replayJourneys')}
       </button>
       <nav
         ref={rail}
-        aria-label="Timeline"
+        aria-label={tr('atlas.timeline')}
         onMouseLeave={() => setHover(undefined)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -98,9 +99,7 @@ export function AtlasTimeline({
           return (
             <button
               aria-label={String(y)}
-              title={
-                trips.length + ' ' + (trips.length === 1 ? 'journey' : 'journeys') + ' in ' + y
-              }
+              title={quantity('journeys', trips.length) + ' ' + tr('common.inYear') + ' ' + y}
               aria-expanded={expanded && y === year}
               key={y}
               aria-current={y === year ? 'date' : undefined}
@@ -147,30 +146,30 @@ export function AtlasTimeline({
           <div>
             {hover.title}
             <small>
-              {formatDate(hover.startDate)} · {hover.entries.length} stops
+              {formatDate(hover.startDate)} · {quantity('stops', hover.entries.length)}
             </small>
           </div>
         </div>
       )}
       <label className="range">
         <History size={16} />
-        {onlyYear ? 'Single year' : 'History'}
+        {onlyYear ? tr('atlas.singleYear') : tr('atlas.history')}
         <ChevronDown size={14} />
         <select
-          aria-label="Timeline mode"
+          aria-label={tr('atlas.timelineMode')}
           value={onlyYear ? 'single' : 'history'}
           onChange={(e) => {
             toggle(e.target.value === 'single')
             setExpanded(false)
           }}
         >
-          <option value="history">History</option>
-          <option value="single">Single year</option>
+          <option value="history">{tr('atlas.history')}</option>
+          <option value="single">{tr('atlas.singleYear')}</option>
         </select>
       </label>
       <button
         className="fold"
-        aria-label="Toggle timeline"
+        aria-label={tr('atlas.toggleTimeline')}
         aria-expanded={!small}
         onClick={() => {
           setSmall(!small)
@@ -183,14 +182,14 @@ export function AtlasTimeline({
         <section className="time-detail">
           <button
             className="close-detail"
-            aria-label="Collapse year"
+            aria-label={tr('atlas.collapseYear')}
             onClick={() => setExpanded(false)}
           >
             <ChevronDown />
           </button>
           <div>
-            <strong>{year}</strong> · {first} new {first === 1 ? 'country' : 'countries'} ·{' '}
-            {returning} revisited
+            <strong>{year}</strong> · {quantity('newCountries', first)} ·{' '}
+            {tr('common.revisited', { count: returning })}
           </div>
           {monthly && (
             <div className="month-track">
@@ -207,7 +206,7 @@ export function AtlasTimeline({
                 ))}
               </div>
               <input
-                aria-label="Month"
+                aria-label={tr('atlas.month')}
                 type="range"
                 min="1"
                 max="12"
@@ -233,7 +232,7 @@ export function AtlasTimeline({
                     </span>
                   </button>
                 ))
-              : 'No journeys in this year'}
+              : tr('atlas.noJourneysInThisYear')}
           </div>
         </section>
       )}

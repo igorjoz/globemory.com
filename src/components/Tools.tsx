@@ -1,3 +1,4 @@
+import { numberText, tr, label, countryName, quantity, locale } from '../i18n'
 import { Heart, Check } from 'lucide-react'
 import type { Trip, Filters, PrototypeTheme, ColoringMode } from '../domain/model'
 import { ageBuckets, formatDate, statistics, unique, visitColor } from '../domain/history'
@@ -6,24 +7,24 @@ export function Journeys({ trips, choose }: { trips: Trip[]; choose: (t: Trip) =
   const stats = statistics(trips)
   return (
     <>
-      <h2>Journeys</h2>
-      <p className="mt-2 text-sm">Fictional travel journal · Demo data</p>
+      <h2>{tr('atlas.journeys')}</h2>
+      <p className="mt-2 text-sm">{tr('tools.fictionalTravelJournalDotDemoData')}</p>
       <dl className="stats">
         {Object.entries(stats).map(([key, value]) => (
           <div key={key}>
-            <dt>{key}</dt>
-            <dd>{value}</dd>
+            <dt>{label(key)}</dt>
+            <dd>{numberText(value)}</dd>
           </div>
         ))}
       </dl>
-      {trips.length === 0 && <p>No journeys match this date and filters.</p>}
+      {trips.length === 0 && <p>{tr('tools.noJourneysMatchThisDateAnd')}</p>}
       {trips.map((t) => (
         <button className="trip-row" key={t.id} onClick={() => choose(t)}>
           <Picture photo={t.cover} />
           <div>
             <h3>{t.title}</h3>
             <small>
-              {formatDate(t.startDate)} · {t.type}
+              {formatDate(t.startDate)} · {label(t.type)}
             </small>
           </div>
           {t.favorite && <Heart size={16} fill="currentColor" />}
@@ -48,6 +49,8 @@ export function FilterForm({
   close: () => void
 }) {
   const countries = trips.flatMap((t) => t.entries.map((e) => e.place.country))
+  const display = (key: string, v: string) =>
+    key === 'country' ? countryName(countries.find((c) => c.code === v)) : label(v)
   const options = {
     continent: unique(countries.map((c) => c.continent)),
     country: unique(
@@ -59,11 +62,15 @@ export function FilterForm({
   }
   return (
     <>
-      <h2>Filters</h2>
-      <p className="my-4">Use the timeline to change the year.</p>
+      <h2>{tr('atlas.filters')}</h2>
+      <p className="my-4">{tr('tools.useTheTimelineToChangeThe')}</p>
       {(['continent', 'country', 'type'] as const).map((key) => (
         <label key={key} className="filter-field">
-          {key === 'type' ? 'Travel type' : key}
+          {key === 'type'
+            ? tr('tools.travelType')
+            : key === 'country'
+              ? tr('journey.country')
+              : label(key)}
           <select
             value={value[key]}
             onChange={(event) =>
@@ -74,12 +81,14 @@ export function FilterForm({
               })
             }
           >
-            <option value="">All</option>
-            {options[key].sort().map((v) => (
-              <option key={v} value={v}>
-                {key === 'country' ? countries.find((c) => c.code === v)?.name : v}
-              </option>
-            ))}
+            <option value="">{tr('countries.all')}</option>
+            {options[key]
+              .sort((a, b) => display(key, a).localeCompare(display(key, b), locale()))
+              .map((v) => (
+                <option key={v} value={v}>
+                  {display(key, v)}
+                </option>
+              ))}
           </select>
         </label>
       ))}
@@ -89,12 +98,12 @@ export function FilterForm({
           checked={value.favorite}
           onChange={() => update({ ...value, favorite: !value.favorite })}
         />
-        Favorites only
+        {tr('tools.favoritesOnly')}
       </label>
       <div className="flex items-center justify-between">
-        <button onClick={reset}>Clear all</button>
+        <button onClick={reset}>{tr('tools.clearAll')}</button>
         <button className="primary" onClick={close}>
-          Show {count} {count === 1 ? 'journey' : 'journeys'}
+          {tr('auth.show')} {quantity('journeys', count)}
         </button>
       </div>
     </>
@@ -116,13 +125,14 @@ export function ColorPicker({
   const perYear = mode === 'Year Colors'
   return (
     <>
-      <h2>Map colors</h2>
+      <h2>{tr('atlas.mapColors')}</h2>
       <p className="my-5">
-        Countries reflect the latest visible visit up to {year}. Dots mark recorded places.
+        {tr('tools.colorLegend')} {year}
+        {tr('tools.dotsMarkRecordedPlaces')}
       </p>
       {(['Memory Fade', 'Warm to Cold', 'Year Colors'] as const).map((m) => (
         <button className="color-row" key={m} onClick={() => change(m)} aria-pressed={mode === m}>
-          {m}
+          {label(m)}
           {mode === m && <Check size={18} />}
         </button>
       ))}
@@ -130,7 +140,15 @@ export function ColorPicker({
         {(perYear ? years : ageBuckets).map((v, i) => (
           <span key={v}>
             <i style={{ background: visitColor(mode, theme, perYear ? v : year - v, year) }} />
-            {perYear ? v : ['This year', '1–2 years', '3–4 years', '5–7 years', '8+ years'][i]}
+            {perYear
+              ? v
+              : [
+                  tr('tools.thisYear'),
+                  tr('tools.1to2Years'),
+                  tr('tools.3to4Years'),
+                  tr('tools.5to7Years'),
+                  tr('tools.8Years'),
+                ][i]}
           </span>
         ))}
       </div>
@@ -138,7 +156,7 @@ export function ColorPicker({
         <small className="block mt-5">
           Natural Earth ·{' '}
           <a className="underline" href="/licenses/terrain.md" target="_blank" rel="noreferrer">
-            Mapzen terrain credits
+            {tr('tools.mapzenTerrainCredits')}
           </a>
         </small>
       )}

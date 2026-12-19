@@ -1,3 +1,4 @@
+import { tr, label, countryName, quantity, numberText } from '../../i18n'
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,36 +29,39 @@ export function CountryChapter({ nav, replay }: { nav: Nav; replay?: () => void 
       <div className="folio">
         <button onClick={nav.back}>
           <ArrowLeft />
-          Back to {!replay && nav.previous === 'journey' ? 'trip' : nav.previous}
+          {tr('atlas.backTo')}{' '}
+          {!replay && nav.previous === 'journey' ? 'trip' : label(nav.previous ?? 'world')}
         </button>
-        <span>{country.continent}</span>
+        <span>{label(country.continent)}</span>
       </div>
-      <h1>{country.name}</h1>
+      <h1>{countryName(country)}</h1>
       <i>
-        First visited {formatDate(history.firstDate)}
-        {replay && ' · Last visited ' + formatDate(last.date)}
+        {tr('atlas.firstVisited')} {formatDate(history.firstDate)}
+        {replay && ' ' + tr('atlas.dotLastVisited') + ' ' + formatDate(last.date)}
       </i>
       <div className="country-strip">
         {visits.slice(-3).map((t) => (
           <button
             key={t.id}
             onClick={() => nav.openTrip(t, localCover(t))}
-            aria-label={'Explore ' + t.title}
+            aria-label={tr('atlas.explore') + ' ' + t.title}
           >
             <Picture photo={localCover(t)} />
           </button>
         ))}
       </div>
       <div className="date">
-        {visits.length} {visits.length === 1 ? 'journey' : 'journeys'} · {history.days} travel days
-        · {photos.length} photos
+        {quantity('journeys', visits.length)} · {quantity('travelDays', history.days)} ·{' '}
+        {quantity('photos', photos.length)}
       </div>
       {replay && (
         <button className="country-replay" onClick={replay}>
-          Replay this country <MoveRight size={17} />
+          {tr('atlas.replayThisCountry')} <MoveRight size={17} />
         </button>
       )}
-      <div className="folio">Visits through {yearOf(last.date)}</div>
+      <div className="folio">
+        {tr('atlas.visitsThrough')} {yearOf(last.date)}
+      </div>
       {visits.map((t) => (
         <button key={t.id} className="visit" onClick={() => nav.openTrip(t, localCover(t))}>
           <small>{yearOf(t.startDate)}</small>
@@ -105,19 +109,20 @@ export function ModernAtlas({
         {nav.previous && !replay ? (
           <button onClick={nav.back}>
             <ArrowLeft />
-            Back to {!replay && nav.previous === 'journey' ? 'trip' : nav.previous}
+            {tr('atlas.backTo')}{' '}
+            {!replay && nav.previous === 'journey' ? 'trip' : label(nav.previous ?? 'world')}
           </button>
         ) : (
           <span>
-            Plate {String(index + 1).padStart(2, '0')} &nbsp; / &nbsp; {trip.type}
+            Plate {String(index + 1).padStart(2, '0')} &nbsp; / &nbsp; {label(trip.type)}
           </span>
         )}
         {count > 1 && (
           <div>
-            <button aria-label="Previous trip" onClick={() => step(-1)}>
+            <button aria-label={tr('photo.previousTrip')} onClick={() => step(-1)}>
               <ChevronLeft />
             </button>
-            <button aria-label="Next trip" onClick={() => step(1)}>
+            <button aria-label={tr('photo.nextTrip')} onClick={() => step(1)}>
               <ChevronRight />
             </button>
           </div>
@@ -126,24 +131,24 @@ export function ModernAtlas({
       <button
         className="atlas-image"
         onClick={() => open(pin)}
-        aria-label={'View photo of ' + pin.place.name}
+        aria-label={tr('photo.viewPhotoOf') + ' ' + pin.place.name}
       >
         <Picture photo={pin} large />
       </button>
       <div className="plate-meta">
         <button onClick={() => nav.openCountry(pin.place.country.code)}>
           <MapPin size={14} />
-          {pin.place.name}, {pin.place.country.name}
+          {pin.place.name}, {countryName(pin.place.country)}
         </button>
         <span>{coordinates(pin.place.position)}</span>
       </div>
       <h1>{trip.title}</h1>
       <div className="date">
-        {formatDate(trip.startDate)} &nbsp;·&nbsp; {days(trip)} days &nbsp;·&nbsp;{' '}
-        {trip.route.distance} km
+        {formatDate(trip.startDate)} &nbsp;·&nbsp; {quantity('days', days(trip))} &nbsp;·&nbsp;{' '}
+        {numberText(trip.route.distance)} km
       </div>
       <p>{nav.level === 'place' ? entry?.note : trip.description}</p>
-      <div className="stop-legend" aria-label="Itinerary">
+      <div className="stop-legend" aria-label={tr('atlas.itinerary')}>
         {trip.entries.map(({ place, photo }, i) => (
           <button
             key={photo.id}
@@ -157,10 +162,14 @@ export function ModernAtlas({
       </div>
       <div className="journal-links">
         <button onClick={read}>
-          {replay ? 'Explore memory' : 'Open journal'}
+          {replay ? tr('photo.exploreMemory') : tr('photo.openJournal')}
           <MoveRight />
         </button>
-        <button aria-label="Favorite trip" aria-pressed={trip.favorite} onClick={favorite}>
+        <button
+          aria-label={tr('photo.favoriteTrip')}
+          aria-pressed={trip.favorite}
+          onClick={favorite}
+        >
           <Heart fill={trip.favorite ? 'currentColor' : 'none'} />
         </button>
       </div>

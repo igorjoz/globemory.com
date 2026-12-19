@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 export function Dialog({
@@ -31,7 +32,7 @@ export function Dialog({
       }}
     >
       <div className="dialog-content">
-        <button className="round close" aria-label="Close" onClick={close}>
+        <button className="round close" aria-label={tr('common.close')} onClick={close}>
           <X />
         </button>
         {children}

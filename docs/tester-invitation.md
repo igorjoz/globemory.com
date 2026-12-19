@@ -18,3 +18,22 @@ Already have an account? [Sign in](https://globemory.com/login).
 
 Happy exploring!<br>
 Igor
+
+---
+
+## Polska wersja
+
+**Temat** — Zaproszenie do Globemory
+
+Cześć!
+
+Zapraszam Cię do wypróbowania Globemory, Twojego osobistego atlasu podróży.
+
+Załóż konto, używając adresu e-mail, na który przyszło to zaproszenie. Wybierz hasło, potwierdź adres i zaloguj się, by odkrywać swój świat.
+
+**[Załóż konto →](https://globemory.com/register)**
+
+Masz już konto? [Zaloguj się](https://globemory.com/login).
+
+Udanych podróży!<br>
+Igor

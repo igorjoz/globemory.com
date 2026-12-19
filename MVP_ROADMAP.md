@@ -15,6 +15,7 @@
 - [x] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
+- [x] **6.1. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
 - [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
 
 Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
@@ -118,6 +119,15 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 - Na telefonie umieścić „Dodaj podróż” w zasięgu kciuka. Zachować dostęp przez listę i album, gdy urządzenie nie obsługuje globusa 3D.
 
 **Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka, album i statystyki pokazują spójne dane.
+
+## Etap 6.1. Lokalizacja PL/EN
+
+- [x] Wybrać pierwszy obsługiwany język przeglądarki. Jeśli żaden nie pasuje, użyć angielskiego.
+- [x] Udostępnić tryb automatyczny, polski i angielski na stronie głównej, ekranach konta, w prywatnym atlasie oraz ustawieniach demo. Zapamiętać wybór w przeglądarce.
+- [x] Przetłumaczyć interfejs, nazwy krajów, 18 historii demo, e-maile i wzór zaproszenia. Zachować oryginalną treść prywatnych wpisów oraz nazwy miejscowości z katalogu.
+- [x] Dopasować daty, liczby i odmianę słów. Wyszukiwać kraje po nazwach polskich, angielskich i kodach, również bez znaków diakrytycznych.
+
+**Warunek ukończenia** — użytkownik może po polsku założyć konto, potwierdzić adres, zapisać podróż ze zdjęciem i odzyskać hasło. Zmiana języka zachowuje otwarty widok i wpisane dane. Design Lab i pozostałe prototypy działają po angielsku.
 
 ## Etap 7. Wdrożenie i zamknięta beta
 

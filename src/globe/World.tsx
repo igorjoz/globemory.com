@@ -1,3 +1,5 @@
+import type { Country } from '../domain/model'
+import { tr, language, countryName, quantity } from '../i18n'
 import { journeyFrame } from '../domain/journeys'
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
@@ -241,6 +243,7 @@ export function World({
       },
       (id) => callbacks.current.chooseJourney?.(id),
     )
+    map.getCanvas().setAttribute('aria-label', tr('home.worldGlobe'))
     const clear = updateScene(map, scene, !reduced)
     const visits = latestVisits(scene.trips)
     const photos = new Map(
@@ -320,7 +323,10 @@ export function World({
         photo || point?.properties.journey || callbacks.current.mark ? 'pointer' : 'zoom-in'
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
-        name: photo?.place.name ?? point?.properties.name ?? country?.properties.name,
+        name:
+          photo?.place.name ??
+          point?.properties.name ??
+          countryName(country?.properties as Country | undefined),
         x: Math.max(6, Math.min(w - 265, x + 280 > w ? x - 265 : x + 15)),
         y: Math.max(5, Math.min(y + 12, h - (photo ? 305 : 56))),
         photo,
@@ -339,7 +345,7 @@ export function World({
       map.off('mouseout', reset)
       map.off('click', click)
     }
-  }, [map, scene, reduced])
+  }, [map, scene, reduced, language()])
   useImperativeHandle(
     ref,
     () => ({
@@ -415,11 +421,9 @@ export function World({
       <div className="sphere" />
       <div className="annotations" ref={annotations} />
       {error ? (
-        <div className="map-status">
-          Map unavailable. Check WebGL or use Journeys, Album and the timeline.
-        </div>
+        <div className="map-status">{tr('atlas.unavailable')}</div>
       ) : !map ? (
-        <div className="map-status">Drawing the world…</div>
+        <div className="map-status">{tr('home.drawingTheWorld')}</div>
       ) : null}
       {hint && (
         <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>
@@ -429,8 +433,8 @@ export function World({
             <>
               <h3>{hint.trip.title}</h3>
               <small>
-                {formatDate(hint.trip.startDate)} · {days(hint.trip)} days ·{' '}
-                {hint.trip.entries.length} photos
+                {formatDate(hint.trip.startDate)} · {quantity('days', days(hint.trip))} ·{' '}
+                {quantity('photos', hint.trip.entries.length)}
               </small>
               <p>{hint.trip.description}</p>
             </>

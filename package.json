@@ -46,6 +46,7 @@
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "i18next": "^27.2.15",
     "libheif-js": "^1.23.7",
     "lucide-react": "^1.93.0",
     "maplibre-contour": "^0.2.0",
@@ -56,6 +57,7 @@
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.8",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"

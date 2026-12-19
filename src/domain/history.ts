@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 import type { Trip, Filters, Photo, ColoringMode, PrototypeTheme, Coordinates } from './model'
 export const defaultFilters: Filters = { continent: '', country: '', type: '', favorite: false }
 export const yearOf = (date: string) => Number(date.slice(0, 4))
@@ -5,7 +6,7 @@ export const unique = <T>(values: T[]) => Array.from(new Set(values))
 export const yearsOf = (trips: Trip[]) => unique(trips.map((t) => yearOf(t.startDate)))
 export const days = (t: Trip) => 1 + (Date.parse(t.endDate) - Date.parse(t.startDate)) / 86400000
 export const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString('en-GB', {
+  new Date(date).toLocaleDateString(locale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

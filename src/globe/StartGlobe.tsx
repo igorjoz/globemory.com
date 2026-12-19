@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { useMemo, useRef, useState } from 'react'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 import { World, type Controls } from './World'
@@ -33,8 +34,8 @@ export default function StartGlobe({
   if (failed)
     return (
       <div className="start-fallback">
-        <img src="/globe.jpg" alt="World globe" />
-        <span role="status">Interactive map unavailable on this device.</span>
+        <img src="/globe.jpg" alt={tr('home.worldGlobe')} />
+        <span role="status">{tr('atlas.interactiveMapUnavailableOnThisDevice')}</span>
       </div>
     )
   return (
@@ -49,13 +50,13 @@ export default function StartGlobe({
         failed={() => setFailed(true)}
       />
       <div className="start-zoom">
-        <button aria-label="Zoom in" onClick={() => ref.current?.zoom(1)}>
+        <button aria-label={tr('atlas.zoomIn')} onClick={() => ref.current?.zoom(1)}>
           <Plus />
         </button>
-        <button aria-label="Zoom out" onClick={() => ref.current?.zoom(-1)}>
+        <button aria-label={tr('atlas.zoomOut')} onClick={() => ref.current?.zoom(-1)}>
           <Minus />
         </button>
-        <button aria-label="World view" onClick={() => ref.current?.reset()}>
+        <button aria-label={tr('atlas.worldView')} onClick={() => ref.current?.reset()}>
           <LocateFixed />
         </button>
       </div>
@@ -63,7 +64,7 @@ export default function StartGlobe({
         Mapzen · Natural Earth
       </a>
       <div className="drag-note" aria-hidden="true">
-        Drag to explore
+        {tr('atlas.dragToExplore')}{' '}
         <svg
           viewBox="0 0 68 42"
           fill="none"

@@ -1,3 +1,4 @@
+import { countryName, language, tr } from '../i18n'
 import { LngLat } from 'maplibre-gl'
 import type { Map as WorldMap } from 'maplibre-gl'
 import type { Coordinates, Photo } from '../domain/model'
@@ -42,23 +43,43 @@ const regions: [string, number, number][] = [
   ['Dalmatia', 16, 43.5],
   ['Catalonia', 1.8, 41.7],
 ]
-const typography: Annotation[] = [
+const polishRegions: Record<string, string> = {
+  'North Atlantic': 'Atlantyk Północny',
+  'South Atlantic': 'Atlantyk Południowy',
+  'Pacific Ocean': 'Ocean Spokojny',
+  'Indian Ocean': 'Ocean Indyjski',
+  'Mediterranean Sea': 'Morze Śródziemne',
+  'Arabian Sea': 'Morze Arabskie',
+  'Norwegian Sea': 'Morze Norweskie',
+  Alps: 'Alpy',
+  Dolomites: 'Dolomity',
+  Carpathians: 'Karpaty',
+  'Atlas Mountains': 'Atlas',
+  Himalayas: 'Himalaje',
+  Pyrenees: 'Pireneje',
+  'Rocky Mountains': 'Góry Skaliste',
+  Andes: 'Andy',
+  Tuscany: 'Toskania',
+  Dalmatia: 'Dalmacja',
+  Catalonia: 'Katalonia',
+}
+const typography = (): Annotation[] => [
   ...oceans.map(([name, x, y]): Annotation => ({
     kind: 'ocean',
-    name,
+    name: language() === 'pl' ? (polishRegions[name] ?? name) : name,
     position: [x, y],
     min: name.endsWith('Sea') ? 3.5 : 0,
     max: 5,
   })),
   ...regions.map(([name, x, y]): Annotation => ({
     kind: 'mountain',
-    name,
+    name: language() === 'pl' ? (polishRegions[name] ?? name) : name,
     position: [x, y],
     min: name === 'Sahara' ? 1.5 : 3.3,
     max: 7.8,
   })),
-  ...labels.map(([name, x, y, rank]): Annotation => ({
-    name: String(name),
+  ...labels.map(([code, name, x, y, rank]): Annotation => ({
+    name: countryName({ code: String(code), name: String(name) }),
     position: [+x, +y],
     kind: 'country',
     min: +rank * 0.65 + 0.55,
@@ -114,7 +135,7 @@ function candidates(scene: Scene) {
     }
   }
   if (!photoMarkers || scene.showPhotos === false)
-    return geographicLabels ? [...rows, ...typography] : []
+    return geographicLabels ? [...rows, ...typography()] : []
   const covers = scene.trips
     .map((t) =>
       !scene.country || t.cover.place.country.code === scene.country
@@ -142,7 +163,7 @@ function candidates(scene: Scene) {
       },
     ]
   })
-  return [...rows, ...prints, ...(geographicLabels ? typography : [])]
+  return [...rows, ...prints, ...(geographicLabels ? typography() : [])]
 }
 
 export function mountAnnotations(
@@ -158,7 +179,7 @@ export function mountAnnotations(
     el.className = 'annotation ' + a.kind
     if (a.cover) {
       const cover = a.cover
-      el.setAttribute('aria-label', 'Open journey ' + a.name)
+      el.setAttribute('aria-label', tr('map.openJourney') + ' ' + a.name)
       el.onclick = () => journey(cover.tripId)
       el.classList.toggle('chosen', cover.chosen)
       el.append(document.createElement('small'))
@@ -167,7 +188,9 @@ export function mountAnnotations(
       const photo = a.photo
       el.setAttribute(
         'aria-label',
-        a.kind === 'print' ? 'Visit ' + a.name : 'Stop ' + a.name + ' · ' + photo.place.name,
+        a.kind === 'print'
+          ? tr('map.visit') + ' ' + a.name
+          : tr('map.stop') + ' ' + a.name + ' · ' + photo.place.name,
       )
       el.onclick = () => {
         // A second click on a dense group should separate more of its photos.

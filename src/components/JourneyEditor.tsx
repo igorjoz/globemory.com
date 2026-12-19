@@ -1,3 +1,5 @@
+import { localizeValidation, clearValidation } from '../i18n/validation'
+import { numberText, tr, label, compareCountries, countryName, type Message } from '../i18n'
 import { DraftPhotos, type Selection, type Upload } from './PhotoUploads'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, MapPin, Plus, Trash2 } from 'lucide-react'
@@ -89,23 +91,23 @@ function PlacePicker({
       {manual ? (
         <>
           <label>
-            Place name
+            {tr('journey.placeName')}{' '}
             <input maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label>
-            Country
+            {tr('journey.country')}{' '}
             <select value={code} onChange={(e) => setCode(e.target.value)}>
-              <option value="">Select a country</option>
-              {catalog.map((c) => (
+              <option value="">{tr('journey.selectACountry')}</option>
+              {[...catalog].sort(compareCountries).map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.name}
+                  {countryName(c)}
                 </option>
               ))}
             </select>
           </label>
           <div className="journey-pair">
             <label>
-              Latitude
+              {tr('journey.latitude')}{' '}
               <input
                 type="number"
                 step="any"
@@ -113,11 +115,11 @@ function PlacePicker({
                 max="90"
                 value={lat}
                 onChange={(e) => setLat(e.target.value)}
-                placeholder="45.8082"
+                placeholder={numberText(45.8082)}
               />
             </label>
             <label>
-              Longitude
+              {tr('journey.longitude')}{' '}
               <input
                 type="number"
                 step="any"
@@ -125,33 +127,30 @@ function PlacePicker({
                 max="180"
                 value={lng}
                 onChange={(e) => setLng(e.target.value)}
-                placeholder="9.0832"
+                placeholder={numberText(9.0832)}
               />
             </label>
           </div>
-          {invalid && (
-            <p role="alert">
-              Enter a name, country, latitude (−90 to 90) and longitude (−180 to 180).
-            </p>
-          )}
+          {invalid && <p role="alert">{tr('journey.placeValidation')}</p>}
           <button type="button" className="pill" onClick={add}>
-            {initial ? 'Use this place' : 'Add place'}
+            {initial ? tr('journey.useThisPlace') : tr('journey.addPlace')}
           </button>
         </>
       ) : (
         <>
           <label>
-            Find a place
+            {tr('journey.findAPlace')}{' '}
             <input
               type="search"
+              autoFocus
               autoComplete="off"
               maxLength={200}
               placeholder={
                 preferred
-                  ? 'Search near ' +
-                    catalog.find((c) => c.code === preferred)?.name +
-                    ' or worldwide'
-                  : 'Search for a town or city'
+                  ? tr('journey.searchNear', {
+                      name: countryName(catalog.find((c) => c.code === preferred)),
+                    })
+                  : tr('journey.searchForATownOrCity')
               }
               value={query}
               onChange={(e) => {
@@ -168,11 +167,11 @@ function PlacePicker({
           </label>
           {term.length >= 2 &&
             (error ? (
-              <p role="alert">Search unavailable. Try again or enter a place manually.</p>
+              <p role="alert">{tr('journey.searchUnavailableTryAgainOrEnter')}</p>
             ) : !matches ? (
-              <p role="status">Searching…</p>
+              <p role="status">{tr('journey.searching')}</p>
             ) : !matches.length ? (
-              <p role="status">No matches. Try another name or enter coordinates.</p>
+              <p role="status">{tr('journey.noMatchesTryAnotherNameOr')}</p>
             ) : (
               <ul className="place-results">
                 {matches.map(({ geonameId, region, ...place }) => (
@@ -182,7 +181,7 @@ function PlacePicker({
                       <span>
                         {place.name}
                         <small>
-                          {[region, catalog.find((c) => c.code === place.countryCode)?.name]
+                          {[region, countryName(catalog.find((c) => c.code === place.countryCode))]
                             .filter(Boolean)
                             .join(', ')}
                         </small>
@@ -196,17 +195,17 @@ function PlacePicker({
       )}
       <div className="journey-actions">
         <button className="text-action" type="button" onClick={() => setManual(!manual)}>
-          {manual ? 'Search instead' : 'Enter manually'}
+          {manual ? tr('journey.searchInstead') : tr('journey.enterManually')}
         </button>
         {cancel && (
           <button className="text-action" type="button" onClick={cancel}>
-            Cancel
+            {tr('plans.cancel')}
           </button>
         )}
       </div>
       {!manual && (
         <small>
-          Places from{' '}
+          {tr('journey.placesFrom')}{' '}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
           </a>
@@ -237,11 +236,11 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   const [changed, setChanged] = useState(false)
   const [discard, setDiscard] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const [conflict, setConflict] = useState(false)
   const [key] = useState(() => crypto.randomUUID())
   const current = stops.find((s) => s.key === picker)
-  const heading = trip ? 'Edit journey' : 'Add a journey'
+  const heading = trip ? tr('journey.editJourney') : tr('journey.add')
   const dirty = () => setChanged(true)
   function leave() {
     if (!busy) changed ? setDiscard(true) : close()
@@ -269,8 +268,8 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   }
   async function submit() {
     if (busy) return
-    if (!title.trim()) return setError('Give your journey a name.')
-    if (!stops.length || picker) return setError('Choose a place or finish editing the stop.')
+    if (!title.trim()) return setError('journey.nameRequired')
+    if (!stops.length || picker) return setError('journey.chooseAPlaceOrFinishEditing')
     const body: TripInput = {
       ...(cover && existing.includes(cover) ? { coverPhotoId: cover } : {}),
       title: title.trim(),
@@ -302,16 +301,14 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
       const status = err instanceof ApiError ? err.status : 0
       if ([404, 409, 412].includes(status)) {
         setConflict(true)
-        setError(
-          'The saved journey changed. Your draft is still here. Reload to discard it and see the latest version.',
-        )
+        setError('journey.conflict')
       } else
         setError(
           status === 400
-            ? 'Check dates and places before saving.'
+            ? 'journey.checkDatesAndPlacesBeforeSaving'
             : status === 413
-              ? 'This journey is too large. Shorten your notes.'
-              : 'Could not save your journey. Try again.',
+              ? 'journey.thisJourneyIsTooLargeShorten'
+              : 'journey.couldNotSaveYourJourneyTry',
         )
     } finally {
       setBusy(false)
@@ -319,9 +316,11 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   }
   return (
     <Dialog title={heading} close={leave} className="journey-dialog">
-      <span className="mono">My atlas</span>
+      <span className="mono">{tr('journey.myAtlas')}</span>
       <h2>{heading}</h2>
       <form
+        onInput={clearValidation}
+        onInvalid={localizeValidation}
         onSubmit={(e) => {
           e.preventDefault()
           void submit()
@@ -330,18 +329,18 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
       >
         <fieldset disabled={busy}>
           <label>
-            Journey name
+            {tr('journey.name')}{' '}
             <input
               required
               autoFocus
               maxLength={200}
-              placeholder="Lake Como"
+              placeholder={tr('journey.lakeComo')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </label>
           <label>
-            Start date
+            {tr('journey.startDate')}{' '}
             <input
               required
               type="date"
@@ -352,10 +351,10 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
             />
           </label>
           <details open={!!(trip?.type || trip?.endDate)}>
-            <summary>End date &amp; journey type</summary>
+            <summary>{tr('journey.endDateJourneyType')}</summary>
             <div className="journey-pair">
               <label>
-                End date
+                {tr('journey.endDate')}{' '}
                 <input
                   type="date"
                   min={start || '0001-01-01'}
@@ -364,17 +363,19 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                 />
               </label>
               <label>
-                Journey type
+                {tr('journey.journeyType')}{' '}
                 <select value={type} onChange={(e) => setType(e.target.value as TravelType | '')}>
-                  <option value="">Optional</option>
+                  <option value="">{tr('journey.optional')}</option>
                   {types.map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>
+                      {label(t)}
+                    </option>
                   ))}
                 </select>
               </label>
             </div>
           </details>
-          <h3>Places</h3>
+          <h3>{tr('journey.places')}</h3>
           <ol className="journey-stops">
             {stops.map((s, i) => (
               <li key={s.key}>
@@ -383,15 +384,18 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                   <button
                     type="button"
                     className="stop-name"
-                    aria-label={'Change ' + s.name}
+                    aria-label={tr('journey.change') + ' ' + s.name}
                     onClick={() => setPicker(s.key)}
                   >
                     {s.name}
-                    <small>{catalog.find((c) => c.code === s.countryCode)?.name} · Change</small>
+                    <small>
+                      {countryName(catalog.find((c) => c.code === s.countryCode))}{' '}
+                      {tr('journey.dotChange')}
+                    </small>
                   </button>
                   <button
                     type="button"
-                    aria-label={'Move ' + s.name + ' up'}
+                    aria-label={tr('journey.move') + ' ' + s.name + ' ' + tr('common.up')}
                     disabled={!i}
                     onClick={() => move(i, -1)}
                   >
@@ -399,7 +403,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                   </button>
                   <button
                     type="button"
-                    aria-label={'Move ' + s.name + ' down'}
+                    aria-label={tr('journey.move') + ' ' + s.name + ' ' + tr('common.down')}
                     disabled={i === stops.length - 1}
                     onClick={() => move(i, 1)}
                   >
@@ -407,15 +411,12 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                   </button>
                   <button
                     type="button"
-                    aria-label={'Remove ' + s.name}
+                    aria-label={tr('journey.remove') + ' ' + s.name}
                     onClick={() => {
                       const count =
                         (trip?.stops.find((t) => t.id === s.id)?.photos?.length ?? 0) +
                         files.filter((f) => f.stop === s.key).length
-                      if (
-                        !count ||
-                        confirm('Remove this stop and ' + count + ' photo(s) when you save?')
-                      )
+                      if (!count || confirm(tr('common.removeStop', { count })))
                         update(stops.filter((t) => t !== s))
                     }}
                   >
@@ -438,9 +439,9 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                   }}
                 />
                 <details open={!!trip?.stops.find((t) => t.id === s.id)?.note}>
-                  <summary>{s.note ? 'Note' : 'Add a note'}</summary>
+                  <summary>{s.note ? tr('journey.note') : tr('journey.addANote')}</summary>
                   <textarea
-                    aria-label={'Note for ' + s.name}
+                    aria-label={tr('journey.noteFor') + ' ' + s.name}
                     value={s.note ?? ''}
                     maxLength={5000}
                     onChange={(e) =>
@@ -453,7 +454,11 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
           </ol>
           {picker ? (
             <>
-              {current && <h4>Change {current.name}</h4>}
+              {current && (
+                <h4>
+                  {tr('journey.change')} {current.name}
+                </h4>
+              )}
               <PlacePicker
                 key={picker}
                 catalog={catalog}
@@ -475,39 +480,43 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
           ) : (
             stops.length < 200 && (
               <button type="button" className="text-action" onClick={() => setPicker('new')}>
-                <Plus size={17} /> Add another place
+                <Plus size={17} /> {tr('journey.addAnotherPlace')}
               </button>
             )
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{tr(error)}</p>}
           <div className="journey-actions">
             {conflict ? (
               <button
                 className="start-primary"
                 type="button"
-                onClick={() => void reload().catch(() => setError('Could not reload. Try again.'))}
+                onClick={() => void reload().catch(() => setError('plans.couldNotReloadTryAgain'))}
               >
-                Reload journeys
+                {tr('journey.reloadJourneys')}
               </button>
             ) : (
               <button className="start-primary" type="submit">
-                {busy ? 'Saving…' : 'Save journey'}
+                {busy ? tr('plans.saving') : tr('journey.saveJourney')}
               </button>
             )}
             <button type="button" onClick={leave}>
-              Cancel
+              {tr('plans.cancel')}
             </button>
           </div>
         </fieldset>
       </form>
       {discard && (
-        <Dialog title="Discard changes" close={() => setDiscard(false)} className="journey-dialog">
-          <h2>Discard your changes?</h2>
+        <Dialog
+          title={tr('journey.discardChanges')}
+          close={() => setDiscard(false)}
+          className="journey-dialog"
+        >
+          <h2>{tr('journey.discardYourChanges')}</h2>
           <div className="journey-actions">
             <button className="start-primary" onClick={() => setDiscard(false)}>
-              Keep editing
+              {tr('journey.keepEditing')}
             </button>
-            <button onClick={close}>Discard</button>
+            <button onClick={close}>{tr('journey.discard')}</button>
           </div>
         </Dialog>
       )}

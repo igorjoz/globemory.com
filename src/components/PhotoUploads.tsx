@@ -1,3 +1,4 @@
+import { tr, type Message } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Star, X } from 'lucide-react'
 import { ApiError, userJournal } from '../data/userJournal'
@@ -6,7 +7,7 @@ import '../styles/photos.css'
 
 export type Selection = { key: string; file: File; stop: string }
 export type Upload = Selection & { cover: boolean; tripId: string; place: string }
-type Task = Upload & { progress: number; error?: string }
+type Task = Upload & { progress: number; error?: Message }
 // Serialize fallbacks to avoid holding several full-resolution HEIC buffers.
 let previews = Promise.resolve()
 function Preview({ file }: { file: File }) {
@@ -92,7 +93,7 @@ export function FileButton({ add }: { add: (files: File[]) => void }) {
         type="button"
         onClick={() => input.current?.click()}
       >
-        <ImagePlus size={16} /> Add photos
+        <ImagePlus size={16} /> {tr('upload.addPhotos')}
       </button>
     </>
   )
@@ -116,7 +117,7 @@ export function DraftPhotos({
 }) {
   const local = items.filter((item) => item.stop === stop)
   const saved = existing?.stops.find((s) => s.id === stop)?.photoIds ?? []
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   return (
     <>
       <div className="photo-grid">
@@ -124,12 +125,12 @@ export function DraftPhotos({
           <button
             type="button"
             key={id}
-            aria-label="Choose saved cover"
+            aria-label={tr('upload.chooseSavedCover')}
             aria-pressed={cover === id}
             onClick={() => choose(id)}
           >
             <img src={'/api/v1/photos/' + id + '/thumbnail'} alt="" />
-            {cover === id && <span>★ Cover</span>}
+            {cover === id && <span>{tr('photo.coverBadge')}</span>}
           </button>
         ))}
         {local.map((item) => (
@@ -138,7 +139,7 @@ export function DraftPhotos({
               <Preview file={item.file} />
               <button
                 type="button"
-                aria-label="Remove photo"
+                aria-label={tr('upload.removePhoto')}
                 onClick={() => change(items.filter((i) => i !== item))}
               >
                 <X size={15} />
@@ -150,11 +151,12 @@ export function DraftPhotos({
               aria-pressed={cover === item.key}
               onClick={() => choose(item.key)}
             >
-              <Star size={13} fill={cover === item.key ? 'currentColor' : 'none'} /> Cover
+              <Star size={13} fill={cover === item.key ? 'currentColor' : 'none'} />{' '}
+              {tr('photo.cover')}
             </button>
             {stops.length > 1 && (
               <select
-                aria-label="Move selected photo"
+                aria-label={tr('upload.moveSelectedPhoto')}
                 value={stop}
                 onChange={(e) =>
                   change(items.map((i) => (i === item ? { ...i, stop: e.target.value } : i)))
@@ -173,11 +175,11 @@ export function DraftPhotos({
       <FileButton
         add={(files) => {
           const valid = files.filter((f) => f.size > 0 && f.size <= 25 * 1024 * 1024)
-          setError(valid.length === files.length ? '' : 'Choose photos up to 25 MiB each.')
+          setError(valid.length === files.length ? '' : 'upload.choosePhotosUpTo25Mib')
           change([...items, ...valid.map((file) => ({ key: crypto.randomUUID(), file, stop }))])
         }}
       />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
     </>
   )
 }
@@ -281,12 +283,12 @@ export function usePhotoUploads(trips: UserTrip[], publish: (trip: UserTrip) => 
           update(task.key, {
             error:
               status === 413
-                ? 'Storage or size limit reached'
+                ? 'upload.storageOrSizeLimitReached'
                 : status === 415
-                  ? 'Cannot decode photo'
+                  ? 'upload.cannotDecodePhoto'
                   : status === 404
-                    ? 'Place removed'
-                    : 'Upload failed',
+                    ? 'upload.placeRemoved'
+                    : 'upload.uploadFailed',
           })
         } finally {
           active.current.delete(task.key)
@@ -302,9 +304,7 @@ export function usePhotoUploads(trips: UserTrip[], publish: (trip: UserTrip) => 
   }
   const panel = tasks.length > 0 && (
     <div className="photo-uploads">
-      <p role="status">
-        Journey saved · {total - tasks.length} of {total} photos uploaded
-      </p>
+      <p role="status">{tr('common.uploaded', { done: total - tasks.length, total })} </p>
       <progress
         max={total * 100}
         value={(total - tasks.length) * 100 + tasks.reduce((n, t) => n + t.progress, 0)}
@@ -316,12 +316,12 @@ export function usePhotoUploads(trips: UserTrip[], publish: (trip: UserTrip) => 
           </span>
           {t.error ? (
             <>
-              {t.error}{' '}
+              {tr(t.error)}{' '}
               <button onClick={() => update(t.key, { progress: 0, error: undefined })}>
-                Retry
+                {tr('upload.retry')}
               </button>
               <button
-                aria-label="Dismiss upload"
+                aria-label={tr('upload.dismissUpload')}
                 onClick={() => {
                   remove(t.key)
                   count(total - 1)
@@ -331,7 +331,7 @@ export function usePhotoUploads(trips: UserTrip[], publish: (trip: UserTrip) => 
               </button>
             </>
           ) : t.progress === 100 ? (
-            'Processing'
+            tr('upload.processing')
           ) : (
             t.progress + '%'
           )}
