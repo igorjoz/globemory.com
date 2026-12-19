@@ -4,6 +4,12 @@ Every journey leaves a trace.
 
 Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create account** opens account registration for [invited testers](docs/tester-invitation.md). Returning travelers can choose **Sign in**. Both links open the atlas when signed in. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places, notes and private photos. **Want to visit** keeps a separate country wish list.
 
+**Add photos** opens the gallery directly from the atlas. You can also drop files on the globe. Select up to 200 JPEG, HEIC, WebP or PNG files. The browser reads the camera dates and GPS coordinates, then sends coordinates and file digests to the private API to suggest places and identify duplicates. Select a thumbnail to move it, exclude it or set a cover. Choose **Edit** beside a stop to move the group. You can assign a place manually when GPS is missing.
+
+If the gallery shows a location but the photo arrives without GPS, try **Choose original from files** and select the same image from DCIM/Camera. With multiple photos, select the affected thumbnail first. **Photo information** shows the lookup result. Confirm suggested places from nearby photos or use the place search.
+
+Review each suggested journey and choose whether to create it or add to an existing one. The app uploads originals only after you confirm. Keep the tab open during upload. If you close it, select the files again to skip photos already saved on your account.
+
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
 ## Local development
@@ -109,7 +115,7 @@ The processed assets are already included. The optional commands below are for c
 
 ## Implementation
 
-React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, vector maps and photos are local. Elevations are cached on the application server. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
+React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, base map and photos are local. The server proxies and caches elevation and OpenFreeMap street tiles. See the [mobile atlas comparison](docs/screenshots/mobile-atlas/README.md) and [deployment switches](deploy/README.md). WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
 
 - [MVP roadmap (in Polish)](MVP_ROADMAP.md)
 - [Implementation plan](IMPLEMENTATION_PLAN.md)

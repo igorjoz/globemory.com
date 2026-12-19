@@ -108,3 +108,28 @@ For a consistent backup, stop writes by stopping the API, back up PostgreSQL and
 During rollback restore the previous frontend first. Keep the current schema, volume and cleanup records intact. If reverting the API too, suspend journey edits until photo processing is available again. Never remove the photos volume during rollback.
 
 On test accounts, select multiple images on iOS Safari and Android Chrome, interrupt one request, retry it, and verify a single copy on desktop. Check cover changes, the no-WebGL list, account switching and deletion. Record time from login to the first saved journey with a viewable picture. Use a two-minute target.
+
+### Gallery import (stage 5.1)
+
+Follow the release procedure above. Back up PostgreSQL and validate the archive with `pg_restore --list`. Apply `0006_nearby_places` before starting the updated API. It adds a PostgreSQL GiST index over the existing GeoNames points. No catalog reload or photo conversion is required. Check that the catalog contains the Milan, Como and Bellagio entries. A rollback can keep the index while restoring the previous API image and frontend symlink.
+
+Both `POST /api/v1/places/reverse` and `POST /api/v1/photos/check-duplicates` require a session and same-origin requests. Keep coordinates, digests and request bodies out of logs. Serve the app over HTTPS for Web Crypto. The browser reads up to 200 files per selection, sends coordinates in batches of 100 and checks account usage before saving. Existing photo quotas still apply. Unsaved selections live in the current tab only.
+
+Verify a dated GPS selection, adding a new stop to an existing trip, duplicate suppression and manual placement on a tester account. Confirm that cancelling before save creates no trips or uploads. Monitor API errors, catalog query latency, available storage and the photo queue during rollout.
+
+## Stage 5.3
+
+No database migration is needed. Take a consistent encrypted database and photos backup as described above. Deploy the API first. PUT requests must list exactly the intentionally deleted stop IDs in `removedStopIds`. Omission means no removals. A mismatch returns HTTP 409 with `STOP_REMOVAL_NOT_CONFIRMED` and rolls back the edit. Older tabs must reload to delete a stop. Keep this API protection in place for a frontend rollback.
+
+## Mobile atlas and street tiles
+
+The private atlas reads `/api/v1/map/config` on mount. Both features default to enabled. To turn off either one persistently, set `MOBILE_ATLAS=false` or `STREET_MAP=false` in /etc/globemory/api.env and recreate only the API. Remove the override and repeat to enable it again.
+
+```sh
+docker compose --env-file /etc/globemory/api.env -f deploy/compose.yaml up -d --wait --no-deps --no-build api
+curl -fsS https://globemory.com/api/v1/map/config
+```
+
+Reload the atlas to pick up the flags. Disabling street tiles also removes the API tile route. This release needs no schema migration. For a full rollback restore the previous RELEASE and static symlink recorded in /var/www/globemory/previous-mobile-20261219-54a and recreate the API as above.
+
+The server fetches OpenFreeMap vector tiles at zoom levels 6–14. The provider sees the requested area and server IP. Client cookies and IP headers stay at Globemory. The API caches eligible tiles under /app/terrain/streets for up to 24 hours with a 2 GiB budget. Test the proxy with `curl -fsS -o /dev/null https://globemory.com/api/v1/map/tiles/11/1130/654.pbf`. On upstream errors the local base map remains available.
