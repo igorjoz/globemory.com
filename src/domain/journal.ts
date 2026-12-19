@@ -31,8 +31,8 @@ export interface PlaceMatch extends StopInput {
 }
 export interface TripInput {
   coverPhotoId?: string
-  title: string
-  startDate: string
+  title?: string
+  startDate?: string
   endDate?: string
   type?: TravelType
   stops: StopInput[]
@@ -48,8 +48,8 @@ export interface UserTrip {
   coverPhotoId?: string
   version: string
   id: string
-  title: string
-  startDate: string
+  title?: string
+  startDate?: string
   endDate?: string
   type?: TravelType
   stops: {

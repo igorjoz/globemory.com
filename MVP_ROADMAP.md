@@ -85,7 +85,7 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 [Edytor na telefonie](docs/screenshots/journey-editor/390x844.jpg) i [widok trasy na komputerze](docs/screenshots/journey/1440x900.jpg) działają w prywatnym atlasie. Przełącznik „Visited” i „Want to visit” rozdziela odbyte wizyty od planów.
 
-- [x] Udostępnić formularz z nazwą, datą rozpoczęcia i co najmniej jednym miejscem. Data zakończenia, typ wyjazdu i notatki przy przystankach są opcjonalne.
+- [x] Wymagać jedynie co najmniej jednego miejsca. Nazwa, obie daty, typ wyjazdu i notatki są opcjonalne. Podróż bez nazwy wyświetlać pod nazwą pierwszego miejsca.
 - [x] Wyszukiwać miejscowości z regionem i krajem we własnej kopii GeoNames. Pozwolić wpisać nazwę, kraj i współrzędne ręcznie.
 - [x] Dodać podróż z poziomu kraju, zmieniać kolejność przystanków, edytować wyjazd i usuwać go po potwierdzeniu. Pokazywać na globusie ponumerowane miejsca i linię poglądową bez dystansu i przewyższenia.
 - [x] Przy oddalaniu globusa ukrywać numery i podpisy przystanków, zostawiając [małe punkty](docs/screenshots/journey/zoom-out.png). Po przybliżeniu przywracać numery tam, gdzie jest dość miejsca.

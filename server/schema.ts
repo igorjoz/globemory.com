@@ -143,8 +143,8 @@ export const trips = pgTable(
     requestKey: uuid('request_key'),
     requestHash: text('request_hash'),
     coverPhotoId: uuid('cover_photo_id'),
-    title: text('title').notNull(),
-    startDate: date('start_date').notNull(),
+    title: text('title'),
+    startDate: date('start_date'),
     endDate: date('end_date'),
     type: text('type', {
       enum: ['City break', 'Trekking', 'Mountains', 'Cycling', 'Road trip', 'Holiday'],

@@ -2,6 +2,7 @@ import { compareCountries, countryName } from '../i18n'
 import type { UserTrip, VisitedCountry } from './journal'
 import type { Country } from './model'
 import { visitColor, yearOf } from './history'
+import { journeyDate } from './journeys'
 import { normalized } from './signature'
 
 export type Mark = Pick<VisitedCountry, 'country' | 'years'>
@@ -32,7 +33,8 @@ export function countryView(
   }
   for (const mark of marks) add(mark.country, mark.years)
   for (const trip of trips) {
-    for (const stop of trip.stops) add(stop.place.country, [yearOf(trip.startDate)])
+    const date = journeyDate(trip)
+    for (const stop of trip.stops) add(stop.place.country, date ? [yearOf(date)] : [])
   }
   const years = [...new Set([...visits.values()].flatMap((v) => [...v.years]))].sort(
     (a, b) => a - b,
@@ -59,6 +61,6 @@ export function countryView(
     year,
     colors,
     continents: continents.size,
-    trips: year ? trips.filter((t) => yearOf(t.startDate) === year) : trips,
+    trips: year ? trips.filter((t) => Number(journeyDate(t)?.slice(0, 4)) === year) : trips,
   }
 }

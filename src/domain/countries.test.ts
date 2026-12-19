@@ -46,3 +46,12 @@ describe('country atlas', () => {
     expect(countryView(marks, [trip], 2025).continents).toBe(1)
   })
 })
+
+it('includes undated journeys in the atlas but excludes them from year filters', () => {
+  const undated = { stops: trip.stops, id: trip.id, version: trip.version }
+  const view = countryView([], [undated])
+  expect(view.years).toEqual([])
+  expect(view.colors.get('ITA')).toBe(unknownColor)
+  expect(view.trips).toEqual([undated])
+  expect(countryView(marks, [undated], 2024).trips).toEqual([])
+})
