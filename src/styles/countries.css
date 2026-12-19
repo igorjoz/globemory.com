@@ -1,0 +1,380 @@
+.country-panel {
+  width: min(100%, 520px);
+  text-align: left;
+  min-width: 0;
+  margin-block: 12px;
+}
+.start-copy:has(.country-panel) {
+  min-width: 0;
+}
+.country-panel .atlas-owner {
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.country-title,
+.country-stats,
+.country-stats span,
+.country-search,
+.country-list button,
+.country-panel .start-choices,
+.year-chips,
+.year-chips div,
+.visit-years form,
+.country-back,
+.country-remove,
+.country-legend,
+.country-legend span,
+.country-tabs,
+.country-timeline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.country-title h1 {
+  font-size: clamp(34px, 4vw, 70px);
+  margin-right: auto;
+  outline: none;
+}
+.marking .country-title h1 {
+  font-size: clamp(30px, 3.35vw, 58px);
+}
+.country-title .start-primary,
+.visit-years .start-primary {
+  padding: 0 20px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.fold-countries {
+  display: none;
+}
+.country-stats {
+  gap: clamp(14px, 2vw, 32px);
+  font-size: clamp(12px, 1vw, 16px);
+  margin: 14px 0;
+}
+.country-stats strong {
+  font: 480 clamp(26px, 2.4vw, 44px)/1.2 var(--serif);
+  color: var(--accent);
+}
+.country-stats span {
+  gap: 7px;
+  line-height: 1.2;
+}
+.country-panel .start-choices {
+  max-width: none;
+  flex-wrap: wrap;
+  min-width: auto;
+  margin-top: 18px;
+}
+.country-panel .start-choices button {
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 28px;
+  font-size: 14px;
+  min-height: 46px;
+}
+.country-panel .start-choices svg:first-child {
+  width: 18px;
+  height: 18px;
+}
+.country-panel .start-choices svg:last-child {
+  display: none;
+}
+.country-panel .start-choices button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.country-panel .start-choices button:first-child svg {
+  color: inherit;
+}
+.country-panel .start-choices button:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.country-panel .start-choices button:hover svg {
+  color: inherit;
+}
+.country-search,
+.visit-years input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.country-search input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+.country-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.country-search:focus-within,
+.visit-years input:focus {
+  outline: 2px solid var(--accent);
+}
+.country-search button {
+  padding: 10px;
+}
+.mark-status,
+.country-tabs span,
+.country-list small,
+.country-legend,
+.visit-years p,
+.year-chips > span {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+}
+.mark-status {
+  min-height: 24px;
+  margin: -4px 0 12px;
+}
+.country-panel [role='alert'] {
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.country-panel [role='alert'] button {
+  text-decoration: underline;
+}
+.country-tabs,
+.country-timeline {
+  overflow: auto;
+  padding: 6px 3px;
+  gap: 4px;
+}
+.country-tabs button,
+.country-timeline button,
+.year-chips div {
+  padding: 0 14px;
+  min-height: 38px;
+  border-radius: 26px;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.country-tabs button[aria-pressed='true'],
+.country-timeline button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.country-tabs span {
+  margin-left: auto;
+}
+.country-list {
+  overflow: auto;
+  height: clamp(180px, 40svh, 510px);
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.country-list li + li {
+  border-top: 1px solid var(--line);
+}
+.country-list button {
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 8px;
+  text-align: left;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.country-list button:hover,
+.country-tabs button[aria-pressed='false']:hover,
+.country-timeline button[aria-pressed='false']:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.country-list button:focus-visible {
+  outline-offset: -3px;
+}
+.country-list small {
+  margin-left: auto;
+  max-width: 45%;
+  text-align: right;
+}
+.country-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ink) 36%, transparent);
+}
+.country-list [aria-pressed='true'] .country-tick {
+  background: var(--ink);
+  color: var(--paper);
+}
+.country-trip,
+.no-countries {
+  padding: 14px 8px;
+}
+.country-trip small {
+  display: block;
+  text-align: left;
+  max-width: none;
+}
+.summary-list {
+  height: auto;
+  max-height: 30svh;
+}
+.country-legend {
+  gap: 18px;
+  font-size: 12px;
+  margin: 10px 0 18px;
+}
+.country-legend span {
+  gap: 6px;
+}
+.country-legend i,
+.country-list i {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.country-legend .memory-scale {
+  background: linear-gradient(to right, #226055, #b6c8ad);
+  width: 48px;
+  border-radius: 3px;
+}
+.visit-years {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  min-height: clamp(250px, 46svh, 500px);
+}
+.country-back,
+.country-remove {
+  min-height: 44px;
+  font-size: 14px;
+}
+.country-back:hover,
+.country-remove:hover {
+  text-decoration: underline;
+}
+.visit-years h2 {
+  margin: 12px 0 22px;
+}
+.year-chips {
+  flex-wrap: wrap;
+  margin: 10px 0 20px;
+  max-height: 18svh;
+  overflow: auto;
+}
+.year-chips div {
+  padding: 0 5px 0 12px;
+  background: var(--surface);
+  gap: 0;
+}
+.year-chips button {
+  min-height: 42px;
+  padding: 0 8px;
+}
+.year-chips button:hover {
+  color: var(--accent);
+}
+.visit-years input {
+  width: 105px;
+  min-width: 60px;
+  font-size: 16px;
+}
+.visit-years form {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.country-remove {
+  margin-top: 24px;
+  color: var(--accent);
+}
+.start-spread:has(.marking) .drag-note {
+  display: none;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 540px) {
+  .start-spread:has(.country-panel) {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .start-copy:has(.country-panel) {
+    width: 100%;
+    padding-inline: 5vw;
+  }
+  .country-panel {
+    margin: 0 auto;
+  }
+  .start-spread:has(.country-panel) .start-map {
+    height: min(33svh, 76vw);
+    min-height: 140px;
+  }
+  .start-spread:has(.marking) .start-map {
+    height: min(29svh, 70vw);
+  }
+  .start-spread:has(.marking.folded) .start-map {
+    height: min(61svh, 98vw);
+  }
+  .start-spread:not(:has(.start-fallback))
+    .country-panel.folded
+    :is(.country-picker, .visit-years) {
+    display: none;
+  }
+  .fold-countries {
+    display: grid;
+  }
+  .country-title {
+    gap: 6px;
+  }
+  .marking .country-title h1 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+  .country-title .start-primary {
+    padding: 0 14px;
+  }
+  .country-stats {
+    margin: 9px 0;
+    font-size: 12px;
+  }
+  .mark-status {
+    margin: 0 0 6px;
+    font-size: 12px;
+  }
+  .country-search input {
+    font-size: 16px;
+  }
+  .country-list {
+    height: max(165px, calc(71svh - var(--header) - 255px));
+  }
+  .summary-list {
+    height: auto;
+    max-height: 22svh;
+  }
+  .country-panel .start-choices button {
+    padding: 10px 12px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .country-panel .start-choices {
+    gap: 7px;
+  }
+  .country-legend {
+    margin: 6px 0 12px;
+  }
+  .start-spread:has(.start-fallback):has(.marking) .start-map {
+    height: 17svh;
+    min-height: 92px;
+  }
+  .start-spread:has(.start-fallback) .fold-countries {
+    display: none;
+  }
+  .start-spread:has(.start-fallback) .country-list:not(.summary-list) {
+    height: max(180px, calc(83svh - var(--header) - 255px));
+  }
+  .start-spread:has(.start-fallback) .start-fallback {
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .country-panel .start-choices svg:first-child {
+    display: none;
+  }
+}

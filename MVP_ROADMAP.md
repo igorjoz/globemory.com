@@ -7,11 +7,15 @@
 ## Plan prac
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
-- [ ] **2. Konta i zapis** — wdrożone na globemory.com. Pozostał odbiór z rzeczywistą pocztą i telefonem.
-- [ ] **3. Odwiedzone kraje** — pokolorować swój globus w kilkanaście kliknięć.
-- [ ] **4. Podróże i miejsca** — zapisać i edytować wyjazd bez zdjęć.
+  - [x] **1.1. Topografia atlasu** — pokazać szczegółową rzeźbę terenu, granice i wody od z4 oraz poziomice od z8. [Porównania siedmiu regionów](docs/screenshots/topography/README.md).
+- [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
+  - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
+  - [x] **2.2. Rejestracja i logowanie** — ułatwić założenie konta z zaproszenia i powrót do własnego atlasu.
+- [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
+- [x] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
+- [x] **6.1. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
 - [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
 
 Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
@@ -36,33 +40,75 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Sprawdzić izolację dwóch kont przez API i widoczność podróży w dwóch sesjach przeglądarki. Rozszerzać testy przy każdej nowej operacji na danych.
 - [x] Wdrożyć frontend, API i PostgreSQL na globemory.com. Sprawdzić przez HTTPS działanie demo i ochronę prywatnych danych.
 - [x] Skonfigurować [SMTP i listę testerów](deploy/README.md#private-configuration). Potwierdzić połączenie TLS i logowanie do Titan z działającego kontenera API.
-- [ ] Potwierdzić dostarczenie wiadomości aktywacyjnej i linku do resetu hasła na skrzynkę testera.
-- [ ] Przeprowadzić [próbę na komputerze i fizycznym telefonie](ARCHITECTURE.md#two-device-check) na globemory.com.
+- [x] Sprawdzić na globemory.com rejestrację, aktywację konta, logowanie i reset hasła na komputerze i telefonie.
 
-**Warunek ukończenia** — użytkownik widzi ten sam testowy wpis na komputerze i telefonie po ponownym zalogowaniu. Drugi użytkownik nie może go odczytać, zmienić ani usunąć, również przez bezpośrednie wywołanie API.
+**Warunek ukończenia** — użytkownik może założyć konto, zalogować się i odzyskać dostęp. API trwale zapisuje wpisy i uniemożliwia innym użytkownikom ich odczyt, zmianę oraz usunięcie.
+
+### Etap 2.1. Wiadomości i aktywacja jednym kliknięciem
+
+- [x] Przygotować w stylu Signature Atlas wersje HTML i tekstowe wiadomości o [aktywacji konta](docs/screenshots/mail/verify-email-390.png) i [zmianie hasła](docs/screenshots/mail/reset-password-390.png).
+- [x] Po kliknięciu linku automatycznie potwierdzić adres i otworzyć logowanie bez dodatkowego przycisku i bez tworzenia sesji.
+- [x] Pokazać adres odbiorcy, możliwość jego poprawienia i odliczanie do ponownej wysyłki. Dodać podgląd hasła i sprawdzanie zgodności obu pól przy resecie.
+- [x] Sprawdzić w Mailpit i Playwright treść wiadomości, aktywację, ponowne otwarcie linku, błąd sieci i reset hasła.
+- [x] Potwierdzić odbiór obu nowych wiadomości, aktywację konta i odzyskanie dostępu przez reset hasła na globemory.com.
+
+### Etap 2.2. Rejestracja i logowanie
+
+Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atlasu. Zachować styl Signature Atlas oraz adresy `/register` i `/login`.
+
+- [x] **[Zaproszenie](docs/tester-invitation.md).** Wyjaśnić, że zaproszona osoba musi założyć konto przy użyciu adresu, na który otrzymała wiadomość. Przycisk „Create my account” powinien prowadzić do `/register`.
+- [x] **Strona główna i demo.** Zastąpić „Create my globe” przyciskiem „Create account”. Obok udostępnić link „Already have an account? Sign in”.
+- [x] **Formularze.** Nad polami umieścić przełącznik „Sign in” / „Create account” z wyraźnie zaznaczoną aktywną opcją. Przy zmianie formularza zachować adres e-mail i wyczyścić hasło.
+- [x] **Treść.** Przy rejestracji pokazać „Create your account”, wskazówkę o adresie z zaproszenia i pole „Create password”. Przy logowaniu użyć „Sign in” i „Password” oraz umieścić „Forgot password?” przy polu hasła.
+- [x] **Pomyłki.** Po nieudanym logowaniu podpowiedzieć nowym osobom, jak założyć konto. Po próbie rejestracji wskazać też możliwość logowania i resetu hasła. Nie obiecywać wysyłki linku, jeśli wiadomość mogła nie zostać wysłana. Komunikaty nie powinny ujawniać, czy dany adres ma konto.
+- [x] **Weryfikacja lokalna.** W Playwright na komputerze i w emulacji telefonu sprawdzić rejestrację z zaproszenia, aktywację, ponowne logowanie i zmianę formularza po pomyłce. W Playwright uwzględnić też próbę ponownej rejestracji istniejącego konta.
+
+**Warunek ukończenia** — zaproszona osoba samodzielnie zakłada konto, potwierdza adres i otwiera atlas. Po wylogowaniu potrafi wrócić do atlasu. Jeśli wybierze niewłaściwy formularz, może go zmienić bez ponownego wpisywania adresu.
+
+**Do decyzji po próbie** — jeśli ponowne wpisywanie hasła po aktywacji utrudnia dostęp, ocenić automatyczne logowanie po potwierdzeniu adresu. Uwzględnić otwarcie linku na innym urządzeniu i przez skaner poczty.
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
-- Umożliwić wybór wielu krajów z wyszukiwanej listy oraz bezpośrednio na globusie. Rok wizyty jest opcjonalny.
-- Po zapisaniu od razu odświeżyć kolory i liczniki krajów oraz kontynentów. Umożliwić poprawienie roku i cofnięcie oznaczenia.
-- Pokazywać wpisy bez daty w widoku całej historii. Na osi czasu umieszczać tylko wpisy ze znanym rokiem. Nie przypisywać fikcyjnych dat ani zdjęć.
+[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. W etapie 4 podgląd „Dodaj podróż” zastępuje edytor.
+
+- [x] Udostępnić tryb „Mark countries” z wyszukiwaniem po nazwie i kodzie, wyborem na globusie i automatycznym zapisem.
+- [x] Pozwolić dodać, poprawić i usunąć wiele lat wizyt. Usunięcie ostatniego roku pozostawia kraj oznaczony. Cofnięcie ręcznego oznaczenia zachowuje podróże.
+- [x] Aktualizować kolory i liczniki po każdej zmianie. Każdy kraj liczyć raz, uwzględniając również przystanki podróży.
+- [x] Pokazać całą historię oraz wybrane lata. Kolor zielony zależy od ostatniej znanej wizyty, a bursztynowy oznacza brak roku. Nie tworzyć fikcyjnych dat ani zdjęć.
+- [x] Sprawdzić w Playwright zapis, odświeżenie, dwie sesje, konflikt zmian, ponowienie zapisu oraz pełną obsługę listy bez WebGL.
+- [x] Wdrożyć migrację, API i frontend na globemory.com. Sprawdzić dostępność aplikacji oraz ochronę prywatnych danych przez HTTPS.
+- [x] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-check) na koncie testowym na globemory.com z fizycznym telefonem i zmierzyć czas zaznaczenia pięciu krajów.
 
 **Warunek ukończenia** — użytkownik zaznacza pięć krajów, podaje rok dla dwóch, odświeża stronę i nadal widzi pięć krajów. Po wybraniu konkretnego roku widzi wyłącznie pasujące wizyty. Całą operację może wykonać także bez WebGL.
 
-## Etap 4. Tworzenie i edycja podróży
+## Etap 4. Podróże i miejsca
 
-- Dodać formularz z nazwą, datą rozpoczęcia i co najmniej jednym miejscem. Data zakończenia, kolejne przystanki, typ wyjazdu i notatki są opcjonalne.
-- Wyszukiwać miejscowości z podpowiedzią kraju, zapisywać współrzędne i pozwolić zmieniać kolejność przystanków. Łączyć je na globusie linią poglądową. Pominąć dystans i przewyższenie przy braku rzeczywistego śladu.
-- Pozwolić dodać podróż z poziomu oznaczonego kraju, edytować ją i usunąć po potwierdzeniu. Liczyć każdy kraj raz, niezależnie od liczby wyjazdów i ręcznych oznaczeń.
+[Edytor na telefonie](docs/screenshots/journey-editor/390x844.jpg) i [widok trasy na komputerze](docs/screenshots/journey/1440x900.jpg) działają w prywatnym atlasie. Przełącznik „Visited” i „Want to visit” rozdziela odbyte wizyty od planów.
+
+- [x] Wymagać jedynie co najmniej jednego miejsca. Nazwa, obie daty, typ wyjazdu i notatki są opcjonalne. Podróż bez nazwy wyświetlać pod nazwą pierwszego miejsca.
+- [x] Wyszukiwać miejscowości z regionem i krajem we własnej kopii GeoNames. Pozwolić wpisać nazwę, kraj i współrzędne ręcznie.
+- [x] Dodać podróż z poziomu kraju, zmieniać kolejność przystanków, edytować wyjazd i usuwać go po potwierdzeniu. Pokazywać na globusie ponumerowane miejsca i linię poglądową bez dystansu i przewyższenia.
+- [x] Przy oddalaniu globusa ukrywać numery i podpisy przystanków, zostawiając [małe punkty](docs/screenshots/journey/zoom-out.png). Po przybliżeniu przywracać numery tam, gdzie jest dość miejsca.
+- [x] Liczyć każdy kraj i każde miejsce raz w wybranym okresie, również przy kolejnych wizytach i ręcznych oznaczeniach.
+- [x] Pokazać osobny globus i listę planowanych krajów z notatkami. Po wizycie przenieść plan do „Completed”, zachować notatkę i umożliwić ponowne otwarcie.
+- [x] Sprawdzić w Playwright zapis bez zdjęć, edycję, konflikt dwóch sesji, utratę odpowiedzi, powtórne wizyty i obsługę bez WebGL.
+- [x] Wdrożyć migrację, katalog, API i frontend na globemory.com i sprawdzić prywatne endpointy przez HTTPS.
+- [x] Potwierdzić [scenariusz na dwóch urządzeniach](ARCHITECTURE.md#two-device-journey-check) na koncie testowym, w tym edycję na fizycznym telefonie i zachowanie ręcznego oznaczenia Włoch po usunięciu podróży na komputerze.
+
+**Weryfikacja** — podczas próby na globemory.com wyszukiwarka znalazła wszystkie trzy miejscowości. Dla zapytania „Mediolan” wyświetliła „Milan”, czyli nazwę z katalogu. Test na telefonie i komputerze potwierdził poprawność liczników i zapis zmian kolejności przystanków oraz notatki. Po usunięciu podróży na komputerze Włochy pozostały oznaczone.
 
 **Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. W statystykach widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
 
 ## Etap 5. Własne zdjęcia na globusie
 
-- Umożliwić wybór kilku zdjęć z telefonu lub komputera, przypisanie do przystanku, wybór okładki i usuwanie fotografii.
-- Wprowadzić prywatny magazyn plików, limity rozmiaru i liczby zdjęć, walidację, obrót zgodnie z orientacją zdjęcia oraz generowanie miniatur. Usunąć zbędne metadane z wersji wyświetlanych w aplikacji.
-- Pokazać postęp przesyłania i pozwolić ponowić wysyłkę pojedynczego pliku. Zachować zapisany wyjazd po przerwaniu połączenia.
-- Po zapisie skierować globus na odwiedzone miejsce i pokazać okładkę. Po usunięciu ostatniego zdjęcia zachować podróż z prostym znacznikiem.
+[Podgląd na telefonie](docs/screenshots/photos/390x844.png) pokazuje okładkę podróży przy wybranym przystanku. [Instrukcja wdrożenia](deploy/README.md#private-journey-photos) opisuje wolumen, limity, kopie i przywracanie poprzedniej wersji.
+
+- [x] Wybór wielu zdjęć JPEG, PNG, WebP i HEIC, przypisanie do przystanku, jedna okładka na podróż, zmiana miejsca i usuwanie.
+- [x] Prywatne oryginały, walidacja i limity, uwzględnienie orientacji oraz dwie wersje WebP bez EXIF.
+- [x] Zapis podróży przed wysyłką, postęp i ponowienie pojedynczego pliku po utracie połączenia.
+- [x] Kadrowanie globusa na przystanku z okładką, powrót do zwykłych znaczników po usunięciu zdjęć oraz galeria dostępna bez WebGL.
+- [x] Sprawdzenie izolacji kont, dwóch sesji, utraty odpowiedzi, wznowienia przetwarzania po restarcie i usuwania plików w środowisku testowym.
+- [ ] Potwierdzić na fizycznym iPhonie i Androidzie wybór zdjęć z biblioteki, odczyt na komputerze i czas do pierwszego zapisu.
 
 **Warunek ukończenia** — zdjęcia przesłane z telefonu otwierają się na komputerze. Przerwanie i ponowienie wysyłki nie tworzy duplikatów. Drugie konto nie ma dostępu do plików ani miniatur.
 
@@ -74,12 +120,21 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 
 **Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka, album i statystyki pokazują spójne dane.
 
+## Etap 6.1. Lokalizacja PL/EN
+
+- [x] Wybrać pierwszy obsługiwany język przeglądarki. Jeśli żaden nie pasuje, użyć angielskiego.
+- [x] Udostępnić tryb automatyczny, polski i angielski na stronie głównej, ekranach konta, w prywatnym atlasie oraz ustawieniach demo. Zapamiętać wybór w przeglądarce.
+- [x] Przetłumaczyć interfejs, nazwy krajów, 18 historii demo, e-maile i wzór zaproszenia. Zachować oryginalną treść prywatnych wpisów oraz nazwy miejscowości z katalogu.
+- [x] Dopasować daty, liczby i odmianę słów. Wyszukiwać kraje po nazwach polskich, angielskich i kodach, również bez znaków diakrytycznych.
+
+**Warunek ukończenia** — użytkownik może po polsku założyć konto, potwierdzić adres, zapisać podróż ze zdjęciem i odzyskać hasło. Zmiana języka zachowuje otwarty widok i wpisane dane. Design Lab i pozostałe prototypy działają po angielsku.
+
 ## Etap 7. Wdrożenie i zamknięta beta
 
 1. **Próba na środowisku testowym.** Uruchomić testy interfejsu i API oraz sprawdzić pełną ścieżkę na fizycznym iPhonie i telefonie z Androidem. Przetestować wolne połączenie, ponowienie wysyłki, brak WebGL i zmianę konta.
 2. **Ochrona danych.** Przygotować informację o prywatności, usuwanie konta wraz z plikami, kopie bazy i zdjęć. Przećwiczyć odtworzenie przykładowego atlasu z kopii.
 3. **Wdrożenie produkcyjne.** Rozszerzyć [obecną procedurę publikacji](deploy/README.md) o API, migracje bazy i kolejkę przetwarzania zdjęć. Sprawdzić możliwość powrotu do poprzedniej wersji bez utraty nowych wpisów. Monitorować błędy zapisu i przesyłania.
-4. **Próba z pięcioma osobami.** Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
+4. **Próba z pięcioma osobami.** Zacząć od samego zaproszenia i obserwować, jak uczestnicy docierają do atlasu bez podpowiedzi (etap 2.2). Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
 5. **Otwarcie bety dla 30–50 osób.** Rozszerzyć grupę po udanej próbie. Wstrzymać kolejne zaproszenia w razie utraty danych lub dostępu do cudzych wspomnień.
 
 **MVP jest gotowe**, gdy obie ścieżki działają na produkcji, użytkownicy mogą wrócić do własnych danych na innym urządzeniu, a zespół potrafi odtworzyć atlas z kopii. Uczestnicy mają dostęp do usuwania konta i zgłaszania problemów.
@@ -87,6 +142,8 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 ### Jak ocenimy betę
 
 Poniższe wartości to hipotezy do sprawdzenia. Dla małej grupy zapiszmy też liczbę osób i powody rezygnacji. Do pomiaru wystarczą identyfikator testowy, rodzaj zdarzenia i czas. Pomijamy treść wspomnień, nazwy miejsc i zdjęcia.
+
+Dla etapu 2.2 zanotować, ile zaproszonych osób najpierw próbuje się zalogować, ile zmienia formularz po nieudanej próbie i ile samodzielnie otwiera atlas. Porównać wyniki kolejnych grup, podając też liczebność każdej grupy. W pierwszej próbie zakładamy, że co najmniej 4 z 5 osób od razu wybiorą właściwy formularz, a wszystkie samodzielnie otworzą atlas.
 
 | Pytanie | Proponowany cel |
 | --- | --- |
@@ -104,8 +161,11 @@ Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na z
 | Wysoki | Import zdjęć z EXIF | Zaproponować daty i przystanki na podstawie wybranych zdjęć. Przed zapisem użytkownik sprawdza i poprawia propozycje |
 | Wysoki | Udostępnianie jednej podróży | Link do podglądu bez konta, wybór widocznych zdjęć i miejsc, możliwość wyłączenia linku |
 | Wysoki | Eksport własnego archiwum | Pobranie zdjęć i dziennika z datami, opisami i współrzędnymi w jednym archiwum |
+| Średni | Wspólny formularz z adresem e-mail | Po potwierdzeniu dostępu do skrzynki skierować użytkownika do logowania lub rejestracji, bez wcześniejszego ujawniania istnienia konta |
+| Średni | Logowanie linkiem bez hasła | Przy pierwszym użyciu linku z wiadomości utworzyć konto, przy kolejnych logować do atlasu. Sprawdzić czas dostarczania wiadomości i obsługę wygasłych linków |
 | Średni | Logowanie przez Google lub Apple | Skrócić rejestrację i umożliwić powiązanie z istniejącym kontem |
 | Średni | Rocznice podróży | Opcjonalne przypomnienie ze zdjęciem i odnośnikiem do wspomnienia |
+| Średni | Planowanie podróży | Zapisać przyszły wyjazd z opisem, proponowanymi datami i uporządkowanymi miejscami. Po powrocie przekształcić plan w odbytą podróż |
 | Średni | Import GPX | Pokazać zarejestrowany ślad, dystans i profil wysokości dla wycieczek pieszych lub rowerowych |
 | Średni | Film z podróży | Wyeksportować odtwarzanie trasy z wybranymi zdjęciami do krótkiego wideo |
 | Późniejszy | Wspólny album | Zaprosić współpodróżnika do dodawania zdjęć i notatek do wybranego wyjazdu |

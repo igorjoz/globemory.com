@@ -1,3 +1,4 @@
+import { tr, label, countryName, compareCountries } from '../i18n'
 import type { PrototypeTheme, Trip, ReplayScope, Country, Photo } from './model'
 import { anniversary, countryHistory } from './atlas'
 import { formatDate } from './history'
@@ -32,10 +33,10 @@ export function dailyMemory(trips: Trip[], now = new Date()) {
   if (memory)
     return {
       photo: memory.entry.photo,
-      label: memory.delta === 0 ? 'On this day' : 'Around this day',
+      label: memory.delta === 0 ? tr('atlas.onThisDay') : tr('atlas.aroundThisDay'),
     }
   const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
-  return { photo: trips[day % trips.length]?.cover, label: 'Memory of the day' }
+  return { photo: trips[day % trips.length]?.cover, label: tr('atlas.memoryOfTheDay') }
 }
 
 export function surprise(trips: Trip[], current?: string, random = Math.random) {
@@ -43,7 +44,7 @@ export function surprise(trips: Trip[], current?: string, random = Math.random) 
   return pool[Math.floor(random() * pool.length)] ?? trips[0]
 }
 
-function normalized(text: string) {
+export function normalized(text: string) {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -60,14 +61,33 @@ export function searchJournal(trips: Trip[], query: string) {
   for (const trip of trips)
     for (const { place, photo, note, date } of trip.entries) {
       const { country } = place
-      if (matches(country.name, country.code, country.continent))
+      if (
+        matches(
+          country.name,
+          countryName(country, 'pl'),
+          country.code,
+          country.continent,
+          label(country.continent),
+        )
+      )
         countries.set(country.code, country)
-      if (matches(place.name, country.name, note, date, formatDate(date))) places.push(photo)
+      if (
+        matches(place.name, countryName(country, 'pl'), country.name, note, date, formatDate(date))
+      )
+        places.push(photo)
     }
   const journeys = trips.filter((t) =>
-    matches(t.title, t.description, t.type, t.startDate, formatDate(t.startDate), t.reflection),
+    matches(
+      t.title,
+      t.description,
+      t.type,
+      label(t.type),
+      t.startDate,
+      formatDate(t.startDate),
+      t.reflection,
+    ),
   )
-  return { countries: [...countries.values()], journeys, places }
+  return { countries: [...countries.values()].sort(compareCountries), journeys, places }
 }
 
 export function replayFrames(trips: Trip[], scope: ReplayScope): Trip[] {

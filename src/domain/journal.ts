@@ -6,32 +6,92 @@ export interface JournalRepository<T = Trip> {
 
 export interface VisitedCountry {
   country: Country
-  year?: number
+  years: number[]
+  version: string
 }
 
-export interface UserTrip {
-  id: string
-  title: string
-  startDate: string
+export interface CountryPlan {
+  code: string
+  note: string
+  completedAt: string | null
+  version: string
+}
+
+export interface StopInput {
+  id?: string
+  geonameId?: number
+  name: string
+  countryCode: string
+  position: Place['position']
+  note?: string
+}
+export interface PlaceMatch extends StopInput {
+  geonameId: number
+  region: string
+}
+export interface TripInput {
+  coverPhotoId?: string
+  title?: string
+  startDate?: string
   endDate?: string
   type?: TravelType
-  stops: { id: string; place: Place; note?: string; photoIds: string[] }[]
+  stops: StopInput[]
+}
+
+export interface UserPhoto {
+  id: string
+  status: 'pending' | 'processing' | 'ready' | 'failed'
+  width: number | null
+  height: number | null
+}
+export interface UserTrip {
+  coverPhotoId?: string
+  version: string
+  id: string
+  title?: string
+  startDate?: string
+  endDate?: string
+  type?: TravelType
+  stops: {
+    id: string
+    geonameId?: number
+    place: Place
+    note?: string
+    photoIds: string[]
+    photos?: UserPhoto[]
+  }[]
 }
 
 export interface UserJournalRepository extends JournalRepository<UserTrip> {
+  getTrip(id: string): Promise<UserTrip>
+  photo(id: string): Promise<UserPhoto>
+  setCover(trip: UserTrip, photoId: string): Promise<void>
+  movePhoto(trip: UserTrip, id: string, stopId: string): Promise<void>
+  removePhoto(trip: UserTrip, id: string): Promise<void>
+  searchPlaces(query: string, country?: string): Promise<PlaceMatch[]>
+  createTrip(input: TripInput, key: string): Promise<UserTrip>
+  updateTrip(trip: UserTrip, input: TripInput): Promise<UserTrip>
+  removeTrip(trip: UserTrip): Promise<void>
+  listPlans(): Promise<CountryPlan[]>
+  savePlan(code: string, note: string, version?: string): Promise<CountryPlan>
+  removePlan(plan: CountryPlan): Promise<void>
   listVisitedCountries(): Promise<VisitedCountry[]>
+  listCountries(): Promise<Country[]>
+  saveMark(code: string, years: number[], version?: string): Promise<VisitedCountry>
+  removeMark(code: string, version: string): Promise<void>
 }
 
 export async function readUserJournal(repository: UserJournalRepository) {
-  const [countries, trips] = await Promise.all([
+  const [countries, trips, plans] = await Promise.all([
     repository.listVisitedCountries(),
     repository.listTrips(),
+    repository.listPlans(),
   ])
-  return { countries, trips }
+  return { countries, trips, plans }
 }
 
 export type UserJournal = Awaited<ReturnType<typeof readUserJournal>>
 
 export function isEmptyJournal(journal: UserJournal) {
-  return !journal.countries.length && !journal.trips.length
+  return !journal.countries.length && !journal.trips.length && !journal.plans.length
 }

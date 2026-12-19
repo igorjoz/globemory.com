@@ -13,7 +13,9 @@ async function withoutWebGL(page: Page) {
   })
 }
 
-test('mobile demo leads to a clean atlas and both previews without WebGL', async ({ page }) => {
+test('mobile demo leads to a clean atlas, country picker and journey editor without WebGL', async ({
+  page,
+}) => {
   await withoutWebGL(page)
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/')
@@ -32,19 +34,22 @@ test('mobile demo leads to a clean atlas and both previews without WebGL', async
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(page.getByRole('searchbox')).toHaveValue('')
   await page.keyboard.press('Escape')
-  await page.getByRole('link', { name: 'Create my globe' }).click()
+  await page.getByRole('link', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/atlas$/)
   await expect(page.getByText('Where have you been?')).toBeVisible()
   await expect(page.locator('img[src*="/photos/"],.summary,.atlas-time')).toHaveCount(0)
-  for (const name of ['Mark countries', 'Add a journey']) {
-    const choice = page.getByRole('button', { name })
-    await choice.click()
-    const dialog = page.getByRole('dialog', { name })
-    await expect(dialog).toContainText('Saving your own travels is coming soon')
-    await expect(dialog.getByRole('link')).toHaveAttribute('href', '/demo')
-    await dialog.getByRole('button', { name: 'Close' }).click()
-    await expect(choice).toBeFocused()
-  }
+  const mark = page.getByRole('button', { name: 'Mark countries' })
+  await mark.click()
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(mark).toBeFocused()
+  const choice = page.getByRole('button', { name: 'Add a journey' })
+  await choice.click()
+  const dialog = page.getByRole('dialog', { name: 'Add a journey' })
+  await expect(dialog.getByLabel('Journey name')).toBeVisible()
+  await expect(dialog.getByLabel('Find a place')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(choice).toBeFocused()
   await page.getByRole('link', { name: 'Globemory home' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -56,7 +61,7 @@ test('home to personal atlas and reload never request the demo album', async ({ 
     if (new URL(req.url()).pathname.startsWith('/photos/')) album.push(req.url())
   })
   await page.goto('/')
-  await page.getByRole('link', { name: 'Create my globe' }).click()
+  await page.getByRole('link', { name: 'Create account' }).click()
   await expect(page.getByText('Where have you been?')).toBeVisible()
   await page.reload()
   await expect(page).toHaveTitle('My atlas — Globemory')
@@ -73,11 +78,11 @@ test('browser history closes previews and compact screens keep actions visible',
 }) => {
   await withoutWebGL(page)
   await page.goto('/')
-  await page.getByRole('link', { name: 'Create my globe' }).click()
+  await page.getByRole('link', { name: 'Create account' }).click()
   await page.getByRole('button', { name: 'Add a journey' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole('link', { name: 'Create my globe' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   for (const [width, height] of [
     [320, 568],
@@ -87,7 +92,7 @@ test('browser history closes previews and compact screens keep actions visible',
   ]) {
     await page.setViewportSize({ width, height })
     await expect(page.getByRole('link', { name: 'Explore demo' })).toBeInViewport({ ratio: 1 })
-    await page.getByRole('link', { name: 'Create my globe' }).click()
+    await page.getByRole('link', { name: 'Create account' }).click()
     await expect(page.getByRole('button', { name: 'Add a journey' })).toBeInViewport({ ratio: 1 })
     await page.goBack()
   }
@@ -132,7 +137,7 @@ for (const route of ['home', 'atlas', 'demo']) {
       const target =
         route === 'atlas'
           ? page.getByRole('button', { name: 'Add a journey' })
-          : page.getByRole('link', { name: 'Create my globe' })
+          : page.getByRole('link', { name: 'Create account' })
       await expect(target).toBeInViewport({ ratio: 1 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       if (width === 1440 || width === 390) {

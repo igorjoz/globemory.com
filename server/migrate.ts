@@ -14,9 +14,9 @@ try {
         END IF;
       END $$;
       GRANT USAGE ON SCHEMA public TO journal_api;
-      GRANT SELECT ON countries TO journal_api;
+      GRANT SELECT ON countries, places, place_names TO journal_api;
       GRANT SELECT, INSERT, UPDATE, DELETE ON
-        "user", account, session, verification, visited_countries, trips, trip_stops, photos
+        "user", account, session, verification, visited_countries, country_plans, trips, trip_stops, photos, photo_cleanup
         TO journal_api;
     `)
     await db.$client.query('ALTER ROLE journal_api PASSWORD ' + escapeLiteral(password))

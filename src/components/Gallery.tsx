@@ -1,3 +1,4 @@
+import { tr, quantity } from '../i18n'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { Dialog } from './Dialog'
@@ -41,7 +42,7 @@ export default function Gallery({
     return (
       <Dialog
         key="slide"
-        title="Photo viewer"
+        title={tr('common.photoViewer')}
         className="viewer"
         close={() => (initial ? close() : setIndex(-1))}
       >
@@ -53,11 +54,15 @@ export default function Gallery({
             if (Math.abs(dx) > 50) move(dx > 0 ? -1 : 1)
           }}
         >
-          <button className="round" onClick={() => move(-1)} aria-label="Previous photo">
+          <button
+            className="round"
+            onClick={() => move(-1)}
+            aria-label={tr('common.previousPhoto')}
+          >
             <ChevronLeft />
           </button>
           <Picture key={photo.id} photo={photo} large sizes="100vw" />
-          <button className="round" onClick={() => move(1)} aria-label="Next photo">
+          <button className="round" onClick={() => move(1)} aria-label={tr('common.nextPhoto')}>
             <ChevronRight />
           </button>
         </div>
@@ -69,7 +74,7 @@ export default function Gallery({
           <p>{photo.caption}</p>
           <button className="location" onClick={() => locate(photo)}>
             <MapPin size={16} />
-            Show {photo.place.name} on map
+            {tr('auth.show')} {photo.place.name} {tr('common.onMap')}
           </button>
           <a href={photo.source} target="_blank" rel="noreferrer">
             {photo.credit}
@@ -78,9 +83,13 @@ export default function Gallery({
       </Dialog>
     )
   return (
-    <Dialog key="album" title="Photo album" className="album" close={close}>
-      <h2>Photo album</h2>
-      <p>{photos.length ? photos.length + ' photographs' : 'No photos match these filters.'}</p>
+    <Dialog key="album" title={tr('common.photoAlbum')} className="album" close={close}>
+      <h2>{tr('common.photoAlbum')}</h2>
+      <p>
+        {photos.length
+          ? quantity('photographs', photos.length)
+          : tr('common.noPhotosMatchTheseFilters')}
+      </p>
       <div className="photo-grid">
         {photos.map((p, i) => (
           <button key={p.id} onClick={() => setIndex(i)}>

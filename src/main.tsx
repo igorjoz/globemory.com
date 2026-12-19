@@ -7,29 +7,42 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-ext-400.css'
+import { LanguageProvider } from './i18n/Language'
+import { useTranslation } from 'react-i18next'
+import { language, setLanguage } from './i18n'
 import './styles/base.css'
 
 const Explorer = lazy(() => import('./Explorer'))
 const Lab = lazy(() => import('./lab/Lab'))
 const Start = lazy(() => import('./Start'))
+function AppRoutes() {
+  useTranslation()
+  return (
+    <Suspense fallback={<JournalStatus />}>
+      <Routes>
+        <Route path="/" element={<Start />} />
+        {(['register', 'login', 'verify-email', 'forgot-password', 'reset-password'] as const).map(
+          (screen) => (
+            <Route key={screen} path={'/' + screen} element={<Start screen={screen} />} />
+          ),
+        )}
+        <Route path="/atlas" element={<Start atlas />} />
+        <Route path="/demo" element={<Explorer key="demo" demo />} />
+        <Route path="/design-lab" element={<Lab />} />
+        <Route path="/:theme" element={<Explorer />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}
+setLanguage(language())
 createRoot(document.getElementById('root')!).render(
   <MotionConfig reducedMotion="user">
     <BrowserRouter>
-      <Suspense fallback={<JournalStatus />}>
-        <Routes>
-          <Route path="/" element={<Start />} />
-          {(
-            ['register', 'login', 'verify-email', 'forgot-password', 'reset-password'] as const
-          ).map((screen) => (
-            <Route key={screen} path={'/' + screen} element={<Start screen={screen} />} />
-          ))}
-          <Route path="/atlas" element={<Start atlas />} />
-          <Route path="/demo" element={<Explorer key="demo" demo />} />
-          <Route path="/design-lab" element={<Lab />} />
-          <Route path="/:theme" element={<Explorer />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <LanguageProvider>
+        <AppRoutes />
+      </LanguageProvider>
     </BrowserRouter>
   </MotionConfig>,
 )

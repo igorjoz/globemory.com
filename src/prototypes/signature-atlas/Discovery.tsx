@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../i18n/Language'
+import { tr, label, countryName } from '../../i18n'
 import { useState, useEffect, useRef } from 'react'
 import { ArrowRight, MapPin } from 'lucide-react'
 import type { Trip } from '../../domain/model'
@@ -22,20 +24,20 @@ export function SearchJournal({
   const { countries, journeys, places } = searchJournal(trips, query)
   return (
     <>
-      <h2>Search the atlas</h2>
+      <h2>{tr('atlas.searchTheAtlas')}</h2>
       <input
         className="atlas-search"
         type="search"
-        aria-label="Search journal"
-        placeholder="Country, journey, place, date or note"
+        aria-label={tr('atlas.searchJournal')}
+        placeholder={tr('atlas.countryJourneyPlaceDateOrNote')}
         value={query}
         ref={input}
         onChange={(event) => setQuery(event.target.value)}
       />
       <p role="status">
         {countries.length + journeys.length + places.length
-          ? 'Within the current timeline and filters'
-          : 'No matches. Try another term or widen the timeline.'}
+          ? tr('atlas.withinTheCurrentTimelineAndFilters')
+          : tr('atlas.searchEmpty')}
       </p>
       {query && !countries.length && !journeys.length && !places.length && (
         <button
@@ -45,10 +47,10 @@ export function SearchJournal({
             input.current?.focus()
           }}
         >
-          Clear search
+          {tr('countries.clearSearch')}
         </button>
       )}
-      {!!countries.length && <h3 className="group-heading">Countries</h3>}
+      {!!countries.length && <h3 className="group-heading">{tr('countries.countries')}</h3>}
       {countries.map((c) => (
         <button
           className="trip-row"
@@ -59,11 +61,11 @@ export function SearchJournal({
           }}
         >
           <MapPin size={19} />
-          {c.name}
+          {countryName(c)}
           <ArrowRight size={17} />
         </button>
       ))}
-      {!!journeys.length && <h3 className="group-heading">Journeys</h3>}
+      {!!journeys.length && <h3 className="group-heading">{tr('atlas.journeys')}</h3>}
       {journeys.map((t) => (
         <button
           className="trip-row"
@@ -81,7 +83,7 @@ export function SearchJournal({
           <ArrowRight size={17} />
         </button>
       ))}
-      {!!places.length && <h3 className="group-heading">Places</h3>}
+      {!!places.length && <h3 className="group-heading">{tr('journey.places')}</h3>}
       {places.map((p) => (
         <button
           className="trip-row"
@@ -95,7 +97,7 @@ export function SearchJournal({
           <div>
             {p.place.name}
             <small>
-              {p.place.country.name} · {formatDate(p.date)}
+              {countryName(p.place.country)} · {formatDate(p.date)}
             </small>
           </div>
           <ArrowRight size={17} />
@@ -106,12 +108,14 @@ export function SearchJournal({
 }
 
 export function AtlasSettings({
+  demo,
   settings,
   flat,
   toggle,
   filters,
   colors,
 }: {
+  demo: boolean
   settings: ReturnType<typeof useAtlasSettings>
   flat: boolean
   toggle: () => void
@@ -120,22 +124,23 @@ export function AtlasSettings({
 }) {
   return (
     <>
-      <h2>Atlas settings</h2>
+      <h2>{tr('atlas.atlasSettings')}</h2>
       <div className="atlas-preferences">
+        {demo && <LanguagePicker />}
         <fieldset>
-          <legend>Lighting</legend>
+          <legend>{tr('atlas.lighting')}</legend>
           {(['Day', 'Blue hour', 'Automatic'] as const).map((mode) => (
             <button
               key={mode}
               aria-pressed={mode === settings.lighting}
               onClick={() => settings.changeLighting(mode)}
             >
-              {mode}
+              {label(mode)}
             </button>
           ))}
         </fieldset>
         <label>
-          Show photos on map
+          {tr('atlas.showPhotosOnMap')}{' '}
           <input
             type="checkbox"
             checked={settings.markers}
@@ -143,13 +148,13 @@ export function AtlasSettings({
           />
         </label>
         <button onClick={toggle}>
-          Switch to {flat ? '3D globe' : '2D map'} <ArrowRight />
+          {tr('atlas.switchTo')} {flat ? tr('atlas.3dGlobe') : tr('atlas.2dMap')} <ArrowRight />
         </button>
         <button onClick={colors}>
-          Map colors <ArrowRight />
+          {tr('atlas.mapColors')} <ArrowRight />
         </button>
         <button onClick={filters}>
-          Filters <ArrowRight />
+          {tr('atlas.filters')} <ArrowRight />
         </button>
       </div>
     </>

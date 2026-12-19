@@ -48,6 +48,63 @@ curl --fail http://127.0.0.1:3100/api/health
 6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, sign-in screen and closed registration. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
 7. Monitor `globemory_compose ps` and `globemory_compose logs --tail 100 api` for health, request failures and SMTP errors. Keep request bodies, token URLs and cookies out of logs.
 
+### Stage 3 migration
+
+Before applying `0001_country_years`, save a custom-format pg_dump of the production database outside the web root with mode 0600. Validate it with pg_restore --list. The migration retains the scalar year, backfills the arrays and gives each row a version. Pause journal writes from the old API during migration. Start the new API before switching the frontend. Verify the three authenticated collections return 401 without a session and follow the two-device check above.
+
+For a frontend regression, switch the symlink back and keep the new API and database running. The old server writes only the scalar year and cannot safely accept writes against a database with multi-year marks. If API recovery is needed, stop writes and deploy a compatible fix. Keep all years and the backup until recovery is verified.
+
+### Stage 4 migration and gazetteer
+
+On a new installation or upgrade to stage 4, run the following steps between the migration and starting the new API in release step 2. Prepare the extract in advance using Python 3 and `npm run places:prepare`. The script caches the three GeoNames source files in `.cache/places`. Move the cache aside to fetch a new snapshot. Never serve this directory.
+
+Back up the existing database before migration and validate the archive using `pg_restore --list`. Apply `0003_journeys` with the owner role. It preserves the IDs and order of existing stops. It adds per-trip versions and nullable GeoNames IDs, creates the plan and search tables and grants the runtime role read access to the catalog. Run the import only for initial setup or a deliberate catalog refresh. It replaces the two catalog tables in a transaction and can briefly block searches.
+
+```sh
+globemory_compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory < .cache/places/import.sql
+globemory_compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory <<'SQL'
+SET ROLE journal_api;
+SELECT count(*) FROM places;
+SELECT count(*) FROM place_names;
+SELECT p.name, p.country_code FROM places p JOIN place_names n ON p.id = n.place_id
+WHERE p.country_code = 'ITA' AND n.term IN ('mediolan', 'como', 'bellagio');
+SQL
+```
+
+Check for Milan, Como and Bellagio before switching the frontend. The test suite seeds its own offline catalog. After publication check the unauthenticated endpoints with the release script, then follow the [journey check](../ARCHITECTURE.md#two-device-journey-check). For frontend rollback retain the stage 4 API and data. The previous API cannot enforce versions or complete plans during journal writes.
+
 ## Rollback
 
-Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.
+Switch `current` back to the recorded release. Restore the saved Caddy snippet, validate and reload. For a schema-compatible previous API release, restore the previous `RELEASE` value and run `globemory_compose up -d --wait --no-build api`. For the initial static release, stop the API after restoring Caddy. Keep PostgreSQL and its volume intact. Confirm direct links and demo access over HTTPS.
+
+## Topographic atlas
+
+Deploy the API and its writable `terrain` volume before the new frontend. No database changes are needed. The API needs HTTPS access to `s3.amazonaws.com/elevation-tiles-prod/terrarium/` for misses only. Keep the 5 GiB tile cache on persistent storage with additional space for filesystem overhead. Use one API process per cache directory. Use a disposable cache separate from backups of the journal.
+
+Verify that `GET /api/v1/terrain/8/143/88.png` returns a 256 px PNG with 30-day public caching. The public route accepts XYZ levels 4–11, limits requests to 600 per minute per IP, runs up to 12 concurrent downloads and coalesces identical requests. Secure deployments log minute totals under `Terrain cache`. Monitor failed requests, average duration (elapsedMs / requests), hits and cacheBytes. No user credentials go upstream.
+
+Keep HTTP byte ranges enabled for `/geo/topography-v1.pmtiles`. A request with `Range: bytes=0-16383` should return 206 and exactly 16384 bytes. Check the Tatras and Como on a phone and desktop, including a marked country, dark mode and a saved journey. Target 30 FPS on mobile and 50 FPS on desktop while panning. For rollback rebuild with `VITE_TOPOGRAPHY=false` or switch the frontend symlink back.
+
+## Private journey photos
+
+Run migration `0004_photos` before starting the new API and publish the frontend last. The API runs one sequential decoder and one durable cleanup queue on a single writable Docker volume `globemory_photos` at `/app/photos`. Keep it outside Caddy and separate from the disposable terrain cache. Use one API instance per volume. The decoder needs no network. Run the following smoke test from the project root after building the release.
+
+```sh
+docker run --rm --network none --read-only --tmpfs /tmp \
+  -v "$PWD/server/test/sample.heic:/sample.heic:ro" \
+  "globemory-api:$RELEASE" node server/build/server/renderPhoto.js \
+  /sample.heic /tmp/display.webp /tmp/thumbnail.webp
+```
+
+Check available memory with a full-size phone picture and check disk capacity before enabling testers. Allow for up to 2 GiB of originals per account plus WebP versions, in-flight writes, terrain and database growth. The API reads `PHOTO_LIMIT` (500 per account), `TRIP_PHOTO_LIMIT` (100), and `PHOTO_STORAGE_MIB` (2048) from its environment. Restrict the tester list to fit available resources. Monitor free space, API error rates, processing times and queue age.
+
+```sql
+SELECT status, count(*), min(created_at) FROM photos GROUP BY status;
+SELECT count(*), min(queued_at) FROM photo_cleanup;
+```
+
+For a consistent backup, stop writes by stopping the API, back up PostgreSQL and the whole photos volume together, then restart the API. Encrypt both backups and restrict their access. Originals can contain GPS data. Restore a matching pair in isolation, verify the owner can view thumbnails and full-size images, and verify another account gets 404. Recovery of interrupted jobs runs at API startup.
+
+During rollback restore the previous frontend first. Keep the current schema, volume and cleanup records intact. If reverting the API too, suspend journey edits until photo processing is available again. Never remove the photos volume during rollback.
+
+On test accounts, select multiple images on iOS Safari and Android Chrome, interrupt one request, retry it, and verify a single copy on desktop. Check cover changes, the no-WebGL list, account switching and deletion. Record time from login to the first saved journey with a viewable picture. Use a two-minute target.

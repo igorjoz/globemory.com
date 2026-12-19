@@ -20,6 +20,9 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(issues).toEqual([]))
 
 test('Signature Atlas connects world, country, route, place, album and story', async ({ page }) => {
+  // Software WebGL can block clicks during camera transitions on the full desktop canvas.
+  test.setTimeout(300000)
+  page.setDefaultTimeout(45000)
   await page.goto('/signature-atlas')
   await expect(page.locator('.world canvas')).toHaveCount(1)
   await expect(page.locator('.map-status')).toHaveCount(0)

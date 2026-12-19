@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 import type { Country, Coordinates, Photo, Trip } from './model'
 import { days, unique, yearOf, photoUrl } from './history'
 
@@ -144,11 +145,11 @@ export async function decodePhoto(photo: Photo, sizes = '100vw') {
 }
 export function coordinates([lng, lat]: Coordinates) {
   return (
-    Math.abs(lat).toFixed(2) +
+    Math.abs(lat).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
     '°' +
     (lat >= 0 ? 'N' : 'S') +
     '  ' +
-    Math.abs(lng).toFixed(2) +
+    Math.abs(lng).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
     '°' +
     (lng >= 0 ? 'E' : 'W')
   )

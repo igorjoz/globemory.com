@@ -1,11 +1,14 @@
+import { LanguagePicker } from './i18n/Language'
+import { tr } from './i18n'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Compass, MapPinned, Moon, Route, Sun } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
 import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
 import { userJournal, type Viewer } from './data/userJournal'
-import { isEmptyJournal, readUserJournal } from './domain/journal'
+import { PersonalAtlas, type AtlasMap } from './components/PersonalAtlas'
+import { readUserJournal } from './domain/journal'
 import { useAtlasSettings } from './hooks/useAtlasSettings'
 import { useJournal } from './hooks/useJournal'
 import '@fontsource-variable/caveat'
@@ -15,46 +18,45 @@ import './styles/atlas.css'
 import './styles/atlas-mobile.css'
 import './styles/signature.css'
 import './styles/start.css'
+import './styles/countries.css'
+import './styles/journeys.css'
 
 const StartGlobe = lazy(() => import('./globe/StartGlobe'))
-const read = () => readUserJournal(userJournal)
-
-const choices = {
-  countries: {
-    title: 'Mark countries',
-    caption: 'Color in the places you’ve been.',
-    detail:
-      'Choose countries on the globe or find them in a list. Add a year if you remember it. You can fill in the details of each trip later.',
-    Icon: MapPinned,
-  },
-  journey: {
-    title: 'Add a journey',
-    caption: 'Tell the story of a trip.',
-    detail:
-      'Start with a name, a date and a place. Add stops in the order you visited them, then bring each stop to life with photos and notes.',
-    Icon: Route,
-  },
+async function read() {
+  const [journal, catalog] = await Promise.all([
+    readUserJournal(userJournal),
+    userJournal.listCountries(),
+  ])
+  return { journal, catalog }
 }
-type Panel = keyof typeof choices | 'guide'
 
-function Preview({ panel, close }: { panel: Panel; close: () => void }) {
-  const title = panel === 'guide' ? 'How it works' : choices[panel].title
+function AuthorCredit() {
   return (
-    <Dialog title={title} close={close} className="start-preview">
-      <span className="mono">Globemory preview</span>
-      <h2>{title}</h2>
-      {panel === 'guide' ? (
-        <p>
-          Spin the globe in the demo and select a photo to open a travel story. Choose a year to see
-          where the traveler went, or replay a journey from stop to stop.
-        </p>
-      ) : (
-        <p>{choices[panel].detail}</p>
-      )}
-      <p>Saving your own travels is coming soon. For now, explore the demo journal.</p>
+    <a
+      className="author-credit"
+      href="https://igorjoz.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>
+        {tr('home.craftedBy')} <strong>Igor Józefowicz</strong>
+      </span>
+      <ArrowUpRight size={14} aria-hidden="true" />
+    </a>
+  )
+}
+
+function Guide({ close }: { close: () => void }) {
+  return (
+    <Dialog title={tr('home.howItWorks')} close={close} className="start-preview">
+      <span className="mono">Globemory</span>
+      <h2>{tr('home.howItWorks')}</h2>
+      <p>{tr('home.guide')}</p>
+      <p>{tr('home.demoGuide')}</p>
       <Link to="/demo" className="start-primary">
-        Explore demo <ArrowRight size={18} />
+        {tr('home.exploreDemo')} <ArrowRight size={18} />
       </Link>
+      <AuthorCredit />
     </Dialog>
   )
 }
@@ -77,24 +79,27 @@ function Welcome() {
         />
       </svg>
       <h1>
-        Every journey
-        <br />
-        leaves <em>a trace.</em>
+        {tr('home.everyJourney')} <br />
+        {tr('home.leaves')} <em>{tr('home.aTrace')}</em>
       </h1>
-      <p>Turn your favorite places, photos and stories into a personal travel atlas.</p>
+      <p>{tr('home.introduction')}</p>
       <div className="start-actions">
         <Link className="start-primary" to="/register">
-          Create my globe <ArrowRight size={19} />
+          {tr('home.createAccount')} <ArrowRight size={19} />
         </Link>
         <Link className="start-demo" to="/demo">
-          <Compass size={20} /> Explore demo
+          <Compass size={20} /> {tr('home.exploreDemo')}
         </Link>
       </div>
+      <div className="start-sign-in">
+        {tr('home.alreadyHaveAnAccount')} <Link to="/login">{tr('home.signIn')}</Link>
+      </div>
+      <AuthorCredit />
     </>
   )
 }
 
-function MyAtlas({ viewer, open }: { viewer: Viewer; open: (panel: Panel) => void }) {
+function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) => void }) {
   const { result, retry } = useJournal(read)
   if (!result) return <JournalStatus />
   if (result.status === 'error')
@@ -104,59 +109,7 @@ function MyAtlas({ viewer, open }: { viewer: Viewer; open: (panel: Panel) => voi
         <JournalStatus retry={retry} />
       </>
     )
-  const journal = result.data
-  const empty = isEmptyJournal(journal)
-  return (
-    <>
-      <div className="atlas-owner">
-        <span className="mono">My atlas</span>
-        <AccountMenu viewer={viewer} />
-      </div>
-      <h1>
-        {empty ? (
-          <>
-            Your world
-            <br />
-            starts <em>here.</em>
-          </>
-        ) : (
-          'Your travels'
-        )}
-      </h1>
-      {empty ? (
-        <p>Where have you been?</p>
-      ) : (
-        <ul className="personal-list">
-          {journal.countries.map(({ country, year }) => (
-            <li key={country.code}>
-              {country.name} {year}
-            </li>
-          ))}
-          {journal.trips.map((trip) => (
-            <li key={trip.id}>
-              {trip.title} · {trip.startDate}
-              <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="start-choices">
-        {(['countries', 'journey'] as const).map((key) => {
-          const { Icon, title, caption } = choices[key]
-          return (
-            <button key={key} onClick={() => open(key)} aria-haspopup="dialog">
-              <Icon size={25} />
-              <span>
-                {title}
-                <small>{caption}</small>
-              </span>
-              <ArrowRight size={19} />
-            </button>
-          )
-        })}
-      </div>
-    </>
-  )
+  return <PersonalAtlas {...result.data} viewer={viewer} onMap={onMap} />
 }
 
 export default function Start({
@@ -166,10 +119,11 @@ export default function Start({
   atlas?: boolean
   screen?: AccountScreen
 }) {
-  const [panel, setPanel] = useState<Panel>()
+  const [map, setMap] = useState<AtlasMap>()
+  const [panel, setPanel] = useState(false)
   const { dark, changeLighting } = useAtlasSettings()
   // Keep the globe mounted across home/atlas navigation, but close the previous view's dialog.
-  useEffect(() => setPanel(undefined), [atlas, screen])
+  useEffect(() => setPanel(false), [atlas, screen])
   return (
     <main
       className={
@@ -179,48 +133,51 @@ export default function Start({
       }
     >
       {!screen && (
-        <title>{atlas ? 'My atlas — Globemory' : 'Globemory — Your personal travel atlas'}</title>
+        <title>
+          {atlas ? tr('home.myAtlasGlobemory') : tr('home.globemoryYourPersonalTravelAtlas')}
+        </title>
       )}
       <header className="start-header">
-        <Link to="/" className="start-logo" aria-label="Globemory home">
+        <Link to="/" className="start-logo" aria-label={tr('home.globemoryHome')}>
           <img width="40" height="40" src="/mark.svg" alt="" />
           Globemory
         </Link>
         {atlas || screen ? (
           <Link to="/demo">
-            <Compass size={18} /> Explore demo
+            <Compass size={18} /> {tr('home.exploreDemo')}
           </Link>
         ) : (
           <>
             <button
               className="start-guide"
-              aria-label="How it works"
-              onClick={() => setPanel('guide')}
+              aria-label={tr('home.howItWorks')}
+              onClick={() => setPanel(true)}
               aria-haspopup="dialog"
             >
-              <BookOpen size={18} /> How it works
+              <BookOpen size={18} /> {tr('home.howItWorks')}
             </button>
-            <Link to="/login">Sign in</Link>
+            <Link to="/login">{tr('home.signIn')}</Link>
           </>
         )}
+        <LanguagePicker compact />
         <button
           className="start-light"
-          aria-label={dark ? 'Light mode' : 'Dark mode'}
+          aria-label={dark ? tr('home.lightMode') : tr('home.darkMode')}
           onClick={() => changeLighting(dark ? 'Day' : 'Blue hour')}
         >
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </header>
       <div className="start-spread">
-        <section className="start-map" aria-label="World globe">
-          <Suspense fallback={<div className="map-status">Drawing the world…</div>}>
-            <StartGlobe dark={dark} />
+        <section className="start-map" aria-label={tr('home.worldGlobe')}>
+          <Suspense fallback={<div className="map-status">{tr('home.drawingTheWorld')}</div>}>
+            <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
           </Suspense>
         </section>
         <section className="start-copy">
           {atlas ? (
             <SessionGate atlas>
-              {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} open={setPanel} />}
+              {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} onMap={setMap} />}
             </SessionGate>
           ) : screen === 'login' || screen === 'register' ? (
             <SessionGate>{() => <AccountForm key={screen} screen={screen} />}</SessionGate>
@@ -231,7 +188,7 @@ export default function Start({
           )}
         </section>
       </div>
-      {panel && <Preview panel={panel} close={() => setPanel(undefined)} />}
+      {panel && <Guide close={() => setPanel(false)} />}
     </main>
   )
 }

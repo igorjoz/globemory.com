@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { Play, Pause, SkipForward, RotateCcw, X, History, ChevronDown } from 'lucide-react'
 import type { ReplayState as Replay } from '../hooks/useReplay'
 import type { Trip } from '../domain/model'
@@ -31,40 +32,40 @@ export function Timeline({
         <div className="playback">
           <button
             className="round primary"
-            aria-label={replay.playing ? 'Pause' : 'Play'}
+            aria-label={replay.playing ? tr('tools.pause') : tr('tools.play')}
             onClick={() => change({ ...replay, playing: !replay.playing })}
           >
             {replay.playing ? <Pause /> : <Play />}
           </button>
           <button
-            aria-label="Skip trip"
+            aria-label={tr('tools.skipTrip')}
             disabled={replay.index === last}
             onClick={() => change({ ...replay, index: replay.index + 1 })}
           >
             <SkipForward />
           </button>
           <button
-            aria-label="Playback speed"
+            aria-label={tr('tools.playbackSpeed')}
             onClick={() => change({ ...replay, speed: replay.speed === 4 ? 1 : replay.speed * 2 })}
           >
             {replay.speed}×
           </button>
-          <button aria-label="Restart" onClick={() => change(first)}>
+          <button aria-label={tr('tools.restart')} onClick={() => change(first)}>
             <RotateCcw />
           </button>
           <span>
             {replay.index + 1} / {available.length}
           </span>
-          <button aria-label="Exit replay" onClick={() => change()}>
+          <button aria-label={tr('tools.exitReplay')} onClick={() => change()}>
             <X />
           </button>
         </div>
       ) : (
         <button className="replay" disabled={last < 0} onClick={() => change(first)}>
-          <Play size={15} fill="currentColor" /> Replay journeys
+          <Play size={15} fill="currentColor" /> {tr('atlas.replayJourneys')}
         </button>
       )}
-      <nav aria-label="Timeline">
+      <nav aria-label={tr('atlas.timeline')}>
         {years.map((y) => (
           <button
             key={y}
@@ -80,15 +81,15 @@ export function Timeline({
       {!replay && (
         <label className="range">
           <History size={16} />
-          {onlyYear ? 'Single year' : 'History'}
+          {onlyYear ? tr('atlas.singleYear') : tr('atlas.history')}
           <ChevronDown size={14} />
           <select
-            aria-label="Timeline mode"
+            aria-label={tr('atlas.timelineMode')}
             value={onlyYear ? 'single' : 'history'}
             onChange={(e) => toggle(e.target.value === 'single')}
           >
-            <option value="history">History</option>
-            <option value="single">Single year</option>
+            <option value="history">{tr('atlas.history')}</option>
+            <option value="single">{tr('atlas.singleYear')}</option>
           </select>
         </label>
       )}

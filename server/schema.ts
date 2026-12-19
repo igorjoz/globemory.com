@@ -87,19 +87,64 @@ const country = () =>
 const id = () => uuid('id').primaryKey().defaultRandom()
 export const marks = pgTable(
   'visited_countries',
-  { userId: owner(), code: country(), year: integer('year') },
+  {
+    userId: owner(),
+    code: country(),
+    year: integer('year'),
+    years: integer('years').array().notNull().default([]),
+    version: uuid('version').defaultRandom().notNull(),
+  },
   (t) => [
     primaryKey({ columns: [t.userId, t.code] }),
     check('year_range', sql`${t.year} between 1 and 9999`),
   ],
 )
+export const places = pgTable('places', {
+  id: integer('id').primaryKey(),
+  name: text('name').notNull(),
+  region: text('region').notNull(),
+  code: country(),
+  longitude: doublePrecision('longitude').notNull(),
+  latitude: doublePrecision('latitude').notNull(),
+  population: integer('population').notNull(),
+})
+export const placeNames = pgTable(
+  'place_names',
+  {
+    term: text('term').notNull(),
+    placeId: integer('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.term, t.placeId] }),
+    index('place_prefix').on(t.term.op('text_pattern_ops')),
+  ],
+)
+
+export const plans = pgTable(
+  'country_plans',
+  {
+    userId: owner(),
+    code: country(),
+    note: text('note').notNull().default(''),
+    completedAt: time('completed_at'),
+    version: uuid('version').defaultRandom().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.code] })],
+)
+
 export const trips = pgTable(
   'trips',
   {
     id: id(),
     userId: owner(),
-    title: text('title').notNull(),
-    startDate: date('start_date').notNull(),
+    version: uuid('version').defaultRandom().notNull(),
+    requestKey: uuid('request_key'),
+    requestHash: text('request_hash'),
+    coverPhotoId: uuid('cover_photo_id'),
+    title: text('title'),
+    startDate: date('start_date'),
     endDate: date('end_date'),
     type: text('type', {
       enum: ['City break', 'Trekking', 'Mountains', 'Cycling', 'Road trip', 'Holiday'],
@@ -108,6 +153,7 @@ export const trips = pgTable(
   (t) => [
     unique().on(t.userId, t.id),
     index().on(t.userId, t.startDate),
+    unique().on(t.userId, t.requestKey),
     check('trip_dates', sql`${t.startDate} <= ${t.endDate}`),
   ],
 )
@@ -117,6 +163,7 @@ export const stops = pgTable(
     id: id(),
     userId: owner(),
     tripId: uuid('trip_id').notNull(),
+    geonameId: integer('geoname_id'),
     ordinal: integer('ordinal').notNull(),
     name: text('name').notNull(),
     code: country(),
@@ -144,14 +191,31 @@ export const photos = pgTable(
     userId: owner(),
     stopId: uuid('stop_id').notNull(),
     objectKey: text('object_key').notNull().unique(),
+    format: text('format'),
+    bytes: integer('bytes'),
+    digest: text('digest'),
+    requestKey: uuid('request_key'),
+    status: text('status', { enum: ['pending', 'processing', 'ready', 'failed'] })
+      .default('pending')
+      .notNull(),
+    error: text('error'),
+    createdAt: time('created_at').defaultNow().notNull(),
     width: integer('width'),
     height: integer('height'),
   },
   (t) => [
     index().on(t.userId, t.stopId),
+    unique().on(t.userId, t.requestKey),
+    unique().on(t.stopId, t.digest),
+    index().on(t.status, t.createdAt),
     foreignKey({
       columns: [t.userId, t.stopId],
       foreignColumns: [stops.userId, stops.id],
     }).onDelete('cascade'),
   ],
 )
+
+export const photoCleanup = pgTable('photo_cleanup', {
+  key: text('object_key').primaryKey(),
+  queuedAt: time('queued_at').defaultNow().notNull(),
+})

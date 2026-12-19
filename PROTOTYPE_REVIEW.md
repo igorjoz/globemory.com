@@ -74,7 +74,7 @@ During a 4.08 s sample around the Italy transition, Chromium delivered 11 animat
 
 The production build reported around 363 kB for the initial JavaScript entry, 1.17 MB for the lazy explorer including MapLibre and 524 kB for its separately loaded worker, before HTTP compression. Vite warns about the large chunks. The country file occupies about 1.9 MiB. Regional detail adds about 568 KiB only after zooming in. Local photo assets occupy about 34 MiB. All 54 photos have a thumbnail and a medium version. Thirty have an additional large derivative. Commons limited further original downloads with HTTP 429. The other 24 photos remain available at up to 1280 px wide. The map directory occupies about 24 MiB. The browser requests individual raster tiles and the current route sheet as needed.
 
-The journal uses illustrative routes between stops and selected intermediate waypoints. Distances, profiles and dates belong to the story. Images can come from different seasons or years. The 1:50m country layer and regional water and settlement subset support atlas browsing. Detailed street maps and surveyed trail tracks are outside this dataset. Country boundaries follow Natural Earth's representation. Physical phones, Safari and Firefox remain untested.
+The journal uses illustrative routes between stops and selected intermediate waypoints. Distances, profiles and dates belong to the story. Images can come from different seasons or years. The 1:50m country layer and regional water and settlement subset support atlas browsing. Detailed street maps and surveyed trail tracks are outside this dataset. Country boundaries use Natural Earth with the regional edits listed in ASSET_CREDITS.md. Physical phones, Safari and Firefox remain untested.
 
 ## Next evaluation
 

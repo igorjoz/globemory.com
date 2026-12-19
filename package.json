@@ -17,7 +17,9 @@
     "db:start": "docker compose up -d --wait && npm run db:migrate",
     "test:api": "tsc -p server/tsconfig.test.json && vitest run server",
     "e2e:api": "tsx server/test/start.ts",
-    "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e"
+    "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e",
+    "places:prepare": "python3 scripts/places.py",
+    "places:import": "npm run places:prepare && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory_dev < .cache/places/import.sql"
   },
   "repository": {
     "type": "git",
@@ -33,6 +35,7 @@
   "type": "module",
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
     "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -43,17 +46,24 @@
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "i18next": "^27.2.15",
+    "libheif-js": "^1.23.7",
     "lucide-react": "^1.93.0",
+    "maplibre-contour": "^0.2.0",
     "maplibre-gl": "6.22",
     "motion": "^15.0.3",
     "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
+    "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.8",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
     "@playwright/test": "^1.61.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
@@ -64,14 +74,16 @@
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "drizzle-kit": "^0.31.11",
+    "geojson-vt": "^5.0.4",
     "jiti": "^2.7.0",
+    "pbf": "^5.2.1",
     "prettier": "^3.10.3",
-    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vt-pbf": "^3.1.3"
   },
   "private": true,
   "overrides": {

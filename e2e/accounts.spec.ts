@@ -16,15 +16,32 @@ test('registration, two devices, recovery, and a private journal without WebGL',
 }) => {
   await page.goto('/atlas')
   await expect(page).toHaveURL(/\/login$/)
-  await page.getByRole('link', { name: 'Create account' }).click()
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(
+    page.getByRole('alert').getByRole('link', { name: 'Create an account' }),
+  ).toHaveAttribute('href', '/register')
+  await page.goto('/register')
   await expect(page.getByText('Closed testing')).toBeVisible()
   await page.getByLabel('Email address').fill(email)
-  await page.getByLabel('Password').fill(password)
+  await page.getByLabel('Create password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByText('Check your inbox')).toBeVisible()
-  await page.goto(await link(email))
-  await page.getByRole('button', { name: 'Confirm email' }).click()
-  await expect(page.getByText('Email confirmed.', { exact: false })).toBeVisible()
+  await expect(page.getByText(email)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Resend in/ })).toBeDisabled()
+  const url = await link(email)
+  let calls = 0
+  page.on('request', (req) => {
+    if (req.url().endsWith('/api/auth/verify-email')) calls++
+  })
+  await page.goto(url)
+  await expect(page.getByText(/Your email is confirmed/)).toBeVisible()
+  await expect(page).toHaveURL(/\/login$/)
+  expect(calls).toBe(1)
+  await page.goto(url)
+  await expect(page.getByText(/Your email is confirmed/)).toBeVisible()
+  expect((await page.request.get('/api/v1/trips')).status()).toBe(401)
   await login(page)
   await expect(page.getByText('Where have you been?')).toBeVisible()
   const saved = await page.request.post('/api/v1/trips', {
@@ -65,7 +82,11 @@ test('registration, two devices, recovery, and a private journal without WebGL',
     await mobile.getByRole('button', { name: 'Send reset link' }).click()
     await expect(mobile.getByText(/If the account exists/)).toBeVisible()
     await mobile.goto(await link(email, true))
-    await mobile.getByLabel('New password').fill('changed-private-password')
+    await mobile.getByLabel('New password', { exact: true }).fill('changed-private-password')
+    await mobile.getByLabel('Repeat password', { exact: true }).fill('another-password')
+    await mobile.getByRole('button', { name: 'Save password' }).click()
+    await expect(mobile.getByRole('alert')).toContainText('don’t match')
+    await mobile.getByLabel('Repeat password', { exact: true }).fill('changed-private-password')
     await mobile.getByRole('button', { name: 'Save password' }).click()
     await expect(mobile.getByText(/Password saved/)).toBeVisible()
     await page.reload()
@@ -91,12 +112,12 @@ test('closed registration, email recovery and small screens', async ({ page }) =
   })
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/')
-  await page.getByRole('link', { name: 'Create my globe' }).click()
-  await expect(page).toHaveTitle('Create your globe — Globemory')
+  await page.getByRole('link', { name: 'Create account' }).click()
+  await expect(page).toHaveTitle('Create your account — Globemory')
   await page.getByLabel('Email address').fill('outside@example.test')
-  await page.getByLabel('Password').fill(password)
+  await page.getByLabel('Create password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByRole('alert')).toContainText('invited email addresses only')
+  await expect(page.getByRole('alert')).toContainText('invited testers only')
   for (const route of [
     'login',
     'register',
@@ -108,4 +129,97 @@ test('closed registration, email recovery and small screens', async ({ page }) =
     await expect(page.locator('form')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   }
+})
+
+test('activation retries a network failure and clears invalid links', async ({ page }) => {
+  await page.route('**/api/auth/verify-email', (route) => route.abort(), { times: 1 })
+  await page.goto('/verify-email#invalid')
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('alert')).toContainText('invalid or has expired')
+  await expect(page).toHaveURL(/\/verify-email$/)
+  await expect(page.getByLabel('Email address')).toBeVisible()
+})
+
+test('inbox countdown, password visibility and correcting the recipient', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.clock.install()
+  await page.route('**/api/auth/sign-up/email', (route) =>
+    route.fulfill({ json: { status: true } }),
+  )
+  await page.route('**/api/auth/send-verification-email', (route) =>
+    route.fulfill({ json: { status: true } }),
+  )
+  await page.goto('/register')
+  await page.getByLabel('Email address').fill(email)
+  const passwordField = page.getByLabel('Create password', { exact: true })
+  await passwordField.fill(password)
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect(passwordField).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Hide password' }).click()
+  await expect(passwordField).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('button', { name: /Resend in/ })).toBeDisabled()
+  await page.clock.fastForward(61000)
+  await page.getByRole('button', { name: 'Resend email' }).click()
+  await expect(page.getByRole('button', { name: /Resend in/ })).toBeDisabled()
+  await page.getByRole('link', { name: 'Change email address' }).click()
+  await expect(page.getByLabel('Email address')).toHaveValue(email)
+  await expect(passwordField).toHaveValue('')
+})
+
+test('switching account screens keeps only the email, including during recovery', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('.start-sign-in a').click()
+  const nav = page.getByRole('navigation', { name: 'Account access' })
+  const address = page.getByLabel('Email address')
+  const secret = page.locator('input[name=password]')
+  await expect(nav.locator('[aria-current]')).toHaveText('Sign in')
+  await address.fill(email)
+  await secret.fill(password)
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await nav.getByText('Create account').press('Enter')
+  await expect(nav.locator('[aria-current]')).toHaveText('Create account')
+  await expect(address).toHaveValue(email)
+  await expect(secret).toHaveValue('')
+  await expect(secret).toHaveAttribute('type', 'password')
+  await expect(secret).toHaveAttribute('autocomplete', 'new-password')
+  await secret.fill(password)
+  await nav.getByText('Sign in').click()
+  await expect(address).toHaveValue(email)
+  await expect(secret).toHaveValue('')
+  await expect(secret).toHaveAttribute('autocomplete', 'current-password')
+  await page.getByText('Forgot password?').click()
+  await expect(address).toHaveValue(email)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(address).toHaveValue(email)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/forgot-password$/)
+  await page.goForward()
+  await expect(address).toHaveValue(email)
+})
+
+test('failed sign-in offers registration and duplicate sign-up offers recovery', async ({
+  page,
+}) => {
+  const existing = 'alice@example.test'
+  await page.goto('/demo')
+  await page.getByRole('link', { name: /Sign in/ }).click()
+  await page.getByLabel('Email address').fill(existing)
+  await page.getByLabel('Password', { exact: true }).fill('not-the-password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('alert').getByRole('link', { name: 'Create an account' }).click()
+  await expect(page.getByLabel('Email address')).toHaveValue(existing)
+  await page.getByLabel('Create password', { exact: true }).fill('not-the-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByText(/If your email needs confirmation/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Forgot password?' })).toBeVisible()
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page.getByLabel('Email address')).toHaveValue(existing)
+  await page.getByLabel('Password', { exact: true }).fill('screenshots-only')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/atlas$/)
 })

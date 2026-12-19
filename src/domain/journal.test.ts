@@ -4,6 +4,21 @@ import { requestJournal } from '../hooks/useJournal'
 import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './journal'
 
 const userJournal: UserJournalRepository = {
+  getTrip: vi.fn(),
+  photo: vi.fn(),
+  setCover: vi.fn(),
+  movePhoto: vi.fn(),
+  removePhoto: vi.fn(),
+  searchPlaces: vi.fn(),
+  createTrip: vi.fn(),
+  updateTrip: vi.fn(),
+  removeTrip: vi.fn(),
+  listPlans: async () => [],
+  savePlan: vi.fn(),
+  removePlan: vi.fn(),
+  listCountries: vi.fn(),
+  saveMark: vi.fn(),
+  removeMark: vi.fn(),
   async listTrips() {
     return []
   },
@@ -15,7 +30,7 @@ const country = { code: 'ITA', name: 'Italy', continent: 'Europe' }
 const marked: UserJournalRepository = {
   ...userJournal,
   async listVisitedCountries() {
-    return [{ country }]
+    return [{ country, years: [], version: 'v' }]
   },
 }
 const traveled: UserJournalRepository = {
@@ -24,6 +39,7 @@ const traveled: UserJournalRepository = {
     return [
       {
         id: 'como-trip',
+        version: 'v',
         title: 'Como',
         startDate: '2025-06-07',
         stops: [
@@ -41,13 +57,13 @@ const traveled: UserJournalRepository = {
 describe('personal journal', () => {
   it('starts fresh even after another visit', async () => {
     const first = await readUserJournal(userJournal)
-    first.countries.push({ country })
+    first.countries.push({ country, years: [], version: 'v' })
     expect(isEmptyJournal(await readUserJournal(userJournal))).toBe(true)
   })
   it('counts a country without a year or trips as a populated atlas', async () => {
     const data = await readUserJournal(marked)
     expect(isEmptyJournal(data)).toBe(false)
-    expect(data.countries).toEqual([{ country }])
+    expect(data.countries).toEqual([{ country, years: [], version: 'v' }])
     expect(data.trips).toEqual([])
   })
   it('preserves a trip without a cover or any photos', async () => {

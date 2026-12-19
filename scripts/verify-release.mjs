@@ -49,7 +49,16 @@ const health = await get('/api/health')
 assert.equal(health.status, 200)
 assert.equal((await health.json()).status, 'ok')
 assert.equal((await get('/api/auth/get-session')).status, 200)
-for (const resource of ['trips', 'country-marks']) {
+for (const resource of [
+  'trips',
+  'country-marks',
+  'countries',
+  'country-plans',
+  'places?q=Como',
+  ...['', '/thumbnail', '/display'].map(
+    (suffix) => 'photos/00000000-0000-4000-8000-000000000000' + suffix,
+  ),
+]) {
   const response = await get('/api/v1/' + resource)
   assert.equal(response.status, 401)
   assert.match(response.headers.get('cache-control') ?? '', /no-store/)

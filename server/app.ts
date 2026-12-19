@@ -1,3 +1,4 @@
+import { terrainRoutes } from './terrain.js'
 import Fastify, { LogController } from 'fastify'
 import rateLimit from '@fastify/rate-limit'
 import { sql } from 'drizzle-orm'
@@ -35,16 +36,23 @@ export async function createApp(config: Config) {
       400: 'INVALID_DATA',
       401: 'SIGN_IN_REQUIRED',
       404: 'NOT_FOUND',
+      409: 'KEY_REUSED',
+      412: req.url.includes('country-marks') ? 'MARK_CHANGED' : 'ENTRY_CHANGED',
+      413: 'PHOTO_LIMIT',
+      415: 'INVALID_PHOTO',
       429: 'RATE_LIMIT',
     }
     reply.code(status).send({ code: codes[status] ?? 'REQUEST_FAILED' })
   })
   await app.register(rateLimit, { global: false })
+  terrainRoutes(app)
   app.get('/api/health', async () => {
     await db.execute(sql`select 1 from countries limit 1`)
     return { status: 'ok' }
   })
   const authorize = accounts(app, db, config)
-  await app.register(async (api) => journalRoutes(api, db, authorize), { prefix: '/api/v1' })
+  await app.register(async (api) => journalRoutes(api, db, authorize, config), {
+    prefix: '/api/v1',
+  })
   return app
 }

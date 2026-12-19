@@ -1,3 +1,4 @@
+import { tr, label, countryName, quantity, numberText } from '../../i18n'
 import { PhotoPrint } from '../../components/PhotoPrint'
 import {
   ArrowLeft,
@@ -64,22 +65,28 @@ export function SignatureAtlas({
       <div className="folio">
         {nav.previous && !replay ? (
           <button onClick={nav.back}>
-            <ArrowLeft /> Back to {nav.previous}
+            <ArrowLeft /> {tr('atlas.backTo')} {label(nav.previous)}
           </button>
         ) : (
-          <span>{replay ? 'Now playing' : (dailyLabel ?? 'From the journal')}</span>
+          <span>
+            {replay ? tr('atlas.nowPlaying') : (dailyLabel ?? tr('atlas.fromTheJournal'))}
+          </span>
         )}
         {count > 1 && (
           <div>
             {!replay && !journey && !place && (
-              <button onClick={surprise} aria-label="Surprise me" title="Surprise me">
+              <button
+                onClick={surprise}
+                aria-label={tr('atlas.surpriseMe')}
+                title={tr('atlas.surpriseMe')}
+              >
                 <Shuffle />
               </button>
             )}
-            <button aria-label="Previous trip" onClick={() => step(-1)}>
+            <button aria-label={tr('photo.previousTrip')} onClick={() => step(-1)}>
               <ChevronLeft />
             </button>
-            <button aria-label="Next trip" onClick={() => step(1)}>
+            <button aria-label={tr('photo.nextTrip')} onClick={() => step(1)}>
               <ChevronRight />
             </button>
           </div>
@@ -90,16 +97,20 @@ export function SignatureAtlas({
         <h1>{place ? pin.place.name : trip.title}</h1>
         <div className="date">
           {place ? trip.title : formatDate(trip.startDate)} ·{' '}
-          {place ? formatDate(pin.date) : days(trip) + ' days'} · {trip.type}
+          {place ? formatDate(pin.date) : quantity('days', days(trip))} · {label(trip.type)}
         </div>
         <p>{place || replay ? entry?.note : trip.description}</p>
         <div className="journal-links">
           <button onClick={read}>
-            {replay ? 'Explore memory' : 'Open story'}
+            {replay ? tr('photo.exploreMemory') : tr('atlas.openStory')}
             <ArrowRight />
           </button>
           {!replay && (
-            <button aria-label="Favorite trip" aria-pressed={trip.favorite} onClick={favorite}>
+            <button
+              aria-label={tr('photo.favoriteTrip')}
+              aria-pressed={trip.favorite}
+              onClick={favorite}
+            >
               <Heart fill={trip.favorite ? 'currentColor' : 'none'} />
             </button>
           )}
@@ -109,12 +120,12 @@ export function SignatureAtlas({
         <div className="explore-links">
           <button onClick={() => nav.openCountry(pin.place.country.code)}>
             <MapPin />
-            {pin.place.country.name}
+            {countryName(pin.place.country)}
           </button>
           {journey ? (
             <button onClick={() => start({ kind: 'journey', tripId: trip.id })}>
               <Play />
-              Replay this journey
+              {tr('atlas.replayThisJourney')}
             </button>
           ) : (
             <button
@@ -123,20 +134,20 @@ export function SignatureAtlas({
               }
             >
               <Route />
-              View journey
+              {tr('atlas.viewJourney')}
             </button>
           )}
           {place && (
             <button onClick={album}>
               <Images />
-              Place photos
+              {tr('atlas.placePhotos')}
             </button>
           )}
         </div>
       )}
       {journey && (
         <div className="itinerary">
-          <div className="stop-legend" aria-label="Itinerary">
+          <div className="stop-legend" aria-label={tr('atlas.itinerary')}>
             {trip.entries.map(({ place, photo }, i) => (
               <button
                 key={photo.id}
@@ -149,7 +160,9 @@ export function SignatureAtlas({
             ))}
           </div>
           <details>
-            <summary>Route details · {trip.route.distance} km</summary>
+            <summary>
+              {tr('atlas.routeDetailsDot')} {numberText(trip.route.distance)} km
+            </summary>
             <Profile trip={trip} />
           </details>
         </div>

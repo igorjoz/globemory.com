@@ -2,7 +2,7 @@
 
 Every journey leaves a trace.
 
-Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create my globe** opens account registration for invited testers or the signed-in traveler’s atlas. Country and trip editing controls remain previews. The API supports durable journal entries.
+Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create account** opens account registration for [invited testers](docs/tester-invitation.md). Returning travelers can choose **Sign in**. Both links open the atlas when signed in. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places, notes and private photos. **Want to visit** keeps a separate country wish list.
 
 ![Globemory home](docs/screenshots/home/1440x900.jpg)
 
@@ -13,16 +13,48 @@ Use Node.js 22.12 or newer in the 22.x line with npm and Docker Compose. The pro
 ```sh
 npm ci
 npm run db:start
+npm run places:import
 npm run dev
 ```
 
-Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) includes a sample API write.
+The first place import requires Python 3 and internet access to GeoNames. Repeat it only to rebuild the local catalog. The test database uses an offline sample.
+
+Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) covers the journey editor.
 
 | Product view | Desktop | Phone |
 | --- | --- | --- |
 | [Home](http://127.0.0.1:5173/) | [Preview](docs/screenshots/home/1440x900.jpg) | [Preview](docs/screenshots/home/390x844.jpg) |
 | [Demo](http://127.0.0.1:5173/demo) | [Preview](docs/screenshots/demo/1440x900.jpg) | [Preview](docs/screenshots/demo/390x844.jpg) |
 | [My atlas](http://127.0.0.1:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
+| Mark countries | [Preview](docs/screenshots/mark-countries/1440x900.jpg) | [Preview](docs/screenshots/mark-countries/390x844.jpg) |
+| Your travels | [Preview](docs/screenshots/my-travels/1440x900.jpg) | [Preview](docs/screenshots/my-travels/390x844.jpg) |
+
+## Record visits
+
+Choose **Mark countries**, then tap countries on the globe or search by name or three-letter map code. **Visited** narrows the list to your selections and journeys. Tap a marked country again to add, change or remove years. Clear all its years to keep an undated mark. **Remove country** clears only the manual mark. **Done** returns to the atlas after the last write succeeds.
+
+**All time** counts each country or territory once across manual marks and journey stops. Amber indicates an unknown year. Green fades with time since the most recent known visit. Select a year to show just those visits. Search, editing, counts and year selection also work without WebGL.
+
+## Record journeys and plans
+
+Choose **Add a journey** in the atlas or open a visited country to prefer its places. Enter a name, a start date and a town or city. Select a result with its country and region or use **Enter manually** for coordinates in decimal degrees. Add optional dates, a journey type and notes at each stop. The arrows change the order. **Save journey** opens the numbered route. The connecting line illustrates the order of visits.
+
+Open **Journeys** to view, edit or delete a trip. A return to the same place counts once in the selected year or across all time. Deleting a trip preserves manual country marks.
+
+Choose **Want to visit** and select a country on the globe or list. Save an optional note. A new visit moves the plan to **Completed** with the note intact. Reopen it to plan a return. Plans stay separate from visit counts.
+
+| View | Desktop | Phone |
+| --- | --- | --- |
+| Journey editor | [Preview](docs/screenshots/journey-editor/1440x900.jpg) | [Preview](docs/screenshots/journey-editor/390x844.jpg) |
+| Route | [Preview](docs/screenshots/journey/1440x900.jpg) | [Preview](docs/screenshots/journey/390x844.jpg) |
+
+## Journey photos
+
+Choose **Add photos** at any stop. Pick JPEG, PNG, WebP or HEIC files up to 25 MiB and 60 megapixels each. Choose **Cover** to place one photograph on the globe. **Save journey** saves the route before uploading. Keep the tab open until the upload finishes. **Retry** resends one failed file. After a reload, select unsent files again.
+
+Open a thumbnail to view the large photo, swipe or use the arrow keys to browse, or change its stop or cover status. Deleting a stop or journey deletes its photos and originals. The [mobile preview](docs/screenshots/photos/390x844.png) shows a test journey. The local API stores originals and generated WebP files in `.cache/photos` by default. Keep this directory private and separate from the public demo assets. See the [deployment guide](deploy/README.md#private-journey-photos) for quotas and backups.
+
+## Design Lab
 
 Use the [Design Lab](http://127.0.0.1:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 
@@ -70,12 +102,14 @@ The check runs unit tests, API integration tests, both builds and Playwright. Th
 The processed assets are already included. The optional commands below are for changes to the cartography or sample routes. See [asset credits](ASSET_CREDITS.md) for the source data.
 
 - Unpack Natural Earth Shaded Relief and Ocean Bottom in a directory with `SR_50M.tif` and `OB_50M.tif` at its root. Run `node scripts/build-relief.mjs /path/to/rasters` to rebuild both WebP pyramids.
+- [Compare the close-up map in seven regions](docs/screenshots/topography/README.md). Topography loads from zoom 4 on the globe, personal atlas, demo, Modern and Signature views. Set `VITE_TOPOGRAPHY=false` before building to restore the previous map. The default build uses the API to fetch uncached heights.
+- The versioned vector archive is checked in. To rebuild it from the repository root, run `npm ci`, install `pmtiles==3.8.2` and `shapely==2.2.0` in a Python virtual environment and run `python scripts/build-topography.py`. The first run downloads Natural Earth v5.1.2 to `.cache/terrain/data`. Run `npm test` to validate the generated archive. Increment the archive version in the builder, client and tests when publishing changed data.
 - Run `node scripts/build-routes.mjs` to fetch missing Mapzen elevation tiles, shade them locally and write the 18 route sheets with their coordinate index. The default cache is `.cache/terrain`. Review the attribution when adding new regions.
 - Run `npm run format`, `npm test` and `npm run build` after regenerating the assets.
 
 ## Implementation
 
-React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, cartography and photos are local. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
+React, strict TypeScript, Vite, Tailwind CSS, Motion, React Router, Lucide, MapLibre GL JS, Natural Earth, Vitest and Playwright. The UI, fonts, vector maps and photos are local. Elevations are cached on the application server. WebGL2 enables map interaction. Without it the journal, timeline, album and filters stay available.
 
 - [MVP roadmap (in Polish)](MVP_ROADMAP.md)
 - [Implementation plan](IMPLEMENTATION_PLAN.md)

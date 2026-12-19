@@ -1,9 +1,12 @@
+import type { Country } from '../domain/model'
+import { tr, language, countryName, quantity } from '../i18n'
+import { journeyFrame } from '../domain/journeys'
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useReducedMotion } from 'motion/react'
-import { style, updateScene, type Scene } from './layers'
+import { paintMarks, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
 import { capabilities } from '../domain/signature'
@@ -24,8 +27,11 @@ interface Props {
   scene: Scene
   flat: boolean
   ref: Ref<Controls>
+  chooseJourney?: (id: string) => void
   choose?: (trip: Trip, photo: Photo, zoom?: number) => void
   failed: () => void
+  countryColors?: ReadonlyMap<string, string>
+  mark?: (code: string) => void
   country?: (code: string) => void
   interrupt?: () => void
 }
@@ -62,7 +68,18 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
     zoom,
   }
 }
-export function World({ ref, scene, flat, choose, failed, country, interrupt }: Props) {
+export function World({
+  ref,
+  countryColors,
+  scene,
+  flat,
+  choose,
+  chooseJourney,
+  failed,
+  country,
+  mark,
+  interrupt,
+}: Props) {
   const annotations = useRef<HTMLDivElement>(null)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<WorldMap>()
@@ -71,10 +88,13 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
   const reduced = useReducedMotion()
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
-  const callbacks = useRef({ choose, failed, country, interrupt })
+  const framing = useRef(false)
+  const framedTrip = useRef(scene.focused)
+
+  const callbacks = useRef({ choose, chooseJourney, failed, country, mark, interrupt })
   useEffect(() => {
-    callbacks.current = { choose, failed, country, interrupt }
-  }, [choose, failed, country, interrupt])
+    callbacks.current = { choose, chooseJourney, failed, country, mark, interrupt }
+  }, [choose, chooseJourney, failed, country, mark, interrupt])
   useEffect(() => {
     const container = node.current!
     let world: WorldMap
@@ -126,6 +146,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
     world.on('movestart', (event) => {
       if (event.originalEvent) {
         home.current = false
+        framing.current = false
         callbacks.current.interrupt?.()
       }
       setHint(undefined)
@@ -144,12 +165,21 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
       map.resize()
       if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
+      else if (framing.current && framedTrip.current)
+        map.jumpTo(
+          routeCamera(
+            journeyFrame(framedTrip.current),
+            container.clientWidth,
+            container.clientHeight,
+          ),
+        )
     }
     const observer = new ResizeObserver(resize)
     observer.observe(container)
     function shade() {
       if (!map) return
       if (!container.clientHeight) return
+      container.toggleAttribute('data-terrain', map.getZoom() >= 4 && !!map.getSource('heights'))
       const d = container.clientHeight * 1.5
       const radius =
         (512 * 2 ** map.getZoom()) / (2 * Math.PI * Math.cos((map.getCenter().lat * Math.PI) / 180))
@@ -161,9 +191,11 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
     }
     resize()
     shade()
+    map.on('idle', shade)
     map.on('move', shade)
     map.on('resize', shade)
     return () => {
+      map.off('idle', shade)
       map.off('move', shade)
       map.off('resize', shade)
       observer.disconnect()
@@ -171,19 +203,60 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
   }, [map, flat])
   useEffect(() => {
     if (!map) return
-    const detach = mountAnnotations(map, annotations.current!, scene, (photo, zoom) => {
-      const trip = scene.trips.find((t) => t.id === photo.tripId)
-      if (trip) callbacks.current.choose?.(trip, photo, zoom)
-    })
+    const previous = framedTrip.current
+    framedTrip.current = scene.focused
+    if (scene.focused) {
+      const frame = journeyFrame(scene.focused)
+      if (
+        previous &&
+        previous !== scene.focused &&
+        previous.id === scene.focused.id &&
+        previous.coverPhotoId === scene.focused.coverPhotoId &&
+        JSON.stringify(journeyFrame(previous)) === JSON.stringify(frame)
+      )
+        return
+      home.current = false
+      framing.current = true
+      const { clientWidth, clientHeight } = map.getContainer()
+      map.flyTo({
+        ...routeCamera(frame, clientWidth, clientHeight),
+        duration: reduced ? 0 : 900,
+      })
+    } else if (previous) {
+      framing.current = false
+      home.current = true
+      map.easeTo({ ...overview(map, flat), duration: reduced ? 0 : 650 })
+    }
+  }, [map, scene.focused, reduced, flat])
+  useEffect(() => {
+    if (map) paintMarks(map, countryColors)
+  }, [map, countryColors])
+  useEffect(() => {
+    if (!map) return
+    const detach = mountAnnotations(
+      map,
+      annotations.current!,
+      scene,
+      (photo, zoom) => {
+        const trip = scene.trips.find((t) => t.id === photo.tripId)
+        if (trip) callbacks.current.choose?.(trip, photo, zoom)
+      },
+      (id) => callbacks.current.chooseJourney?.(id),
+    )
+    map.getCanvas().setAttribute('aria-label', tr('home.worldGlobe'))
     const clear = updateScene(map, scene, !reduced)
     const visits = latestVisits(scene.trips)
     const photos = new Map(
       scene.trips.flatMap((t) => t.entries.map((e) => [e.photo.id, e.photo] as const)),
     )
     let hoverId: number | undefined
+    function hover(id: number, value: boolean) {
+      map?.setFeatureState({ source: 'countries', id }, { hover: value })
+      if (map?.getSource('geography'))
+        map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { hover: value })
+    }
     const reset = () => {
-      if (hoverId !== undefined)
-        map.setFeatureState({ source: 'countries', id: hoverId }, { hover: false })
+      if (hoverId !== undefined) hover(hoverId, false)
       hoverId = undefined
       map.getCanvas().style.cursor = ''
       setHint(undefined)
@@ -199,7 +272,9 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
         ],
         { layers: ['places'] },
       )[0]
-      const country = map.queryRenderedFeatures(event.point, { layers: ['land'] })[0]
+      const country = map.queryRenderedFeatures(event.point, {
+        layers: map.getLayer('fine-land') ? ['land', 'fine-land'] : ['land'],
+      })[0]
       if (!point && !country) {
         reset()
         return
@@ -208,6 +283,14 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       const trip = scene.trips.find((t) => t.id === photo?.tripId)
       if (click) {
         reset()
+        if (point?.properties.journey && callbacks.current.chooseJourney) {
+          callbacks.current.chooseJourney(point.properties.journey)
+          return
+        }
+        if (callbacks.current.mark && country) {
+          callbacks.current.mark(country.properties.code)
+          return
+        }
         if (
           trip &&
           photo &&
@@ -219,6 +302,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
         else if (trip && photo) callbacks.current.choose?.(trip, photo)
         else {
           home.current = false
+          framing.current = false
           callbacks.current.interrupt?.()
           map.easeTo({
             center: event.lngLat,
@@ -232,13 +316,17 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
         reset()
         if (country) {
           hoverId = Number(country.id)
-          map.setFeatureState({ source: 'countries', id: hoverId }, { hover: true })
+          hover(hoverId, true)
         }
       }
-      map.getCanvas().style.cursor = photo ? 'pointer' : 'zoom-in'
+      map.getCanvas().style.cursor =
+        photo || point?.properties.journey || callbacks.current.mark ? 'pointer' : 'zoom-in'
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
-        name: photo?.place.name ?? country?.properties.name,
+        name:
+          photo?.place.name ??
+          point?.properties.name ??
+          countryName(country?.properties as Country | undefined),
         x: Math.max(6, Math.min(w - 265, x + 280 > w ? x - 265 : x + 15)),
         y: Math.max(5, Math.min(y + 12, h - (photo ? 305 : 56))),
         photo,
@@ -257,7 +345,7 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       map.off('mouseout', reset)
       map.off('click', click)
     }
-  }, [map, scene, reduced])
+  }, [map, scene, reduced, language()])
   useImperativeHandle(
     ref,
     () => ({
@@ -293,11 +381,13 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
         if (map.isMoving()) await map.once('moveend')
       },
       zoom(step) {
+        framing.current = false
         callbacks.current.interrupt?.()
         home.current = false
         map?.zoomTo(map.getZoom() + step)
       },
       reset() {
+        framing.current = false
         home.current = true
         if (map)
           map.easeTo({ ...overview(map, flat, openingPhoto.current), duration: reduced ? 0 : 900 })
@@ -331,11 +421,9 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
       <div className="sphere" />
       <div className="annotations" ref={annotations} />
       {error ? (
-        <div className="map-status">
-          Map unavailable. Check WebGL or use Journeys, Album and the timeline.
-        </div>
+        <div className="map-status">{tr('atlas.unavailable')}</div>
       ) : !map ? (
-        <div className="map-status">Drawing the world…</div>
+        <div className="map-status">{tr('home.drawingTheWorld')}</div>
       ) : null}
       {hint && (
         <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>
@@ -345,8 +433,8 @@ export function World({ ref, scene, flat, choose, failed, country, interrupt }: 
             <>
               <h3>{hint.trip.title}</h3>
               <small>
-                {formatDate(hint.trip.startDate)} · {days(hint.trip)} days ·{' '}
-                {hint.trip.entries.length} photos
+                {formatDate(hint.trip.startDate)} · {quantity('days', days(hint.trip))} ·{' '}
+                {quantity('photos', hint.trip.entries.length)}
               </small>
               <p>{hint.trip.description}</p>
             </>

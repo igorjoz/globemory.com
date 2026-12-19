@@ -8,7 +8,7 @@
 - `src/Explorer.tsx` coordinates selections, filters, replay, reader state and camera snapshots. It derives a single scene for the renderer. The five compositions choose different presentation order, controls, photography and map layers.
 - `src/components` provides the memory, reader, timeline, tools and native modal dialogs. The photo viewer and grid are loaded on demand. A mobile photo swipe and arrow keys use the same wrapped index.
 - `src/domain` holds typed models, filtering, dates, color functions, statistics, route splitting and camera framing. It has no dependency on React or WebGL.
-- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The HTTP user repository reads country marks and trips in parallel after the session check. Independent country marks can omit the year. Personal trips support stops without photos. The atlas is empty only when both lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
+- `src/domain/journal.ts` defines the generic TypeScript repository contract and personal journal types. The HTTP user repository reads country marks, plans and trips in parallel after the session check. Independent country marks can contain multiple years or none. Personal trips support stops without photos. The atlas is empty only when all three lists are empty. The shared loading hook ignores results after unmount, exposes retry on failure and keeps these cases separate from an empty search.
 - `src/data/journal.ts` supplies the demo repository for the public demo and comparison routes. Each fictional trip contains dated entries with a primary photograph, photo list and place. Country membership works across borders and repeat visits. Routes use longitude first. The demo has one route per trip and a single photograph per entry.
 - `src/globe` owns renderer resources, map events, styling, route animation and the imperative camera commands. `src/styles` holds shared layout, theme-specific rules and mobile adaptations.
 - `src/prototypes` contains the Modern Atlas chapter and plate, the Living Atlas composition, Signature Atlas discovery and navigation, and the lazy full-screen story. Both photographic layouts use the same print component. Native dialogs allow a nested viewer to close back to the same point in the story. The print receives keyboard focus after closing. The hero selects a source using both screen dimensions. Local metadata supplies width, height, dominant tone and optional crop position.
@@ -24,11 +24,13 @@ The latest visible photo date for each country determines its fill. Memory Fade 
 
 ## Geography and resource lifetime
 
-MapLibre's worker is bundled with Vite's worker URL import. The map uses the same sources for globe and Mercator. Natural Earth country polygons are processed as GeoJSON tiles in the worker. Zooming past 3.7 loads a regional detail file and reveals individual stops. City names and waterways appear at larger scales. The cinematic settlement layer loads when needed. A CSS limb shade tracks the projected globe radius. No remote tile or font server is required.
+MapLibre's worker is bundled with Vite's worker URL import. The map uses the same sources for globe and Mercator. Natural Earth country polygons are processed as GeoJSON tiles in the worker. Zooming past 3.7 loads a regional detail file and reveals individual stops. City names and waterways appear at larger scales. The cinematic settlement layer loads when needed. A CSS limb shade tracks the projected globe radius. The browser requests all map assets from the application origin.
 
 Lines crossing the antimeridian split into separate segments at opposite edges. Great-circle samples connect successive cinematic memories. The camera unwraps longitudes for route bounds. The chapter uses the existing map and restores the previous center and zoom on close. A resize observer updates the canvas. Each scene removes its listeners and cancels its line animation when replaced. If WebGL2 fails, the screen retains the independent journal controls.
 
-Modern Atlas and Signature Atlas add two 512 px WebP raster sources at zoom levels 0 through 4, followed by refined outlines for nine countries on close approach. At route scale a single reusable image source displays a shaded local relief. Its Web Mercator bounds also project the SVG route in Living Atlas. Geographic text and prints use the live map projection, reject points on the reverse side and reserve space for nearby labels. Only visible prints acquire image elements. Repeated clicks on a count badge zoom in progressively. Each layout pass diffs visible elements against the previous frame and updates the DOM outside React. The mobile panel has three heights and the renderer observes changes to its available space.
+Modern Atlas and Signature Atlas use local 512 px WebP rasters through zoom 4. At zoom 3.8 the client imports the topography module. From zoom 4 MapLibre reads visible MVT tiles by HTTP range from a PMTiles archive. It contains country polygons, a water mask and rivers at z4–7 with an extent of 8192. At z10 the quantization step is half a CSS pixel. Natural Earth 1:10m geometry is generalized and some small waterways are absent. Selection, hover, borders and year colors share the land polygons and catalog IDs. The original source remains available on failure.
+
+A shared worker caches Terrarium heights for multidirectional hillshade and contours. The old land raster fades out by z5.5. At z8/9/10 contour intervals are 250/100/50 m, with labeled index lines at 1000/500/250 m. Vector and height failures fall back to the base map. After 15 seconds a subsequent move can retry. A reusable local route image provides fallback relief for matching trips. Its Web Mercator bounds also project the SVG route in Living Atlas. Geographic text and prints use the live map projection, reject points on the reverse side and reserve space for nearby labels. Only visible prints acquire image elements. Repeated clicks on a count badge zoom in progressively. Each layout pass diffs visible elements against the previous frame and updates the DOM outside React. The mobile panel has three heights and the renderer observes changes to its available space.
 
 ## Signature Atlas
 
@@ -40,27 +42,44 @@ Navigation uses world, country, journey and place levels. Search can enter any o
 
 Fastify serves same-origin JSON under `/api`. Drizzle migrations create the PostgreSQL schema. The catalog pairs the map's country codes and names with continents. Run `npm run db:generate` after schema changes, review the SQL, and run `npm run db:migrate` for development.
 
-The account routes under `/api/auth` expose email sign-up and sign-in, verification, resend, sign-out, password recovery and a minimal session lookup. Better Auth uses PostgreSQL sessions. Each private request checks a verified email against the server's tester list. Changes to the list take effect when the API container is recreated. Verification and password reset links carry tokens in the URL fragment. The SPA posts them after user confirmation. A password reset revokes sessions on every device.
+The account routes under `/api/auth` expose email sign-up and sign-in, verification, resend, sign-out, password recovery and a minimal session lookup. Better Auth uses PostgreSQL sessions. Each private request checks a verified email against the server's tester list. Changes to the list take effect when the API container is recreated. Verification and password reset links carry tokens in the URL fragment. Opening a verification link triggers one same-origin POST in the SPA. Success replaces the URL with the sign-in screen without starting a session. An existing session remains active. A plain GET cannot verify an address. Link scanners executing JavaScript may trigger the POST. Recovery submits its token only after both password fields match. A password reset revokes sessions on every device.
 
-The private API uses `GET /api/v1/country-marks`, `PUT` or `DELETE /api/v1/country-marks/:code`, `GET` or `POST /api/v1/trips` and `GET`, `PUT` or `DELETE /api/v1/trips/:id`. Writes require the configured Origin. Send `{}` or `{"year":2024}` to mark a country. The session determines ownership. Trip writes replace the ordered stop list atomically. Include an existing stop's `id` to keep it, omit the ID to create a stop and omit a stop from the list to remove it. Composite foreign keys enforce ownership across trips, stops and photo metadata. File uploads arrive in stage 5.
+Both messages use the shared HTML and plain-text renderer in `server/emailTemplates.ts`. Host the public graphics under `/mail/` before enabling a new template. Keep them available for previously delivered mail. Rebuild them with `node scripts/build-mail-art.mjs` after changing the globe or mark. Mailpit checks both versions against the same link. Playwright generates previews with synthetic tokens, checks narrow layouts and tests the action with images blocked.
+
+The private API uses `GET /api/v1/country-marks`, `PUT` or `DELETE /api/v1/country-marks/:code`, `GET` or `POST /api/v1/trips` and `GET`, `PUT` or `DELETE /api/v1/trips/:id`. Writes require the configured Origin. The country editor uses versioned writes described below. The session determines ownership. Trip writes replace the ordered stop list atomically. Include an existing stop's `id` to keep it, omit the ID to create a stop and omit a stop from the list to remove it. Composite foreign keys enforce ownership across trips, stops and photo metadata. See private journey photos below for file uploads.
+
+## Stage 3 · Countries and territories
+
+The private atlas loads the authenticated `GET /api/v1/countries` catalog alongside the journal. Both country geometries use the same 240 codes. The panel owns the active selection and passes colors and a pick handler to the existing start globe. The renderer draws a separate wash above the relief. Country selection replaces click-to-zoom only while marking. All controls remain available through the list after WebGL failure.
+
+A mark has a country, sorted distinct `years` and a UUID `version`. New writes use `PUT /api/v1/country-marks/:code` with `{"years":[]}` or `{"years":[2019,2024]}`. Valid years are integers from 1 through the current UTC year. An empty array keeps the country visited. Creation omits the precondition. Updates and deletes send the latest quoted version in `If-Match`. A stale version or duplicate creation yields 412. A successful PUT returns the new version and ETag. DELETE returns 204. The legacy scalar `year` mirrors the latest year and is absent on undated responses. Legacy writes with `{}` or `{"year":2024}` and unversioned deletes cannot overwrite a multi-year mark.
+
+Writes for one code run in order, coalescing queued edits. Distinct codes save independently. The editor displays pending changes immediately. After a failed request it rereads the marks to distinguish a lost acknowledgment from a concurrent edit or a retryable failure. Session changes discard the editor state. The personal timeline uses a union of marks and journey start years per country and counts each continent once. Unknown years never generate synthetic dates or photos. The demo retains its photographic timeline.
 
 ### Two-device check
 
-Use synthetic data. After registration and verification, sign in as tester A. Run this request once in the signed-in browser console, then reload the atlas.
+Use synthetic data. Start with a blank tester account and time the first five marks from sign-in. Choose Poland, Italy, France, Japan and Brazil. Add 2019 and 2024 to Italy and 2024 to Japan. Reload on a second device. All time should show five countries and three continents, 2019 one and one, and 2024 two and two. Remove Italy’s years and verify it remains amber. Remove its mark and verify four countries remain. Check that another account cannot see or change the entries. Repeat with WebGL disabled.
 
-```js
-await fetch('/api/v1/trips', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    title: 'Lake Como',
-    startDate: '2025-06-07',
-    stops: [
-      { name: 'Como', countryCode: 'ITA', position: [9.08, 45.81] },
-      { name: 'Bellagio', countryCode: 'ITA', position: [9.26, 45.98] },
-    ],
-  }),
-}).then(response => response.json())
-```
+### Two-device journey check
 
-Sign in again on a desktop and a phone. Confirm the same trip and stop order. Sign in as tester B in a separate session. The list must exclude A's entry and direct read, update and deletion of that trip must return 404. Repeat the two-account checks in `server/api.test.ts` for every new operation.
+On a clean tester account, mark Italy manually, then open Italy and choose **Add a journey**. Save Lake Como with a start date of 7 June 2025 and stops Milan, Como and Bellagio. Check the numbered route. Pinch to zoom out until only small dots remain, then zoom back in to recover the numbers and return to the list. Expect one country, one continent, one journey and three places. On a physical phone, log in to the same account, change the order, add a note to Como and save. Try saving a stale edit on the desktop, then reload to verify the phone's changes. Verify that a different tester cannot access this trip. Delete it and confirm that Italy stays until its manual mark is cleared.
+
+Plan a visit to Japan with a note. Mark Japan visited and verify the plan moves to Completed. Check that removing the visit keeps the completed note, then reopen the plan. Repeat with WebGL disabled.
+
+## Stage 4 · Journeys and places
+
+Authenticated `GET /api/v1/places?q=Milano&country=ITA` looks up prefixes in the PostgreSQL GeoNames index. It accepts a minimum of two characters and returns up to twelve distinct places. Exact matches rank first, followed by preferred country and population. The atlas never sends searches to an external provider. Catalog results include a numeric `geonameId`, region, name, three-letter country code and position in longitude, latitude order. Manual stops omit the catalog ID. A saved stop retains its own snapshot when the catalog changes. Place counts use the catalog ID and fall back to country, normalized name and coordinates rounded to four decimals for manual stops and older entries.
+
+Journey creates use a per-draft UUID in `Idempotency-Key`. A retry with the same payload and owner returns the existing journey. Different content under the same key returns 409. Trip edits and deletes require the latest quoted UUID in `If-Match`. Concurrent edits return 412 and the editor keeps the draft until the user reloads or discards it. A missing or foreign trip returns 404. Journey start dates cannot be later than today in UTC. The year filter uses the start date.
+
+`GET /api/v1/country-plans` lists private country plans. `PUT /api/v1/country-plans/:code` takes a note and creates an active plan, or edits and reopens it when given the current version. Updates and deletes require `If-Match`. A new manual mark, added visit year or newly included journey country completes an active plan inside the write transaction. Removing visits never changes completed plans.
+
+The personal map renders ordered stops and great-circle segments using the existing MapLibre sources. The selected trip controls camera framing. Its numbered badges and stop labels appear at zoom 5 and above when the nearest distinct stop is at least 36 CSS pixels away. Closer stops retain their small dots. A repeated position uses the first stop number, and the list keeps every visit. Planned countries use a separate color layer state. The list, forms and notes remain available without WebGL.
+
+## Private journey photos
+
+The editor keeps files against stable draft stop keys, saves the journey first, then maps the ordered response to server stop IDs. Two concurrent browser tasks send one multipart `file` per `POST /api/v1/stops/:id/photos` with a UUID `Idempotency-Key`. A selected cover uses `?cover=1`. Repeated bytes at a stop resolve to the same photo. The queue lives in the signed-in atlas. A reload retains uploaded files and requires reselecting unsent files.
+
+The API streams up to 25 MiB per photo to private staging, checks account and journey quotas under locks, and commits an original with a pending database job. A child process decodes JPEG, PNG, WebP or HEIC (up to 60 MP), applies orientation and produces metadata-free WebP variants at 2560 and 480 pixels. Only ready IDs enter `photoIds`. A trip also includes per-stop `photos` with dimensions and status, and a single `coverPhotoId` falling back to the first ready photo in stop and upload order. Database cascades enqueue file cleanup, including deletions through stop replacement. The map uses the cover stop's coordinates and shares print collision handling with the demo.
+
+Authenticated `GET /api/v1/photos/:id` returns the processing status. Its `/thumbnail` and `/display` subpaths only serve the owner's variants. Originals have no download route. Use the journey ETag for `PATCH /api/v1/photos/:id` with `stopId`, `DELETE /api/v1/photos/:id`, and `PUT /api/v1/trips/:id/cover` with `photoId`. Refetch the journey after a change. The existing trip update also accepts a retained cover ID. See [storage and rollback](deploy/README.md#private-journey-photos).

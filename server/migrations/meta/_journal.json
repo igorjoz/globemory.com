@@ -8,6 +8,41 @@
       "when": 1797536010208,
       "tag": "0000_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797540989919,
+      "tag": "0001_country_years",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797545129547,
+      "tag": "0002_country_boundaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797621654977,
+      "tag": "0003_journeys",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797627461782,
+      "tag": "0004_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797630054819,
+      "tag": "0005_optional_journey_details",
+      "breakpoints": true
     }
   ]
 }

@@ -214,6 +214,43 @@
   margin-bottom: 18px;
   letter-spacing: 0.18em;
 }
+.author-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 32px;
+  font-size: 14px;
+  line-height: 24px;
+  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
+}
+.author-credit::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  margin-right: 3px;
+  background: currentColor;
+  mask: url('/igorjoz.svg') center / contain no-repeat;
+}
+.author-credit strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.author-credit:hover strong,
+.author-credit:focus-visible strong {
+  color: var(--accent);
+}
+.start-preview .author-credit {
+  display: flex;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-height: 800px), (max-width: 540px) {
+  .start-copy .author-credit {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+}
 .start-choices {
   display: grid;
   margin-top: 24px;
@@ -469,5 +506,50 @@
   }
   .start-zoom {
     display: none;
+  }
+}
+
+.terrain-credit {
+  display: none;
+  position: absolute;
+  bottom: 1%;
+  right: 3%;
+  font-size: 11px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.start-map:has([data-terrain]) .terrain-credit {
+  display: block;
+}
+.start-sign-in {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.start-sign-in a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.start-sign-in a:hover {
+  color: var(--accent);
+}
+.start-sign-in + .author-credit {
+  margin-top: 10px;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .start-sign-in,
+  .start-sign-in + .author-credit {
+    margin-top: 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) and (max-height: 640px) {
+  .start-page:not(.account-page) .start-spread:has(.start-sign-in) .start-map {
+    height: 28svh;
+    min-height: 140px;
   }
 }
