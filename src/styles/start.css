@@ -522,3 +522,34 @@
 .start-map:has([data-terrain]) .terrain-credit {
   display: block;
 }
+.start-sign-in {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.start-sign-in a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.start-sign-in a:hover {
+  color: var(--accent);
+}
+.start-sign-in + .author-credit {
+  margin-top: 10px;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .start-sign-in,
+  .start-sign-in + .author-credit {
+    margin-top: 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) and (max-height: 640px) {
+  .start-page:not(.account-page) .start-spread:has(.start-sign-in) .start-map {
+    height: 28svh;
+    min-height: 140px;
+  }
+}

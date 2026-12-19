@@ -452,9 +452,14 @@ function Experience({
           )}
         </div>
         {demo && (
-          <Link className="create-globe" to="/register">
-            Create my globe <ArrowRight size={16} />
-          </Link>
+          <div className="demo-account">
+            <Link to="/login">
+              <span>Already have an account? </span>Sign in
+            </Link>
+            <Link className="create-globe" to="/register">
+              Create account <ArrowRight size={16} />
+            </Link>
+          </div>
         )}
       </header>
       <section className="stage">

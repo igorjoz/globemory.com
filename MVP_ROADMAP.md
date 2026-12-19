@@ -10,6 +10,7 @@
   - [x] **1.1. Topografia atlasu** — pokazać szczegółową rzeźbę terenu, granice i wody od z4 oraz poziomice od z8. [Porównania siedmiu regionów](docs/screenshots/topography/README.md).
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
+  - [x] **2.2. Rejestracja i logowanie** — ułatwić założenie konta z zaproszenia i powrót do własnego atlasu.
 - [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
 - [x] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
 - [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
@@ -49,6 +50,21 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 - [x] Pokazać adres odbiorcy, możliwość jego poprawienia i odliczanie do ponownej wysyłki. Dodać podgląd hasła i sprawdzanie zgodności obu pól przy resecie.
 - [x] Sprawdzić w Mailpit i Playwright treść wiadomości, aktywację, ponowne otwarcie linku, błąd sieci i reset hasła.
 - [x] Potwierdzić odbiór obu nowych wiadomości, aktywację konta i odzyskanie dostępu przez reset hasła na globemory.com.
+
+### Etap 2.2. Rejestracja i logowanie
+
+Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atlasu. Zachować styl Signature Atlas oraz adresy `/register` i `/login`.
+
+- [x] **[Zaproszenie](docs/tester-invitation.md).** Wyjaśnić, że zaproszona osoba musi założyć konto przy użyciu adresu, na który otrzymała wiadomość. Przycisk „Create my account” powinien prowadzić do `/register`.
+- [x] **Strona główna i demo.** Zastąpić „Create my globe” przyciskiem „Create account”. Obok udostępnić link „Already have an account? Sign in”.
+- [x] **Formularze.** Nad polami umieścić przełącznik „Sign in” / „Create account” z wyraźnie zaznaczoną aktywną opcją. Przy zmianie formularza zachować adres e-mail i wyczyścić hasło.
+- [x] **Treść.** Przy rejestracji pokazać „Create your account”, wskazówkę o adresie z zaproszenia i pole „Create password”. Przy logowaniu użyć „Sign in” i „Password” oraz umieścić „Forgot password?” przy polu hasła.
+- [x] **Pomyłki.** Po nieudanym logowaniu podpowiedzieć nowym osobom, jak założyć konto. Po próbie rejestracji wskazać też możliwość logowania i resetu hasła. Nie obiecywać wysyłki linku, jeśli wiadomość mogła nie zostać wysłana. Komunikaty nie powinny ujawniać, czy dany adres ma konto.
+- [x] **Weryfikacja lokalna.** W Playwright na komputerze i w emulacji telefonu sprawdzić rejestrację z zaproszenia, aktywację, ponowne logowanie i zmianę formularza po pomyłce. W Playwright uwzględnić też próbę ponownej rejestracji istniejącego konta.
+
+**Warunek ukończenia** — zaproszona osoba samodzielnie zakłada konto, potwierdza adres i otwiera atlas. Po wylogowaniu potrafi wrócić do atlasu. Jeśli wybierze niewłaściwy formularz, może go zmienić bez ponownego wpisywania adresu.
+
+**Do decyzji po próbie** — jeśli ponowne wpisywanie hasła po aktywacji utrudnia dostęp, ocenić automatyczne logowanie po potwierdzeniu adresu. Uwzględnić otwarcie linku na innym urządzeniu i przez skaner poczty.
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
@@ -108,7 +124,7 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 1. **Próba na środowisku testowym.** Uruchomić testy interfejsu i API oraz sprawdzić pełną ścieżkę na fizycznym iPhonie i telefonie z Androidem. Przetestować wolne połączenie, ponowienie wysyłki, brak WebGL i zmianę konta.
 2. **Ochrona danych.** Przygotować informację o prywatności, usuwanie konta wraz z plikami, kopie bazy i zdjęć. Przećwiczyć odtworzenie przykładowego atlasu z kopii.
 3. **Wdrożenie produkcyjne.** Rozszerzyć [obecną procedurę publikacji](deploy/README.md) o API, migracje bazy i kolejkę przetwarzania zdjęć. Sprawdzić możliwość powrotu do poprzedniej wersji bez utraty nowych wpisów. Monitorować błędy zapisu i przesyłania.
-4. **Próba z pięcioma osobami.** Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
+4. **Próba z pięcioma osobami.** Zacząć od samego zaproszenia i obserwować, jak uczestnicy docierają do atlasu bez podpowiedzi (etap 2.2). Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
 5. **Otwarcie bety dla 30–50 osób.** Rozszerzyć grupę po udanej próbie. Wstrzymać kolejne zaproszenia w razie utraty danych lub dostępu do cudzych wspomnień.
 
 **MVP jest gotowe**, gdy obie ścieżki działają na produkcji, użytkownicy mogą wrócić do własnych danych na innym urządzeniu, a zespół potrafi odtworzyć atlas z kopii. Uczestnicy mają dostęp do usuwania konta i zgłaszania problemów.
@@ -116,6 +132,8 @@ Na globemory.com działają publiczne demo i ekran konta dla zamkniętych testó
 ### Jak ocenimy betę
 
 Poniższe wartości to hipotezy do sprawdzenia. Dla małej grupy zapiszmy też liczbę osób i powody rezygnacji. Do pomiaru wystarczą identyfikator testowy, rodzaj zdarzenia i czas. Pomijamy treść wspomnień, nazwy miejsc i zdjęcia.
+
+Dla etapu 2.2 zanotować, ile zaproszonych osób najpierw próbuje się zalogować, ile zmienia formularz po nieudanej próbie i ile samodzielnie otwiera atlas. Porównać wyniki kolejnych grup, podając też liczebność każdej grupy. W pierwszej próbie zakładamy, że co najmniej 4 z 5 osób od razu wybiorą właściwy formularz, a wszystkie samodzielnie otworzą atlas.
 
 | Pytanie | Proponowany cel |
 | --- | --- |
@@ -133,6 +151,8 @@ Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na z
 | Wysoki | Import zdjęć z EXIF | Zaproponować daty i przystanki na podstawie wybranych zdjęć. Przed zapisem użytkownik sprawdza i poprawia propozycje |
 | Wysoki | Udostępnianie jednej podróży | Link do podglądu bez konta, wybór widocznych zdjęć i miejsc, możliwość wyłączenia linku |
 | Wysoki | Eksport własnego archiwum | Pobranie zdjęć i dziennika z datami, opisami i współrzędnymi w jednym archiwum |
+| Średni | Wspólny formularz z adresem e-mail | Po potwierdzeniu dostępu do skrzynki skierować użytkownika do logowania lub rejestracji, bez wcześniejszego ujawniania istnienia konta |
+| Średni | Logowanie linkiem bez hasła | Przy pierwszym użyciu linku z wiadomości utworzyć konto, przy kolejnych logować do atlasu. Sprawdzić czas dostarczania wiadomości i obsługę wygasłych linków |
 | Średni | Logowanie przez Google lub Apple | Skrócić rejestrację i umożliwić powiązanie z istniejącym kontem |
 | Średni | Rocznice podróży | Opcjonalne przypomnienie ze zdjęciem i odnośnikiem do wspomnienia |
 | Średni | Planowanie podróży | Zapisać przyszły wyjazd z opisem, proponowanymi datami i uporządkowanymi miejscami. Po powrocie przekształcić plan w odbytą podróż |

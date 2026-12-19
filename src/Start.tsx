@@ -87,11 +87,14 @@ function Welcome() {
       <p>Turn your favorite places, photos and stories into a personal travel atlas.</p>
       <div className="start-actions">
         <Link className="start-primary" to="/register">
-          Create my globe <ArrowRight size={19} />
+          Create account <ArrowRight size={19} />
         </Link>
         <Link className="start-demo" to="/demo">
           <Compass size={20} /> Explore demo
         </Link>
+      </div>
+      <div className="start-sign-in">
+        Already have an account? <Link to="/login">Sign in</Link>
       </div>
       <AuthorCredit />
     </>
