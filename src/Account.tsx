@@ -1,3 +1,6 @@
+import { localizeValidation, clearValidation } from './i18n/validation'
+import { LanguagePicker } from './i18n/Language'
+import { tr, type Message } from './i18n'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, MailCheck, UserRound, Eye, EyeOff, CircleCheck } from 'lucide-react'
@@ -7,14 +10,14 @@ import { JournalStatus } from './components/JournalStatus'
 import { useJournal } from './hooks/useJournal'
 import './styles/account.css'
 
-const invalidCredentials = 'Check your email and password.'
+const invalidCredentials = 'auth.checkYourEmailAndPassword'
 
 const screens = {
-  register: ['Create your account', 'Create account', 'sign-up/email'],
-  login: ['Sign in', 'Sign in', 'sign-in/email'],
-  'forgot-password': ['Forgot your password?', 'Send reset link', 'request-password-reset'],
-  'reset-password': ['Set a new password', 'Save password', 'reset-password'],
-  'verify-email': ['Check your inbox', 'Resend email', 'send-verification-email'],
+  register: ['auth.createYourAccount', 'home.createAccount', 'sign-up/email'],
+  login: ['home.signIn', 'home.signIn', 'sign-in/email'],
+  'forgot-password': ['auth.forgotYourPassword', 'auth.sendResetLink', 'request-password-reset'],
+  'reset-password': ['auth.setANewPassword', 'auth.savePassword', 'reset-password'],
+  'verify-email': ['auth.checkYourInbox', 'auth.resendEmail', 'send-verification-email'],
 } as const
 export type AccountScreen = keyof typeof screens
 
@@ -46,20 +49,21 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
     <>
       <button
         className="account-button"
-        aria-label="My account"
+        aria-label={tr('auth.myAccount')}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
         <UserRound size={18} />
-        <span>Account</span>
+        <span>{tr('auth.account')}</span>
       </button>
       {open && (
-        <Dialog title="My account" className="start-preview" close={() => setOpen(false)}>
-          <span className="mono">My account</span>
+        <Dialog title={tr('auth.myAccount')} className="start-preview" close={() => setOpen(false)}>
+          <span className="mono">{tr('auth.myAccount')}</span>
           <h2 className="account-email">{viewer.email}</h2>
-          {failed && <p role="alert">Couldn’t sign out. Please try again.</p>}
+          <LanguagePicker />
+          {failed && <p role="alert">{tr('auth.couldntSignOutPleaseTryAgain')}</p>}
           <button type="button" disabled={busy} className="start-primary" onClick={logout}>
-            Sign out
+            {tr('auth.signOut')}
           </button>
         </Dialog>
       )}
@@ -136,15 +140,19 @@ function PasswordField({
         <button
           type="button"
           aria-label={
-            (visible ? 'Hide ' : 'Show ') +
-            (label === 'Create password' ? 'password' : label.toLowerCase())
+            (visible ? tr('auth.hide') + ' ' : tr('auth.show') + ' ') +
+            (name === 'repeat'
+              ? tr('common.repeat')
+              : label === tr('auth.createPassword')
+                ? tr('auth.password').toLowerCase()
+                : label.toLowerCase())
           }
           onClick={() => setVisible(!visible)}
         >
           {visible ? <EyeOff size={19} /> : <Eye size={19} />}
         </button>
       </div>
-      {!login && name === 'password' && <small>At least 8 characters</small>}
+      {!login && name === 'password' && <small>{tr('auth.atLeast8Characters')}</small>}
     </div>
   )
 }
@@ -164,7 +172,7 @@ function Activation({ token }: { token: string }) {
         if (active)
           navigate('/login', {
             replace: true,
-            state: { notice: 'Your email is confirmed. Sign in to start exploring your world.' },
+            state: { notice: 'auth.verified' },
           })
       },
       (err) => {
@@ -180,18 +188,16 @@ function Activation({ token }: { token: string }) {
   }, [attempt, navigate, token])
   return (
     <div className="account-form">
-      <title>Confirm your email — Globemory</title>
+      <title>{tr('auth.confirmYourEmailGlobemory')}</title>
       <span className="mono">
         <MailCheck size={18} />
-        Account activation
+        {tr('auth.accountActivation')}{' '}
       </span>
       {failure ? (
         <>
-          <h1>Let’s try again.</h1>
+          <h1>{tr('auth.letsTryAgain')}</h1>
           <p role="alert">
-            {failure === 'limit'
-              ? 'Too many attempts. Please wait a minute.'
-              : 'Couldn’t reach Globemory. Check your connection.'}
+            {failure === 'limit' ? tr('auth.rateLimited') : tr('auth.checkConnection')}
           </p>
           <button
             className="start-primary retry-activation"
@@ -200,11 +206,11 @@ function Activation({ token }: { token: string }) {
               setAttempt((n) => n + 1)
             }}
           >
-            Try again
+            {tr('auth.tryAgain')}
           </button>
         </>
       ) : (
-        <h1 role="status">Confirming your email…</h1>
+        <h1 role="status">{tr('auth.confirmingYourEmail')}</h1>
       )}
     </div>
   )
@@ -222,8 +228,8 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
   const navigate = useNavigate()
   const [email, setEmail] = useState<string>(location.state?.email ?? '')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState<string>(location.state?.notice ?? '')
+  const [error, setError] = useState<Message | ''>('')
+  const [notice, setNotice] = useState<Message | ''>(location.state?.notice ?? '')
   const [unverified, setUnverified] = useState(false)
   const [until, setUntil] = useState<number>(location.state?.until ?? 0)
   const [now, setNow] = useState(Date.now)
@@ -238,7 +244,9 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
   const reset = screen === 'reset-password'
   const login = screen === 'login'
   const forgot = screen === 'forgot-password'
-  const [title, action, path] = screens[screen]
+  const [titleKey, actionKey, path] = screens[screen]
+  const title = tr(titleKey)
+  const action = tr(actionKey)
   const needPassword = login || screen === 'register' || reset
   const waiting = verify && !!location.state?.email
   const invalid = verify && location.state?.invalid && !notice
@@ -256,7 +264,7 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
     setNotice('')
     setUnverified(false)
     if (reset && password !== values.get('repeat')) {
-      setError('Passwords don’t match. Please try again.')
+      setError('auth.passwordMismatch')
       return
     }
     setBusy(true)
@@ -271,33 +279,25 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       } else if (screen === 'register') resend(true)
       else if (reset) {
         notify()
-        navigate('/login', { replace: true, state: { notice: 'Password saved. Sign in again.' } })
+        navigate('/login', { replace: true, state: { notice: 'auth.passwordSavedSignInAgain' } })
       } else {
         if (verify) {
           const time = Date.now()
           setNow(time)
           setUntil(time + 60000)
         }
-        setNotice(
-          forgot
-            ? 'If the account exists, we’ll send a reset link.'
-            : 'If your email needs confirmation, we’ll send a fresh link.',
-        )
+        setNotice(forgot ? 'auth.resetSent' : 'auth.verificationSent')
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429)
-        setError('Too many attempts. Please wait a minute.')
+      if (err instanceof ApiError && err.status === 429) setError('auth.rateLimited')
       else if (err instanceof ApiError && err.message === 'INVITE_REQUIRED')
-        setError(
-          'Globemory is currently available to invited testers only. Use the email address from your invitation.',
-        )
+        setError('auth.invitationRequired')
       else if (err instanceof ApiError && err.message === 'EMAIL_NOT_VERIFIED') {
-        setError('Confirm your email before signing in.')
+        setError('auth.confirmYourEmailBeforeSigningIn')
         setUnverified(true)
-      } else if (!(err instanceof ApiError) || err.status >= 500)
-        setError('Couldn’t reach Globemory. Please try again.')
-      else if (reset) setError('This link is invalid or has expired.')
-      else setError(login ? invalidCredentials : 'Check your email address and try again.')
+      } else if (!(err instanceof ApiError) || err.status >= 500) setError('auth.connectionFailed')
+      else if (reset) setError('auth.expired')
+      else setError(login ? invalidCredentials : 'auth.invalidEmail')
     } finally {
       setBusy(false)
     }
@@ -305,17 +305,20 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
   return (
     <div className="account-form">
       <title>{title + ' — Globemory'}</title>
-      <span className="mono">{verify && <MailCheck size={20} />}Closed testing</span>
-      <h1>{verify && !waiting ? 'Request a new link' : title}</h1>
+      <span className="mono">
+        {verify && <MailCheck size={20} />}
+        {tr('auth.closedTesting')}
+      </span>
+      <h1>{verify && !waiting ? tr('auth.requestANewLink') : title}</h1>
       {(login || screen === 'register') && (
-        <nav className="account-switch" aria-label="Account access">
+        <nav className="account-switch" aria-label={tr('auth.accountAccess')}>
           <Link
             to="/login"
             state={{ email }}
             onClick={login ? (event) => event.preventDefault() : undefined}
             aria-current={login ? 'page' : undefined}
           >
-            Sign in
+            {tr('home.signIn')}{' '}
           </Link>
           <Link
             to="/register"
@@ -323,42 +326,35 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
             onClick={!login ? (event) => event.preventDefault() : undefined}
             aria-current={!login ? 'page' : undefined}
           >
-            Create account
+            {tr('home.createAccount')}{' '}
           </Link>
         </nav>
       )}
       {notice && (
         <p className="account-success" role="status">
           <CircleCheck size={20} />
-          {notice}
+          {tr(notice)}
         </p>
       )}
-      {screen === 'register' && (
-        <p>First time here? Use the email address from your invitation and choose a password.</p>
-      )}
-      {login && !notice && <p>Welcome back to your travel atlas.</p>}
+      {screen === 'register' && <p>{tr('auth.invitationHelp')}</p>}
+      {login && !notice && <p>{tr('auth.welcomeBack')}</p>}
       {waiting && (
         <>
           <p>
-            If your email needs confirmation, check <strong className="recipient">{email}</strong>{' '}
-            for an activation link.
+            {tr('auth.ifYourEmailNeedsConfirmationCheck')}{' '}
+            <strong className="recipient">{email}</strong> {tr('auth.forAnActivationLink')}
           </p>
-          <p>
-            Open it within an hour to confirm your email and sign in. If it’s missing, check your
-            spam folder.
-          </p>
+          <p>{tr('auth.activationHelp')} </p>
         </>
       )}
-      {invalid && (
-        <p role="alert">This link is invalid or has expired. Enter your email to get a new link.</p>
-      )}
+      {invalid && <p role="alert">{tr('auth.invalidActivationLink')}</p>}
       {reset && !token ? (
-        <p role="alert">Open the link in your password reset email.</p>
+        <p role="alert">{tr('auth.openTheLinkInYourPassword')}</p>
       ) : (
-        <form onSubmit={submit}>
+        <form onInput={clearValidation} onInvalid={localizeValidation} onSubmit={submit}>
           {!reset && !waiting && (
             <label>
-              Email address
+              {tr('auth.emailAddress')}{' '}
               <input
                 name="email"
                 type="email"
@@ -372,25 +368,31 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
           {needPassword && (
             <PasswordField
               name="password"
-              label={reset ? 'New password' : login ? 'Password' : 'Create password'}
+              label={
+                reset
+                  ? tr('auth.newPassword')
+                  : login
+                    ? tr('auth.password')
+                    : tr('auth.createPassword')
+              }
               login={login}
             />
           )}
-          {reset && <PasswordField name="repeat" label="Repeat password" />}
+          {reset && <PasswordField name="repeat" label={tr('auth.repeatPassword')} />}
           {login && (
             <Link className="forgot-link" to="/forgot-password" state={{ email }}>
-              Forgot password?
+              {tr('auth.forgotPassword')}
             </Link>
           )}
           {error && (
             <p role="alert">
-              {error}
+              {tr(error)}
               {login && error === invalidCredentials && (
                 <>
                   {' '}
-                  First time here?{' '}
+                  {tr('auth.firstTimeHere')}{' '}
                   <Link to="/register" state={{ email }}>
-                    Create an account
+                    {tr('auth.createAnAccount')}
                   </Link>
                   .
                 </>
@@ -398,7 +400,11 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
             </p>
           )}
           <button type="submit" className="start-primary" disabled={busy || counting}>
-            {busy ? 'Please wait…' : counting ? 'Resend in ' + remaining + 's' : action}
+            {busy
+              ? tr('auth.pleaseWait')
+              : counting
+                ? tr('auth.resendIn') + ' ' + remaining + 's'
+                : action}
             <ArrowRight size={17} />
           </button>
         </form>
@@ -407,27 +413,29 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
         {waiting ? (
           <>
             <div>
-              Already have an account?{' '}
+              {tr('home.alreadyHaveAnAccount')}{' '}
               <Link to="/login" state={{ email }}>
-                Sign in
+                {tr('home.signIn')}{' '}
               </Link>
             </div>
             <Link to="/forgot-password" state={{ email }}>
-              Forgot password?
+              {tr('auth.forgotPassword')}
             </Link>
           </>
         ) : forgot || verify || reset ? (
           <Link to="/login" state={{ email }}>
-            Sign in
+            {tr('home.signIn')}{' '}
           </Link>
         ) : null}
         {waiting && (
           <Link to="/register" replace state={{ email }}>
-            Change email address
+            {tr('auth.changeEmailAddress')}
           </Link>
         )}
-        {unverified && <button onClick={() => resend(false)}>Resend verification</button>}
-        {reset && <Link to="/forgot-password">Request a new link</Link>}
+        {unverified && (
+          <button onClick={() => resend(false)}>{tr('auth.resendVerification')}</button>
+        )}
+        {reset && <Link to="/forgot-password">{tr('auth.requestANewLink')}</Link>}
       </div>
     </div>
   )

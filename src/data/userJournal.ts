@@ -1,3 +1,4 @@
+import { language } from '../i18n'
 import type { UserJournalRepository } from '../domain/journal'
 
 export interface Viewer {
@@ -26,6 +27,7 @@ export async function api<T>(
     signal: AbortSignal.timeout(15000),
     body: body && JSON.stringify(body),
     headers: {
+      ...(path.startsWith('auth/') && { 'Accept-Language': language() }),
       ...(body && { 'Content-Type': 'application/json' }),
       ...(requestKey && { 'Idempotency-Key': requestKey }),
       ...(version && { 'If-Match': '"' + version + '"' }),

@@ -1,3 +1,5 @@
+import { LanguagePicker } from './i18n/Language'
+import { tr } from './i18n'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
@@ -37,7 +39,7 @@ function AuthorCredit() {
       rel="noopener noreferrer"
     >
       <span>
-        Crafted by <strong>Igor Józefowicz</strong>
+        {tr('home.craftedBy')} <strong>Igor Józefowicz</strong>
       </span>
       <ArrowUpRight size={14} aria-hidden="true" />
     </a>
@@ -46,16 +48,13 @@ function AuthorCredit() {
 
 function Guide({ close }: { close: () => void }) {
   return (
-    <Dialog title="How it works" close={close} className="start-preview">
+    <Dialog title={tr('home.howItWorks')} close={close} className="start-preview">
       <span className="mono">Globemory</span>
-      <h2>How it works</h2>
-      <p>
-        Mark countries, save journeys with stops and notes, or keep a list of places you want to
-        visit.
-      </p>
-      <p>Explore the demo to see travel stories and replay a journey from stop to stop.</p>
+      <h2>{tr('home.howItWorks')}</h2>
+      <p>{tr('home.guide')}</p>
+      <p>{tr('home.demoGuide')}</p>
       <Link to="/demo" className="start-primary">
-        Explore demo <ArrowRight size={18} />
+        {tr('home.exploreDemo')} <ArrowRight size={18} />
       </Link>
       <AuthorCredit />
     </Dialog>
@@ -80,21 +79,20 @@ function Welcome() {
         />
       </svg>
       <h1>
-        Every journey
-        <br />
-        leaves <em>a trace.</em>
+        {tr('home.everyJourney')} <br />
+        {tr('home.leaves')} <em>{tr('home.aTrace')}</em>
       </h1>
-      <p>Turn your favorite places, photos and stories into a personal travel atlas.</p>
+      <p>{tr('home.introduction')}</p>
       <div className="start-actions">
         <Link className="start-primary" to="/register">
-          Create account <ArrowRight size={19} />
+          {tr('home.createAccount')} <ArrowRight size={19} />
         </Link>
         <Link className="start-demo" to="/demo">
-          <Compass size={20} /> Explore demo
+          <Compass size={20} /> {tr('home.exploreDemo')}
         </Link>
       </div>
       <div className="start-sign-in">
-        Already have an account? <Link to="/login">Sign in</Link>
+        {tr('home.alreadyHaveAnAccount')} <Link to="/login">{tr('home.signIn')}</Link>
       </div>
       <AuthorCredit />
     </>
@@ -135,41 +133,44 @@ export default function Start({
       }
     >
       {!screen && (
-        <title>{atlas ? 'My atlas — Globemory' : 'Globemory — Your personal travel atlas'}</title>
+        <title>
+          {atlas ? tr('home.myAtlasGlobemory') : tr('home.globemoryYourPersonalTravelAtlas')}
+        </title>
       )}
       <header className="start-header">
-        <Link to="/" className="start-logo" aria-label="Globemory home">
+        <Link to="/" className="start-logo" aria-label={tr('home.globemoryHome')}>
           <img width="40" height="40" src="/mark.svg" alt="" />
           Globemory
         </Link>
         {atlas || screen ? (
           <Link to="/demo">
-            <Compass size={18} /> Explore demo
+            <Compass size={18} /> {tr('home.exploreDemo')}
           </Link>
         ) : (
           <>
             <button
               className="start-guide"
-              aria-label="How it works"
+              aria-label={tr('home.howItWorks')}
               onClick={() => setPanel(true)}
               aria-haspopup="dialog"
             >
-              <BookOpen size={18} /> How it works
+              <BookOpen size={18} /> {tr('home.howItWorks')}
             </button>
-            <Link to="/login">Sign in</Link>
+            <Link to="/login">{tr('home.signIn')}</Link>
           </>
         )}
+        <LanguagePicker compact />
         <button
           className="start-light"
-          aria-label={dark ? 'Light mode' : 'Dark mode'}
+          aria-label={dark ? tr('home.lightMode') : tr('home.darkMode')}
           onClick={() => changeLighting(dark ? 'Day' : 'Blue hour')}
         >
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </header>
       <div className="start-spread">
-        <section className="start-map" aria-label="World globe">
-          <Suspense fallback={<div className="map-status">Drawing the world…</div>}>
+        <section className="start-map" aria-label={tr('home.worldGlobe')}>
+          <Suspense fallback={<div className="map-status">{tr('home.drawingTheWorld')}</div>}>
             <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
           </Suspense>
         </section>
