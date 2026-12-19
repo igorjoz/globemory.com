@@ -53,6 +53,7 @@ function grid(): FeatureCollection<LineString> {
     })),
   }
 }
+const neutralZoom = 9
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
 export function style(): StyleSpecification {
   return {
@@ -126,7 +127,15 @@ export function style(): StyleSpecification {
         source: 'countries',
         paint: {
           'fill-color': '#eea565',
-          'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.54, 0],
+          'fill-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            6,
+            ['case', ['boolean', ['feature-state', 'hover'], false], 0.54, 0],
+            neutralZoom,
+            0,
+          ],
         },
       },
       {
@@ -279,7 +288,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   map.setPaintProperty(
     'land',
     'fill-color',
-    visits.size ? ['interpolate', ['linear'], ['zoom'], 4, fill, 9, land] : land,
+    visits.size ? ['interpolate', ['linear'], ['zoom'], 4, fill, neutralZoom, land] : land,
   )
   map.setPaintProperty('grid', 'line-color', dark ? '#7babb8' : '#768c86')
   map.setPaintProperty('border', 'line-color', dark ? '#88b4c4' : '#7c938d')
@@ -447,7 +456,7 @@ export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) 
         type: 'fill',
         paint: {
           'fill-color': fill,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.78, 8, 0.14],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.78, 8, 0.14, neutralZoom, 0],
           'fill-color-transition': { duration: 120 },
         },
       },
