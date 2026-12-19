@@ -66,23 +66,41 @@ export function useReplay(trips: Trip[], theme: PrototypeTheme, map: RefObject<C
       clearTimeout(timer)
     }
   }, [trip, cursor, map, reduced])
-  useEffect(() => {
-    if (!replay?.playing || phase === 'flying' || phase === 'drawing' || phase === 'finished')
-      return
-    const timer = setTimeout(
-      () => {
-        if (replay.index === trips.length - 1) {
-          setPhase('finished')
-          map.current?.reset()
-          setReplay({ ...replay, playing: false })
-        } else {
-          setPhase('flying')
-          setReplay({ ...replay, index: replay.index + 1 })
-        }
-      },
-      (phase === 'opening' ? 1100 : capabilities(theme).photoStories ? 4600 : 3400) / speed,
-    )
-    return () => clearTimeout(timer)
-  }, [phase, replay, trips.length, map, theme, speed])
+  useReplayClock(
+    replay,
+    phase === 'opening'
+      ? 1100
+      : phase === 'memory'
+        ? capabilities(theme).photoStories
+          ? 4600
+          : 3400
+        : undefined,
+    trips.length,
+    (current) => {
+      if (current.index === trips.length - 1) {
+        setPhase('finished')
+        map.current?.reset()
+        setReplay({ ...current, playing: false })
+      } else {
+        setPhase('flying')
+        setReplay({ ...current, index: current.index + 1 })
+      }
+    },
+  )
   return { replay, setReplay, changeReplay, pause, phase, routeDuration }
+}
+
+// A change of cursor, speed or phase invalidates the pending advance in either atlas.
+export function useReplayClock<T extends ReplayState>(
+  state: T | undefined,
+  duration: number | undefined,
+  count: number,
+  advance: (current: T) => void,
+) {
+  const tick = useEffectEvent(advance)
+  useEffect(() => {
+    if (!state?.playing || duration === undefined || !count) return
+    const timer = setTimeout(() => tick(state), duration / state.speed)
+    return () => clearTimeout(timer)
+  }, [state, duration, count])
 }
