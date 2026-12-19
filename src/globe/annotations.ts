@@ -62,6 +62,22 @@ const polishRegions: Record<string, string> = {
   Tuscany: 'Toskania',
   Dalmatia: 'Dalmacja',
   Catalonia: 'Katalonia',
+  Warsaw: 'Warszawa',
+  London: 'Londyn',
+  Rome: 'Rzym',
+  Paris: 'Paryż',
+  Vienna: 'Wiedeń',
+  Prague: 'Praga',
+  Lisbon: 'Lizbona',
+  Madrid: 'Madryt',
+  Brussels: 'Bruksela',
+  Copenhagen: 'Kopenhaga',
+  Athens: 'Ateny',
+  Stockholm: 'Sztokholm',
+  Kyiv: 'Kijów',
+  Vilnius: 'Wilno',
+  Riga: 'Ryga',
+  Budapest: 'Budapeszt',
 }
 const typography = (): Annotation[] => [
   ...oceans.map(([name, x, y]): Annotation => ({
@@ -86,7 +102,7 @@ const typography = (): Annotation[] => [
     max: 6,
   })),
   ...capitals.map(([name, x, y]): Annotation => ({
-    name: String(name),
+    name: language() === 'pl' ? (polishRegions[String(name)] ?? String(name)) : String(name),
     position: [+x, +y],
     kind: 'city',
     min: 4.1,
@@ -118,7 +134,7 @@ function candidates(scene: Scene) {
     for (const t of journeys) {
       const id = t.coverPhotoId
       const stop = id && t.stops.find((s) => s.photoIds.includes(id))
-      if (id && stop)
+      if (id && stop && !scene.focused)
         rows.push({
           kind: 'print',
           name: journeyName(t),
@@ -129,7 +145,7 @@ function candidates(scene: Scene) {
             id,
             tripId: t.id,
             year: journeyDate(t)?.slice(0, 4) ?? '',
-            chosen: t.id === scene.focused?.id,
+            chosen: false,
           },
         })
     }
@@ -209,9 +225,10 @@ export function mountAnnotations(
   })
   const stops = journeyPins(scene.focused ? [scene.focused] : []).map(({ id, place, number }) => {
     const el = document.createElement('span')
-    el.className = 'annotation journey-number'
+    el.className = 'annotation journey-number' + (id === scene.activeStop ? ' selected-stop' : '')
     el.setAttribute('aria-hidden', 'true')
     el.textContent = String(number)
+    if (scene.focused?.stops.length === 1) el.dataset.caption = place.name
     el.hidden = true
     fragment.append(el)
     return { id, position: place.position, el }
@@ -265,7 +282,11 @@ export function mountAnnotations(
       })
       // Keep native label collision handling, but omit captions that would cover nearby dots.
       if (ids.length !== labeled?.length || ids.some((id, i) => id !== labeled?.[i])) {
-        map.setFilter('names', ['in', ['get', 'id'], ['literal', ids]])
+        map.setFilter('names', [
+          'in',
+          ['get', 'id'],
+          ['literal', scene.focused?.stops.length === 1 ? [] : ids],
+        ])
         labeled = ids
       }
     }

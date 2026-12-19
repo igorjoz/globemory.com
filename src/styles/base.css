@@ -140,3 +140,19 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+.atlas-panel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  min-height: 36svh;
+  font: 20px var(--serif);
+}
+.night .atlas-panel img {
+  filter: brightness(0) invert(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-panel img {
+    animation: atlas-drift 4s infinite;
+  }
+}

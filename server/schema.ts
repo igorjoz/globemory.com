@@ -99,15 +99,19 @@ export const marks = pgTable(
     check('year_range', sql`${t.year} between 1 and 9999`),
   ],
 )
-export const places = pgTable('places', {
-  id: integer('id').primaryKey(),
-  name: text('name').notNull(),
-  region: text('region').notNull(),
-  code: country(),
-  longitude: doublePrecision('longitude').notNull(),
-  latitude: doublePrecision('latitude').notNull(),
-  population: integer('population').notNull(),
-})
+export const places = pgTable(
+  'places',
+  {
+    id: integer('id').primaryKey(),
+    name: text('name').notNull(),
+    region: text('region').notNull(),
+    code: country(),
+    longitude: doublePrecision('longitude').notNull(),
+    latitude: doublePrecision('latitude').notNull(),
+    population: integer('population').notNull(),
+  },
+  (t) => [index('places_point_idx').using('gist', sql`point(${t.longitude}, ${t.latitude})`)],
+)
 export const placeNames = pgTable(
   'place_names',
   {

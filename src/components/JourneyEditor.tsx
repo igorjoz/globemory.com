@@ -1,3 +1,4 @@
+import { CoordinatePicker } from './CoordinatePicker'
 import { localizeValidation, clearValidation } from '../i18n/validation'
 import { numberText, tr, label, compareCountries, countryName, type Message } from '../i18n'
 import { DraftPhotos, type Selection, type Upload } from './PhotoUploads'
@@ -27,14 +28,20 @@ interface Props {
   reload: () => Promise<void>
 }
 
-function PlacePicker({
+export function PlacePicker({
   catalog,
   preferred,
+  coordinates,
+  pending,
+  keep,
   initial,
   choose,
   cancel,
   dirty,
 }: Pick<Props, 'catalog' | 'preferred'> & {
+  pending?: (mode?: 'query' | 'manual') => void
+  keep?: boolean
+  coordinates?: { longitude?: number; latitude?: number }
   initial?: StopInput
   choose: (stop: StopInput) => void
   cancel?: () => void
@@ -46,8 +53,12 @@ function PlacePicker({
   const [error, setError] = useState(false)
   const [name, setName] = useState(initial?.name ?? '')
   const [code, setCode] = useState(initial?.countryCode ?? preferred ?? '')
-  const [lng, setLng] = useState(initial?.position[0].toString() ?? '')
-  const [lat, setLat] = useState(initial?.position[1].toString() ?? '')
+  const [lng, setLng] = useState(
+    initial?.position[0].toString() ?? coordinates?.longitude?.toString() ?? '',
+  )
+  const [lat, setLat] = useState(
+    initial?.position[1].toString() ?? coordinates?.latitude?.toString() ?? '',
+  )
   const [invalid, setInvalid] = useState(false)
   const term = query.trim()
   useEffect(() => {
@@ -105,6 +116,18 @@ function PlacePicker({
               ))}
             </select>
           </label>
+          {coordinates && code && (
+            <CoordinatePicker
+              code={code}
+              lat={lat}
+              lng={lng}
+              choose={(x, y) => {
+                setLng(x)
+                setLat(y)
+                dirty()
+              }}
+            />
+          )}
           <div className="journey-pair">
             <label>
               {tr('journey.latitude')}{' '}
@@ -142,7 +165,7 @@ function PlacePicker({
             {tr('journey.findAPlace')}{' '}
             <input
               type="search"
-              autoFocus
+              autoFocus={!coordinates}
               autoComplete="off"
               maxLength={200}
               placeholder={
@@ -158,10 +181,17 @@ function PlacePicker({
                   setMatches(undefined)
                   setError(false)
                 }
+                pending?.(e.target.value.trim() ? 'query' : undefined)
                 search(e.target.value)
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') e.preventDefault()
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  if (matches?.length === 1) {
+                    const { region: _, ...place } = matches[0]
+                    choose(place)
+                  }
+                }
               }}
             />
           </label>
@@ -194,12 +224,19 @@ function PlacePicker({
         </>
       )}
       <div className="journey-actions">
-        <button className="text-action" type="button" onClick={() => setManual(!manual)}>
+        <button
+          className="text-action"
+          type="button"
+          onClick={() => {
+            pending?.(!manual ? 'manual' : term ? 'query' : undefined)
+            setManual(!manual)
+          }}
+        >
           {manual ? tr('journey.searchInstead') : tr('journey.enterManually')}
         </button>
         {cancel && (
           <button className="text-action" type="button" onClick={cancel}>
-            {tr('plans.cancel')}
+            {tr(keep ? 'import.keep' : 'plans.cancel')}
           </button>
         )}
       </div>
@@ -224,6 +261,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
     () => trip?.stops.map((s) => ({ ...stopInput(s), key: s.id })) ?? [],
   )
   const [files, setFiles] = useState<Selection[]>([])
+  const [removed, setRemoved] = useState<string[]>([])
   const [chosen, choose] = useState<string>()
   const existing =
     trip?.stops.filter((s) => stops.some((item) => item.id === s.id)).flatMap((s) => s.photoIds) ??
@@ -281,7 +319,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
     setError('')
     try {
       const result = trip
-        ? await userJournal.updateTrip(trip, body)
+        ? await userJournal.updateTrip(trip, body, removed)
         : await userJournal.createTrip(body, key)
       saved(
         result,
@@ -368,8 +406,10 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                       const count =
                         (trip?.stops.find((t) => t.id === s.id)?.photos?.length ?? 0) +
                         files.filter((f) => f.stop === s.key).length
-                      if (!count || confirm(tr('common.removeStop', { count })))
+                      if (!count || confirm(tr('common.removeStop', { count }))) {
+                        if (s.id) setRemoved([...removed, s.id])
                         update(stops.filter((t) => t !== s))
+                      }
                     }}
                   >
                     <Trash2 size={17} />

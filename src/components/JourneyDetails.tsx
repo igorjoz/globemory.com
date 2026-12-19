@@ -2,7 +2,7 @@ import { tr, label, countryName, type Message } from '../i18n'
 import { JourneyPhotos } from './JourneyPhotos'
 import type { Upload } from './PhotoUploads'
 import { useState } from 'react'
-import { ChevronLeft, Trash2 } from 'lucide-react'
+import { MapPin, ChevronLeft, Trash2 } from 'lucide-react'
 import type { UserTrip } from '../domain/journal'
 import { ApiError, userJournal } from '../data/userJournal'
 import { journeyName } from '../domain/journeys'
@@ -11,6 +11,9 @@ import { Dialog } from './Dialog'
 
 export function JourneyDetails({
   trip,
+  compact,
+  expand,
+  locate,
   enqueue,
   refresh,
   uploading,
@@ -23,6 +26,9 @@ export function JourneyDetails({
   refresh: (id: string) => Promise<void>
   uploading: boolean
   trip: UserTrip
+  compact: boolean
+  expand: () => void
+  locate?: (s: UserTrip['stops'][number]) => void
   back: () => void
   edit: () => void
   remove: () => void
@@ -59,6 +65,7 @@ export function JourneyDetails({
         <p>
           {trip.startDate && formatDate(trip.startDate)}
           {trip.endDate &&
+            trip.endDate !== trip.startDate &&
             (trip.startDate ? ' – ' : tr('journey.ended') + ' ') + formatDate(trip.endDate)}
           {trip.type && (trip.startDate || trip.endDate ? ' · ' : '') + label(trip.type)}
         </p>
@@ -68,8 +75,23 @@ export function JourneyDetails({
           <li className="journey-row" key={id}>
             <span className="stop-index">{i + 1}</span>
             <div className="stop-content">
-              <strong>{place.name}</strong>
-              <small>{countryName(place.country)}</small>
+              {locate ? (
+                <button className="stop-location" onClick={() => locate(trip.stops[i])}>
+                  <MapPin size={15} />
+                  {trip.stops.length === 1 && journeyName(trip) === place.name ? (
+                    countryName(place.country)
+                  ) : (
+                    <>
+                      <strong>{place.name}</strong> · {countryName(place.country)}
+                    </>
+                  )}
+                </button>
+              ) : (
+                <>
+                  <strong>{place.name}</strong>
+                  <small>{countryName(place.country)}</small>
+                </>
+              )}
               {note && <p>{note}</p>}
               <JourneyPhotos
                 trip={trip}
@@ -82,14 +104,20 @@ export function JourneyDetails({
           </li>
         ))}
       </ol>
-      <div className="journey-actions">
-        <button className="start-primary" disabled={uploading} onClick={edit}>
-          {tr('journey.editJourney')}
+      {compact ? (
+        <button className="text-action" onClick={expand}>
+          {tr('mobile.details')}
         </button>
-        <button className="country-remove" disabled={uploading} onClick={() => setConfirm(true)}>
-          <Trash2 size={16} /> {tr('journey.deleteJourney')}
-        </button>
-      </div>
+      ) : (
+        <div className="journey-actions">
+          <button className="start-primary" disabled={uploading} onClick={edit}>
+            {tr('journey.editJourney')}
+          </button>
+          <button className="country-remove" disabled={uploading} onClick={() => setConfirm(true)}>
+            <Trash2 size={16} /> {tr('journey.deleteJourney')}
+          </button>
+        </div>
+      )}
       {confirm && (
         <Dialog
           title={tr('journey.deleteJourney')}

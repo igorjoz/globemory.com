@@ -1,5 +1,6 @@
 import { tr } from '../i18n'
 import { useRef, useState, type ReactNode } from 'react'
+export const nextPosition = (position: number) => (position + 1) % 3
 export function AtlasSheet({
   children,
   onStep,
@@ -34,7 +35,7 @@ export function AtlasSheet({
       <button
         className="grip"
         aria-label={tr('atlas.resizeMemoryPanel')}
-        onClick={() => setHeight((height + 1) % 3)}
+        onClick={() => setHeight(nextPosition(height))}
       >
         <span />
       </button>

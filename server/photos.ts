@@ -4,7 +4,7 @@ import { createWriteStream } from 'node:fs'
 import { open, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, sql, inArray } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import type { Database } from './db.js'
@@ -30,6 +30,29 @@ export function photoRoutes(app: FastifyInstance, db: Database, config: Config) 
   const wake = photoWorker(app, db, root)
   const max = 25 * 1024 * 1024
   app.register(multipart, { limits: { files: 1, fields: 0, fileSize: max + 1 } })
+  app.post('/photos/check-duplicates', async (req) => {
+    const { digests } = z
+      .object({ digests: z.array(z.string().regex(/^[a-f0-9]{64}$/)).max(200) })
+      .parse(req.body)
+    const duplicates = digests.length
+      ? await db
+          .select({ digest: photos.digest, tripId: stops.tripId, stopId: photos.stopId })
+          .from(photos)
+          .innerJoin(stops, eq(stops.id, photos.stopId))
+          .where(
+            and(
+              eq(photos.userId, req.owner),
+              inArray(photos.digest, digests),
+              sql`${photos.status} <> 'failed'`,
+            ),
+          )
+      : []
+    const { rows } = await db.execute<{ tripId: string; count: number; bytes: number }>(sql`
+      SELECT s.trip_id AS "tripId", count(*)::int AS count,coalesce(sum(bytes),0)::float8 AS bytes
+      FROM photos p JOIN trip_stops s ON s.id=p.stop_id WHERE p.user_id=${req.owner} GROUP BY s.trip_id`)
+    const { photoLimit, tripLimit, storageLimit } = config
+    return { duplicates, usage: rows, photoLimit, tripLimit, storageLimit }
+  })
   async function owned(req: FastifyRequest) {
     const [p] = await db
       .select({ photo: photos, tripId: stops.tripId })

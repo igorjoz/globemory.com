@@ -43,6 +43,13 @@
       "when": 1797630054819,
       "tag": "0005_optional_journey_details",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797684895145,
+      "tag": "0006_nearby_places",
+      "breakpoints": true
     }
   ]
 }

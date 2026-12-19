@@ -1,0 +1,202 @@
+/* One surface spans HTML startup, lazy routes and the first demo request. */
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+}
+#root:not(:empty):not(:has(.atlas-pending)) + #opening {
+  opacity: 0;
+  display: none;
+  transition:
+    opacity 180ms,
+    display 180ms allow-discrete;
+}
+/* Stop announcing the old status as soon as the page is usable. */
+#root:not(:empty):not(:has(.atlas-pending)) + #opening .atlas-caption {
+  visibility: hidden;
+}
+.atlas-loader {
+  --atlas-paper: #f9f8f2;
+  --atlas-accent: #ac552f;
+  color: #203e34;
+  background: var(--atlas-paper);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  isolation: isolate;
+  overflow: hidden;
+}
+.atlas-loader.dusk {
+  --atlas-paper: #102720;
+  --atlas-accent: #e3a078;
+  color: #f4f1e7;
+}
+.atlas-loader.living:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/grain.svg');
+  opacity: 0.06;
+}
+.atlas-lines {
+  width: max(46cqw, 42cqh);
+  height: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.07;
+  animation: atlas-in 0.3s;
+}
+.dusk .atlas-lines {
+  opacity: 0.08;
+}
+.atlas-lines:last-child {
+  top: auto;
+  left: auto;
+  bottom: 0;
+  right: 0;
+  rotate: 180deg;
+}
+.atlas-face {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font:
+    500 clamp(23px, 7cqmin, 54px)/1.08 'Fraunces Variable',
+    Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+.atlas-face svg {
+  display: block;
+  width: 2.55em;
+  margin: 0 auto 0.42em;
+  stroke-width: 1.45;
+}
+.atlas-face div {
+  animation: atlas-in 0.45s 0.75s both;
+}
+.atlas-ring,
+.atlas-grid > * {
+  stroke-dasharray: 1;
+  animation: atlas-draw 0.5s 0.15s both;
+}
+.atlas-grid > * {
+  animation: atlas-draw 0.55s 0.4s both;
+}
+.atlas-needle {
+  transform-origin: center;
+  animation:
+    atlas-turn 0.55s 0.65s both,
+    atlas-drift 4s 1.4s infinite;
+}
+.atlas-caption {
+  position: absolute;
+  top: calc(47% + clamp(63px, 19cqmin, 148px));
+  width: 100%;
+  left: 0;
+  text-align: center;
+  font:
+    400 clamp(11px, 2cqmin, 15px)/1.5 'Inter Variable',
+    sans-serif;
+  letter-spacing: 0.03em;
+  animation: atlas-in 0.4s 1s both;
+}
+.living .atlas-caption:before {
+  content: '';
+  display: block;
+  margin: 0 auto 1em;
+  width: 8em;
+  height: 7px;
+
+  color: var(--atlas-accent);
+  clip-path: polygon(
+    0 45%,
+    46% 45%,
+    50% 0,
+    54% 45%,
+    100% 45%,
+    100% 55%,
+    54% 55%,
+    50% 100%,
+    46% 55%,
+    0 55%
+  );
+  background: currentColor;
+}
+.living .atlas-art:before,
+.living .atlas-art:after {
+  position: absolute;
+  content: 'N';
+  top: 7%;
+  right: 6%;
+  padding: 0 12px 9px;
+  border-bottom: 1px solid;
+  font: 11px monospace;
+  text-align: center;
+  opacity: 0.46;
+}
+.living .atlas-art:after {
+  content: '0°';
+  top: auto;
+  right: auto;
+  left: 6%;
+  bottom: 7%;
+}
+@keyframes atlas-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes atlas-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes atlas-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-74deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+@keyframes atlas-drift {
+  25% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #opening,
+  .atlas-loader * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@container (min-width: 340px) and (min-height: 430px) {
+  .atlas-caption {
+    font-size: clamp(14px, 2cqmin, 15px);
+  }
+  .atlas-face {
+    font-size: clamp(34px, 7cqmin, 54px);
+  }
+  .living .atlas-caption,
+  .minimal .atlas-caption {
+    top: calc(47% + clamp(94px, 19cqmin, 148px));
+  }
+}

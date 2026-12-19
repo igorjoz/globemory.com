@@ -1,5 +1,6 @@
 import type { Country } from '../domain/model'
 import { tr, language, countryName, quantity } from '../i18n'
+import { streets, type StreetMode } from './streets'
 import { journeyFrame } from '../domain/journeys'
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
@@ -24,6 +25,8 @@ export interface Controls {
   read: () => Camera | undefined
 }
 interface Props {
+  streetMode?: StreetMode
+  locate?: { position: Coordinates }
   scene: Scene
   flat: boolean
   ref: Ref<Controls>
@@ -41,6 +44,13 @@ interface Hint {
   name: string
   photo?: Photo
   trip?: Trip
+}
+function frameJourney(map: WorldMap, points: Coordinates[]) {
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  const camera = routeCamera(points, Math.max(64, w - 64), Math.max(64, h - 48))
+  if (points.length && points.every((p) => p[0] === points[0][0] && p[1] === points[0][1]))
+    camera.zoom = Math.min(map.getMaxZoom(), 11)
+  return camera
 }
 function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
@@ -70,6 +80,8 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
 }
 export function World({
   ref,
+  streetMode,
+  locate,
   countryColors,
   scene,
   flat,
@@ -89,7 +101,7 @@ export function World({
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
   const framing = useRef(false)
-  const framedTrip = useRef(scene.focused)
+  const framedTrip = useRef<Scene['focused']>(undefined)
 
   const callbacks = useRef({ choose, chooseJourney, failed, country, mark, interrupt })
   useEffect(() => {
@@ -166,13 +178,7 @@ export function World({
       map.resize()
       if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
       else if (framing.current && framedTrip.current)
-        map.jumpTo(
-          routeCamera(
-            journeyFrame(framedTrip.current),
-            container.clientWidth,
-            container.clientHeight,
-          ),
-        )
+        map.jumpTo(frameJourney(map, journeyFrame(framedTrip.current)))
     }
     const observer = new ResizeObserver(resize)
     observer.observe(container)
@@ -201,6 +207,12 @@ export function World({
       observer.disconnect()
     }
   }, [map, flat])
+  const stopNames = JSON.stringify(scene.focused?.stops.map((s) => s.place.name) ?? [])
+  useEffect(() => {
+    if (!map) return
+    map.setMaxZoom(streetMode && streetMode !== 'atlas' ? 17 : 10)
+    if (streetMode) return streets(map, streetMode, scene.dark, JSON.parse(stopNames))
+  }, [map, streetMode, scene.dark, stopNames, language()])
   useEffect(() => {
     if (!map) return
     const previous = framedTrip.current
@@ -209,17 +221,14 @@ export function World({
       const frame = journeyFrame(scene.focused)
       if (
         previous &&
-        previous !== scene.focused &&
         previous.id === scene.focused.id &&
-        previous.coverPhotoId === scene.focused.coverPhotoId &&
         JSON.stringify(journeyFrame(previous)) === JSON.stringify(frame)
       )
         return
       home.current = false
       framing.current = true
-      const { clientWidth, clientHeight } = map.getContainer()
       map.flyTo({
-        ...routeCamera(frame, clientWidth, clientHeight),
+        ...frameJourney(map, frame),
         duration: reduced ? 0 : 900,
       })
     } else if (previous) {
@@ -228,6 +237,16 @@ export function World({
       map.easeTo({ ...overview(map, flat), duration: reduced ? 0 : 650 })
     }
   }, [map, scene.focused, reduced, flat])
+  useEffect(() => {
+    if (!map || !locate) return
+    framing.current = false
+    home.current = false
+    map.easeTo({
+      center: locate.position,
+      zoom: Math.min(13, map.getMaxZoom()),
+      duration: reduced ? 0 : 450,
+    })
+  }, [map, locate, reduced])
   useEffect(() => {
     if (map) paintMarks(map, countryColors)
   }, [map, countryColors])
@@ -306,7 +325,7 @@ export function World({
           callbacks.current.interrupt?.()
           map.easeTo({
             center: event.lngLat,
-            zoom: Math.min(10, map.getZoom() + 1),
+            zoom: Math.min(map.getMaxZoom(), map.getZoom() + 1),
             duration: reduced ? 0 : 500,
           })
         }
@@ -387,6 +406,15 @@ export function World({
         map?.zoomTo(map.getZoom() + step)
       },
       reset() {
+        if (map && framedTrip.current) {
+          home.current = false
+          framing.current = true
+          map.easeTo({
+            ...frameJourney(map, journeyFrame(framedTrip.current)),
+            duration: reduced ? 0 : 650,
+          })
+          return
+        }
         framing.current = false
         home.current = true
         if (map)
@@ -423,7 +451,9 @@ export function World({
       {error ? (
         <div className="map-status">{tr('atlas.unavailable')}</div>
       ) : !map ? (
-        <div className="map-status">{tr('home.drawingTheWorld')}</div>
+        <div className="map-status" role="status">
+          {tr('home.drawingTheWorld')}
+        </div>
       ) : null}
       {hint && (
         <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>

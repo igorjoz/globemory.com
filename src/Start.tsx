@@ -16,6 +16,7 @@ import './styles/explorer.css'
 import './styles/responsive.css'
 import './styles/atlas.css'
 import './styles/atlas-mobile.css'
+import './styles/mobile-journal.css'
 import './styles/signature.css'
 import './styles/start.css'
 import './styles/countries.css'
@@ -101,7 +102,7 @@ function Welcome() {
 
 function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) => void }) {
   const { result, retry } = useJournal(read)
-  if (!result) return <JournalStatus />
+  if (!result) return <JournalStatus panel />
   if (result.status === 'error')
     return (
       <>
@@ -129,6 +130,7 @@ export default function Start({
       className={
         'start-page signature-atlas photo-atlas atlas-v2' +
         (screen ? ' account-page' : '') +
+        (atlas && map?.mobile ? ' mobile-journal' : '') +
         (dark ? ' night' : '')
       }
     >
@@ -142,7 +144,9 @@ export default function Start({
           <img width="40" height="40" src="/mark.svg" alt="" />
           Globemory
         </Link>
-        {atlas || screen ? (
+        {atlas && map?.mobile ? (
+          <AccountMenu viewer={map.viewer} compact />
+        ) : atlas || screen ? (
           <Link to="/demo">
             <Compass size={18} /> {tr('home.exploreDemo')}
           </Link>
@@ -170,7 +174,13 @@ export default function Start({
       </header>
       <div className="start-spread">
         <section className="start-map" aria-label={tr('home.worldGlobe')}>
-          <Suspense fallback={<div className="map-status">{tr('home.drawingTheWorld')}</div>}>
+          <Suspense
+            fallback={
+              <div className="map-status" role="status">
+                {tr('home.drawingTheWorld')}
+              </div>
+            }
+          >
             <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
           </Suspense>
         </section>

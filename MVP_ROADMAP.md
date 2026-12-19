@@ -8,18 +8,23 @@
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
   - [x] **1.1. Topografia atlasu** — pokazać szczegółową rzeźbę terenu, granice i wody od z4 oraz poziomice od z8. [Porównania siedmiu regionów](docs/screenshots/topography/README.md).
+- [x] **1.2. Ekran ładowania** — Living Cartography w trybie dziennym i nocnym, z porównaniem [trzech animacji](docs/screenshots/loading/comparison.jpg) pod adresem `/design-lab/loading`.
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
   - [x] **2.2. Rejestracja i logowanie** — ułatwić założenie konta z zaproszenia i powrót do własnego atlasu.
 - [x] **3. Odwiedzone kraje** — zaznaczać kraje na globusie lub liście i przeglądać historię wizyt według lat.
 - [x] **4. Podróże i miejsca** — zapisywać i edytować wyjazdy bez zdjęć oraz prowadzić listę krajów do odwiedzenia.
   - [ ] **4.1. Statystyki podróży** — zobaczyć, jak z każdym rokiem powiększał się atlas, i sprawdzić postęp na globusie.
-- [ ] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
+- [x] **5. Zdjęcia** — dodać zdjęcia z telefonu i zobaczyć je na globusie.
+- [x] **5.1. Podróże ze zdjęć** — tworzyć i uzupełniać podróże z galerii bezpośrednio na globusie.
+- [x] **5.2. Lokalizacja zdjęć z telefonu** — odzyskiwać lokalizację z oryginału i wyjaśniać brak GPS.
+- [x] **5.3. Bezpieczny zapis zdjęć** — wskazać brakujące dane i chronić istniejącą trasę.
+- [x] **5.4. Mobilny atlas** — udostępnić wysuwany panel oraz mapę ulic i dzielnic.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
 - [x] **6.1. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
 - [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
 
-Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
+Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5.1 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
 
 ## Etap 1. Jeden atlas i osobne demo
 
@@ -127,9 +132,47 @@ Zostawić podstawowe liczniki na globusie. Z nich i z nawigacji otwierać widok 
 - [x] Zapis podróży przed wysyłką, postęp i ponowienie pojedynczego pliku po utracie połączenia.
 - [x] Kadrowanie globusa na przystanku z okładką, powrót do zwykłych znaczników po usunięciu zdjęć oraz galeria dostępna bez WebGL.
 - [x] Sprawdzenie izolacji kont, dwóch sesji, utraty odpowiedzi, wznowienia przetwarzania po restarcie i usuwania plików w środowisku testowym.
-- [ ] Potwierdzić na fizycznym iPhonie i Androidzie wybór zdjęć z biblioteki, odczyt na komputerze i czas do pierwszego zapisu.
 
 **Warunek ukończenia** — zdjęcia przesłane z telefonu otwierają się na komputerze. Przerwanie i ponowienie wysyłki nie tworzy duplikatów. Drugie konto nie ma dostępu do plików ani miniatur.
+
+## Etap 5.1. Podróże ze zdjęć
+
+- [x] Otworzyć galerię przyciskiem „Dodaj zdjęcia” przy globusie lub przeciągnąć pliki na atlas.
+- [x] Odczytać lokalny czas i GPS z EXIF w przeglądarce. Odnaleźć miejscowości we własnym katalogu GeoNames i sprawdzić duplikaty na koncie.
+- [x] Zaproponować przystanki w kolejności wykonania zdjęć, osobne wyjazdy po przerwie ponad 7 dni oraz dopasowanie do zapisanych podróży. Zdjęcia bez daty pokazać osobno.
+- [x] Przed wysłaniem oryginałów umożliwić korektę miejsc i dat, zbiorcze przypisanie zdjęć, zmianę okładki, podział i łączenie propozycji oraz zatwierdzenie każdej podróży osobno.
+- [x] Sprawdzić limity przed zapisem i użyć istniejącej kolejki wysyłania. Zachować identyfikatory, notatki i okładkę przy dopisywaniu miejsc.
+- [x] Wdrożyć migrację 0006, API i frontend na globemory.com. Sprawdzić przez HTTPS pliki wydania, trasy i wymóg logowania dla obu nowych endpointów.
+
+**Weryfikacja 19 grudnia 2026** — Playwright potwierdził utworzenie i uzupełnienie trasy, zachowanie notatek i okładki przy konflikcie, odzyskanie wyniku po utracie odpowiedzi, pomijanie duplikatów oraz podział, scalanie i anulowanie importu. W osobnej próbie w Chromium z pełnym lokalnym katalogiem i symulowanym kontem 200 małych plików zostało przeanalizowanych w dwóch partiach po 100. Aplikacja zablokowała zapis ponad limit jednej podróży.
+
+**Warunek ukończenia** — użytkownik wybiera zdjęcia z Mediolanu, Como i Bellagio. Zatwierdza trasę bez ręcznego wpisywania miejsc. Kolejny import dopisuje zdjęcia i nowe przystanki bez duplikatów. Celem jest pierwszy zapis w ciągu dwóch minut od logowania.
+
+## Etap 5.2. Lokalizacja zdjęć z telefonu
+
+- [x] Czytać GPS z EXIF i XMP niezależnie od daty. Rozróżniać brak współrzędnych, niepoprawne dane, błąd odczytu, brak miejscowości i awarię wyszukiwarki.
+- [x] Udostępnić „Wybierz z plików” i ponowny wybór pojedynczego oryginału bez usuwania pozostałych zdjęć oraz ręcznych zmian w podróży.
+- [x] Przy braku GPS otworzyć wyszukiwarkę i pokazać informacje o zdjęciu. Zaproponować do potwierdzenia miejsce ze zdjęć z tego samego dnia i wyjazdu lub przystanek pasującej podróży.
+- [x] Wdrożyć frontend na globemory.com i zweryfikować pliki przez HTTPS. W Chromium z symulowanym Androidem potwierdzić ponowny wybór oryginału, zachowanie nazwy podróży, kontrolę duplikatów, sugestie i ponawianie wyszukiwania.
+
+**Warunek ukończenia** — gdy przeglądarka udostępnia GPS, aplikacja proponuje miejscowość lub wyjaśnia brak wyniku. Przy braku GPS użytkownik może ponowić wybór pliku lub wskazać miasto bez utraty dotychczasowych zmian.
+
+## Etap 5.3. Bezpieczny zapis zdjęć
+
+- [x] Pokazać „Uzupełnij dane” i listę przyczyn. Po kliknięciu otworzyć odpowiednie pole, przystanek lub zdjęcie. W trakcie zapisu i wysyłania pokazać postęp.
+- [x] Rozróżnić brak miejsca, niedokończone wyszukiwanie, sugestię do potwierdzenia, pominięte pliki, duplikaty, daty i limity. Umożliwić zapis zdjęć z potwierdzonym miejscem po pominięciu pozostałych.
+- [x] Zachować przystanki przy zmianie podróży docelowej. Tworzyć nową podróż bez identyfikatorów poprzedniej. W API wymagać dokładnej listy usuwanych przystanków.
+- [x] Wdrożyć API i interfejs na globemory.com po sprawdzeniu szyfrowanej kopii bazy i zdjęć. W Chromium zweryfikować polski widok 320 px z symulowaną sesją oraz przejście do pola miejsca bez zapisu.
+
+**Warunek ukończenia** — użytkownik może przejść od komunikatu do problemu, poprawić dane i zapisać podróż bez utraty wcześniejszej trasy.
+
+## Etap 5.4. Mobilny atlas i mapa ulic
+
+- [x] Udostępnić zwijany panel dla podróży, krajów i planów. Zachować osobny start pustego atlasu i dostęp do listy bez WebGL.
+- [x] Po zapisaniu podróży pokazać mapę i panel do połowy z nazwą, datą i zdjęciami. Umożliwić przybliżenie przystanku oraz powrót do trasy.
+- [x] Pobrać ulice i dzielnice przez serwer Globemory z pamięcią podręczną. Sprawdzić zachowanie przy awarii dostawcy i przygotować niezależne przełączniki.
+- [x] Porównać [widoki telefonu](docs/screenshots/mobile-atlas/README.md) w Chromium.
+- [x] Wdrożyć na globemory.com po weryfikacji szyfrowanej kopii bazy i zdjęć. Sprawdzić panel i pobieranie kafli na produkcji z testową sesją.
 
 ## Etap 6. Powrót do wspomnień
 
@@ -171,13 +214,20 @@ Dla etapu 2.2 zanotować, ile zaproszonych osób najpierw próbuje się zalogowa
 | Czy użytkownicy chcą dodawać kolejne wyjazdy? | 30% nowych kont ma co najmniej dwie podróże w ciągu 7 dni |
 | Czy wracają do wspomnień? | 20% nowych użytkowników otwiera atlas ponownie w dniach 1–7 po rejestracji |
 
+### Kontrola zdjęć i atlasu na telefonach przed betą
+
+- [ ] **Etap 5** — Potwierdzić na fizycznym iPhonie i Androidzie wybór zdjęć z biblioteki, odczyt na komputerze i czas do pierwszego zapisu.
+- [ ] **Etap 5.1** — Sprawdzić import z fizycznego iPhone’a i Androida, odczyt na komputerze oraz czas od logowania do pierwszego zapisu. Powtórzyć próbę z 200 zdjęciami.
+- [ ] **Etap 5.2** — Sprawdzić oryginalne zdjęcie z 17 grudnia 2026 na Androidzie. Porównać galerię, Zdjęcia Google i plik z DCIM/Camera w Chrome i Samsung Internet, a następnie oryginał na komputerze. Na iPhonie sprawdzić w Safari JPEG i HEIC.
+- [ ] **Etap 5.3** — Sprawdzić przewijanie i klawiaturę ekranową na fizycznych telefonach w Chrome, Samsung Internet i Safari.
+- [ ] **Etap 5.4** — Sprawdzić gesty, obrót ekranu i klawiaturę na fizycznych telefonach z Androidem i iOS.
+
 ## Po MVP — opcjonalne funkcjonalności
 
 Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na zaznaczeniu krajów, najpierw sprawdźmy, co utrudnia dodanie zdjęć. Jeśli tworzą albumy i chcą je komuś pokazać, zacznijmy od udostępniania.
 
 | Priorytet | Funkcja | Pierwsza użyteczna wersja |
 | --- | --- | --- |
-| Wysoki | Import zdjęć z EXIF | Zaproponować daty i przystanki na podstawie wybranych zdjęć. Przed zapisem użytkownik sprawdza i poprawia propozycje |
 | Wysoki | Udostępnianie jednej podróży | Link do podglądu bez konta, wybór widocznych zdjęć i miejsc, możliwość wyłączenia linku |
 | Wysoki | Eksport własnego archiwum | Pobranie zdjęć i dziennika z datami, opisami i współrzędnymi w jednym archiwum |
 | Średni | Wspólny formularz z adresem e-mail | Po potwierdzeniu dostępu do skrzynki skierować użytkownika do logowania lub rejestracji, bez wcześniejszego ujawniania istnienia konta |

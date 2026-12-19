@@ -54,7 +54,8 @@ export const userJournal: UserJournalRepository = {
   searchPlaces: (q, country) =>
     api('v1/places?' + new URLSearchParams({ q, ...(country && { country }) })),
   createTrip: (input, key) => api('v1/trips', input, 'POST', undefined, key),
-  updateTrip: (trip, input) => api('v1/trips/' + trip.id, input, 'PUT', trip.version),
+  updateTrip: (trip, input, removedStopIds) =>
+    api('v1/trips/' + trip.id, { ...input, removedStopIds }, 'PUT', trip.version),
   removeTrip: (trip) => api('v1/trips/' + trip.id, undefined, 'DELETE', trip.version),
   listPlans: () => api('v1/country-plans'),
   savePlan: (code, note, version) => api('v1/country-plans/' + code, { note }, 'PUT', version),
