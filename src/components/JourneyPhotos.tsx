@@ -7,19 +7,21 @@ import { Dialog } from './Dialog'
 import { FileButton, type Upload } from './PhotoUploads'
 
 export function JourneyPhotos({
+  initialPhoto,
   trip,
   stop,
   busy,
   refresh,
   enqueue,
 }: {
+  initialPhoto?: string
   trip: UserTrip
   stop: UserTrip['stops'][number]
   busy: boolean
   refresh: (id: string) => Promise<void>
   enqueue: (files: Upload[]) => void
 }) {
-  const [selected, select] = useState<string>()
+  const [selected, select] = useState<string | undefined>(initialPhoto)
   const [saving, save] = useState(false)
   const [error, warn] = useState<Message | ''>('')
   const start = useRef(0)

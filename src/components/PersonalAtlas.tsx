@@ -1,3 +1,4 @@
+import { TravelStatistics, type StatsPage } from './TravelStatistics'
 import { JournalSheet, useJournalLayout } from './JournalSheet'
 import { PhotoImport } from './PhotoImport'
 import { formatDate } from '../domain/history'
@@ -22,7 +23,14 @@ import { AccountMenu } from '../Account'
 import { userJournal, type Viewer } from '../data/userJournal'
 import type { Country } from '../domain/model'
 import type { UserJournal, UserTrip } from '../domain/journal'
-import { countryView, findCountries, unknownColor, type Mark } from '../domain/countries'
+import {
+  aggregateVisits,
+  projectVisits,
+  countryView,
+  findCountries,
+  unknownColor,
+  type Mark,
+} from '../domain/countries'
 import { useCountryMarks } from '../hooks/useCountryMarks'
 import { Dialog } from './Dialog'
 
@@ -31,7 +39,9 @@ import { JourneyDetails } from './JourneyDetails'
 import { CountryPlans } from './CountryPlans'
 import { countPlaces, journeyDate, journeyName } from '../domain/journeys'
 
+type AtlasMode = 'visited' | 'planned' | 'statistics'
 export interface AtlasMap {
+  continent?: string
   viewer: Viewer
   mobile: boolean
   streets: boolean
@@ -177,7 +187,19 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     setTrips((old) => old.map((t) => (t.id === updated.id ? updated : t))),
   )
   const [plans, setPlans] = useState(journal.plans)
-  const [planning, setPlanning] = useState(false)
+  const [mode, setMode] = useState<AtlasMode>('visited')
+  const planning = mode === 'planned'
+  const statistics = mode === 'statistics'
+  const [statsPage, navigate] = useState<StatsPage>({})
+  const scroll = useRef(0)
+  const [entry, setEntry] = useState<{ photo?: string; stop?: string }>({})
+  function statisticsTab() {
+    setMode('statistics')
+    setActive(undefined)
+    navigate({})
+    scroll.current = 0
+    syncPlans()
+  }
   const [destination, setDestination] = useState<Country>()
   const [journeyList, showJourneys] = useState(!!trips.length)
   const [active, setActive] = useState<string>()
@@ -201,33 +223,42 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     wasSaving.current = saving
   }, [saving])
   const filter = editing ? undefined : year
+  const visits = useMemo(() => aggregateVisits([...marks.values()], trips), [marks, trips])
+  const full = useMemo(() => projectVisits(visits, trips), [visits, trips, language()])
   const view = useMemo(
-    () => countryView([...marks.values()], trips, filter),
-    [marks, trips, filter, language()],
+    () => (filter ? projectVisits(visits, trips, filter) : full),
+    [visits, trips, filter, full],
   )
+  useLayoutEffect(() => {
+    if (year && !visits.years.includes(year)) setYear(undefined)
+  }, [year, visits])
   const planned = useMemo(
     () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, '#6675bd'])),
     [plans],
   )
-  const focused = view.trips.find((t) => t.id === active)
+  const focused = (statistics ? trips : view.trips).find((t) => t.id === active)
   const layout = useJournalLayout()
   const [position, setPosition] = useState(1)
   const [locate, showStop] = useState<AtlasMap['locate']>()
   const hasData = marks.size > 0 || trips.length > 0 || plans.some((p) => !p.completedAt)
-  const mobile = layout.mobile && (hasData || planning || editing)
-  const screenKey = planning
-    ? 'plans' + (destination?.code ?? '')
-    : editing
-      ? 'countries' + (selected ?? '')
-      : (focused?.id ?? 'overview')
+  const showingStats = statistics && !editing && !focused
+  const mobile = layout.mobile && (hasData || planning || editing || statistics)
+  const screenKey = showingStats
+    ? 'statistics'
+    : planning
+      ? 'plans' + (destination?.code ?? '')
+      : editing
+        ? 'countries' + (selected ?? '')
+        : (focused?.id ?? 'overview')
   useLayoutEffect(() => {
-    setPosition(editing || planning ? 2 : 1)
+    setPosition(editing || planning || showingStats || (focused && entry.stop) ? 2 : 1)
     showStop(undefined)
   }, [screenKey])
   const empty = !view.list.length
   const detail = selected ? catalog.find((c) => c.code === selected) : undefined
-  function openTrip(id: string) {
-    setPlanning(false)
+  function openTrip(id: string, photo?: string, stop?: string) {
+    if (planning) setMode('visited')
+    setEntry({ photo, stop })
     showStop(undefined)
     setPosition(1)
     setEditing(false)
@@ -238,12 +269,12 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     search('')
     showVisited(false)
     fold(false)
-    if (editing) setYear(undefined)
+    if (editing && !statistics) setYear(undefined)
   }
   function saved(trip: UserTrip, files: Upload[]) {
     if (files.length) uploads.enqueue(files)
     setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
-    if (year && Number(journeyDate(trip)?.slice(0, 4)) !== year) setYear(undefined)
+    if (!statistics && year && Number(journeyDate(trip)?.slice(0, 4)) !== year) setYear(undefined)
     setEditor(undefined)
     openTrip(trip.id)
     syncPlans()
@@ -268,17 +299,20 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   )
   const modes = (
     <div className="country-tabs atlas-modes" role="group" aria-label={tr('countries.atlasView')}>
-      <button aria-pressed={!planning} onClick={() => setPlanning(false)}>
+      <button aria-pressed={mode === 'visited'} onClick={() => setMode('visited')}>
         {tr('countries.visited')}
       </button>
       <button
         aria-pressed={planning}
         onClick={() => {
-          setPlanning(true)
+          setMode('planned')
           syncPlans()
         }}
       >
         {tr('plans.wantToVisit')}
+      </button>
+      <button aria-pressed={statistics} onClick={statisticsTab}>
+        {tr('stats.tab')}
       </button>
     </div>
   )
@@ -310,7 +344,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       disable: layout.disable,
       streets: layout.streets && hasData,
       locate,
-      countryColors: planning ? planned : view.colors,
+      continent: showingStats ? statsPage.continent : undefined,
+      countryColors:
+        planning || (showingStats && statsPage.group === 'planned') ? planned : view.colors,
       journeys: !planning && !editing ? view.trips : undefined,
       focused: !planning && !editing ? focused : undefined,
       chooseJourney: !planning && !editing ? (id) => openRef.current(id) : undefined,
@@ -333,6 +369,8 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     focused,
     viewer,
     mobile,
+    statsPage,
+    showingStats,
     layout.streets,
     layout.disable,
     hasData,
@@ -353,7 +391,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     requestAnimationFrame(() => toggle.current?.focus({ preventScroll: true }))
   }
   const stats = (
-    <div className="country-stats">
+    <button className="country-stats" disabled={editing} onClick={statisticsTab}>
       <span>
         <strong>{view.list.length}</strong> {tr('countries.territories')}
       </span>
@@ -370,7 +408,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           </span>
         </>
       )}
-    </div>
+    </button>
   )
   const input = useRef<HTMLInputElement>(null)
   const fileBrowser = useRef<HTMLInputElement>(null)
@@ -504,9 +542,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   }
   const owner = (
     <>
-      {(!mobile || planning || ((!empty || (mobile && hasData)) && !focused)) && (
+      {(!mobile || showingStats || planning || ((!empty || (mobile && hasData)) && !focused)) && (
         <div className="atlas-owner">
-          {planning || ((!empty || (mobile && hasData)) && !focused) ? (
+          {showingStats || planning || ((!empty || (mobile && hasData)) && !focused) ? (
             modes
           ) : (
             <span className="mono">{tr('journey.myAtlas')}</span>
@@ -536,13 +574,15 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             setPosition={setPosition}
             view={screenKey}
             title={
-              planning
-                ? tr('plans.wantToVisit')
-                : editing
-                  ? tr('countries.markCountries')
-                  : focused
-                    ? journeyName(focused)
-                    : tr('journey.yourTravels')
+              showingStats
+                ? tr('stats.tab')
+                : planning
+                  ? tr('plans.wantToVisit')
+                  : editing
+                    ? tr('countries.markCountries')
+                    : focused
+                      ? journeyName(focused)
+                      : tr('journey.yourTravels')
             }
             detail={
               focused
@@ -554,7 +594,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                     .join(' · ')
                 : quantity('countries', planning ? planned.size : view.list.length)
             }
-            add={editing || planning || editor ? undefined : importFiles}
+            add={editing || planning || showingStats || editor ? undefined : importFiles}
           >
             {content}
           </JournalSheet>
@@ -580,6 +620,45 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       </>
     )
   }
+  if (showingStats)
+    return withImport(
+      <div className="country-panel statistics-panel">
+        {owner}
+        {planError && (
+          <p role="alert">
+            {tr('countries.couldNotReloadPlans')}{' '}
+            <button onClick={syncPlans}>{tr('auth.tryAgain')}</button>
+          </p>
+        )}
+        <TravelStatistics
+          full={full}
+          view={view}
+          catalog={catalog}
+          plans={plans}
+          page={statsPage}
+          scroll={scroll}
+          navigate={(page) => {
+            navigate(page)
+            setPosition(page.continent ? 1 : 2)
+          }}
+          year={(value) => {
+            setYear(value)
+            if (value) setPosition(1)
+          }}
+          country={(code) => {
+            select(code)
+            setEditing(true)
+            fold(false)
+          }}
+          trip={openTrip}
+          edit={(trip) => setEditor({ trip })}
+          wishlist={() => {
+            setMode('planned')
+            syncPlans()
+          }}
+        />
+      </div>,
+    )
   if (planning)
     return withImport(
       <div className="country-panel planning">
@@ -604,6 +683,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       <div className="country-panel">
         {owner}
         <JourneyDetails
+          initialPhoto={entry.photo}
+          initialStop={entry.stop}
+          fromStats={statistics}
           compact={mobile && position !== 2}
           expand={() => setPosition(2)}
           locate={
@@ -625,6 +707,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           remove={() => {
             const remaining = trips.filter((t) => t.id !== focused.id)
             setTrips(remaining)
+            syncPlans()
             setActive(undefined)
             if (!remaining.length) showJourneys(false)
             if (year && !countryView([...marks.values()], remaining, year).year) setYear(undefined)
@@ -646,11 +729,14 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         <button
           className="empty-plan"
           onClick={() => {
-            setPlanning(true)
+            setMode('planned')
             syncPlans()
           }}
         >
           {tr('plans.wantToVisit')} <ChevronRight size={16} />
+        </button>
+        <button className="text-action" onClick={statisticsTab}>
+          {tr('stats.tab')} <ChevronRight size={16} />
         </button>
       </>,
     )
