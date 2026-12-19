@@ -69,6 +69,14 @@ The optional `-lg.webp` derivatives use the same credited Commons originals as t
 - The topography module uses [PMTiles](public/licenses/pmtiles.txt), [fflate](public/licenses/fflate.txt) and [maplibre-contour](public/licenses/maplibre-contour.txt).
 - [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) was accessed on 2026-12-16 and 2026-12-18. The atlas caches PNG tiles from AWS, derives slope shading and draws elevation contours. The project decodes Mapzen Terrarium elevations and renders shaded relief around each demo trip. The [full Mapzen attribution](public/licenses/terrain.md) is bundled from [Tilezen’s attribution file](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). The route lines are illustrative and belong to the fictional journal.
 
+## Land area estimates
+
+The [statistics catalog](src/data/landAreas.json) uses the same [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson) 1:10m country geometry and territorial assignments as the topographic atlas, before tile simplification. The generator subtracts the union of the global and regional lake polygons and measures each remaining polygon, including holes, on the WGS84 ellipsoid. It checks for overlaps between catalog entries and rejects empty areas.
+
+The denominator is the sum of all 240 entries including Antarctica, approximately 145.39 million km². Areas outside the catalog are excluded. The percentage describes whole countries and territories associated with visits. Cartographic generalization can cause substantial relative errors for small territories such as Vatican City. Rivers represented as lines and unmapped inland waters are not subtracted.
+
+To rebuild from the repository root, install `shapely==2.2.0` and `pyproj==3.8.0` in a Python virtual environment and run `python -B scripts/build-land-areas.py`. The generator reuses the terrain source cache in `.cache/terrain/data`. Use a fresh cache when updating Natural Earth. Regenerate the catalog whenever boundary assignments change and increment `calculationVersion` when changing the method. Run `npm test` to check catalog coverage.
+
 ## Other assets
 
 * [Natural Earth](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) public domain Admin 0 countries, 1:50m. [Source GeoJSON](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson), properties reduced and coordinates truncated to four decimals.
