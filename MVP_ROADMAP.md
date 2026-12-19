@@ -19,7 +19,7 @@
 - [x] **5.2. Lokalizacja zdjęć z telefonu** — odzyskiwać lokalizację z oryginału i wyjaśniać brak GPS.
 - [x] **5.3. Bezpieczny zapis zdjęć** — wskazać brakujące dane i chronić istniejącą trasę.
 - [x] **5.4. Mobilny atlas** — udostępnić wysuwany panel oraz mapę ulic i dzielnic.
-- [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
+- [x] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
 - [x] **7. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
 - [ ] **8. Statystyki podróży** — zobaczyć, jak z każdym rokiem powiększał się atlas, i sprawdzić postęp na globusie.
 - [ ] **9. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
@@ -158,9 +158,15 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 ## Etap 6. Powrót do wspomnień
 
-- Podłączyć oś czasu, album, wyszukiwarkę i widok kraju w Signature Atlas do prywatnego dziennika.
-- Zapisywać ulubione na koncie. Dostosować wspomnienie dnia, pełnoekranową historię i odtwarzanie podróży do wpisów bez opisu, zdjęcia lub wielu przystanków.
-- Na telefonie umieścić „Dodaj podróż” w zasięgu kciuka. Zachować dostęp przez listę i album, gdy urządzenie nie obsługuje globusa 3D.
+- [x] **6.1. Ulubione** — zapisywać oznaczenie podróży na koncie i zachować je po edycji oraz ponownym logowaniu.
+- [x] **6.2. Wyszukiwarka i oś czasu** — wyszukiwać kraje, podróże i przystanki po nazwie, dacie lub notatce. Filtrować po roku, miesiącu, historii, braku daty i ulubionych.
+- [x] **6.3. Album i kraj** — przeglądać gotowe zdjęcia oraz historię wizyt. W rozdziale kraju pokazywać lokalne miejsca i zdjęcia, a w szczegółach całą podróż.
+- [x] **6.4. Wspomnienie dnia i opowieść** — wybierać rocznicę lub wspomnienie na dany dzień. Otwierać pełnoekranową historię również dla jednego miejsca bez zdjęcia i opisu.
+- [x] **6.5. Odtwarzanie** — odtwarzać kolejne przystanki podróży oraz podróże z wybranego kraju lub całego widocznego atlasu.
+- [x] **6.6. Powrót** — zachować zapytanie, filtry, przewinięcie, wysokość panelu i kamerę. Aktualizować widoki po zmianach w dzienniku.
+- [x] **6.7. Telefon i dostępność** — umieścić „Dodaj podróż” obok importu zdjęć. Udostępnić listę, album, historię i odtwarzanie bez WebGL w wersji PL i EN.
+
+[Atlas na komputerze](docs/screenshots/memories/atlas.jpg) · [Panel telefonu](docs/screenshots/memories/mobile.jpg) · [Odtwarzanie trasy](docs/screenshots/memories/replay.jpg)
 
 **Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka i album pokazują spójne dane.
 
