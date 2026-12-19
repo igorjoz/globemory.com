@@ -1,0 +1,727 @@
+{
+  "calculationVersion": 1,
+  "countries": {
+    "ABW": {
+      "landAreaKm2": 169.766553
+    },
+    "AFG": {
+      "landAreaKm2": 642181.617373
+    },
+    "AGO": {
+      "landAreaKm2": 1244654.299863
+    },
+    "AIA": {
+      "landAreaKm2": 87.41859
+    },
+    "ALB": {
+      "landAreaKm2": 27936.658954
+    },
+    "ALD": {
+      "landAreaKm2": 942.053346
+    },
+    "AND": {
+      "landAreaKm2": 452.247767
+    },
+    "ARE": {
+      "landAreaKm2": 71084.634976
+    },
+    "ARG": {
+      "landAreaKm2": 2773045.187492
+    },
+    "ARM": {
+      "landAreaKm2": 28209.671284
+    },
+    "ASM": {
+      "landAreaKm2": 180.306663
+    },
+    "ATA": {
+      "landAreaKm2": 12358174.383414
+    },
+    "ATC": {
+      "landAreaKm2": 2.695566
+    },
+    "ATF": {
+      "landAreaKm2": 7250.632215
+    },
+    "ATG": {
+      "landAreaKm2": 451.849336
+    },
+    "AUS": {
+      "landAreaKm2": 7624146.279953
+    },
+    "AUT": {
+      "landAreaKm2": 83736.998375
+    },
+    "AZE": {
+      "landAreaKm2": 85622.690538
+    },
+    "BDI": {
+      "landAreaKm2": 24952.62539
+    },
+    "BEL": {
+      "landAreaKm2": 30669.82909
+    },
+    "BEN": {
+      "landAreaKm2": 115959.441049
+    },
+    "BFA": {
+      "landAreaKm2": 272769.399642
+    },
+    "BGD": {
+      "landAreaKm2": 136199.853407
+    },
+    "BGR": {
+      "landAreaKm2": 112588.991684
+    },
+    "BHR": {
+      "landAreaKm2": 688.111411
+    },
+    "BHS": {
+      "landAreaKm2": 12386.731502
+    },
+    "BIH": {
+      "landAreaKm2": 51761.854591
+    },
+    "BLM": {
+      "landAreaKm2": 24.423812
+    },
+    "BLR": {
+      "landAreaKm2": 206902.741083
+    },
+    "BLZ": {
+      "landAreaKm2": 22299.420585
+    },
+    "BMU": {
+      "landAreaKm2": 62.30124
+    },
+    "BOL": {
+      "landAreaKm2": 1081334.48895
+    },
+    "BRA": {
+      "landAreaKm2": 8439731.502198
+    },
+    "BRB": {
+      "landAreaKm2": 444.221375
+    },
+    "BRN": {
+      "landAreaKm2": 5716.691762
+    },
+    "BTN": {
+      "landAreaKm2": 40421.271327
+    },
+    "BWA": {
+      "landAreaKm2": 578952.171885
+    },
+    "CAF": {
+      "landAreaKm2": 617984.239449
+    },
+    "CAN": {
+      "landAreaKm2": 9488462.654233
+    },
+    "CHE": {
+      "landAreaKm2": 40270.471069
+    },
+    "CHL": {
+      "landAreaKm2": 733151.280584
+    },
+    "CHN": {
+      "landAreaKm2": 9328399.034914
+    },
+    "CIV": {
+      "landAreaKm2": 317245.386429
+    },
+    "CMR": {
+      "landAreaKm2": 463504.937812
+    },
+    "COD": {
+      "landAreaKm2": 2301012.255659
+    },
+    "COG": {
+      "landAreaKm2": 344888.670867
+    },
+    "COK": {
+      "landAreaKm2": 191.13179
+    },
+    "COL": {
+      "landAreaKm2": 1135117.871848
+    },
+    "COM": {
+      "landAreaKm2": 1672.227228
+    },
+    "CPV": {
+      "landAreaKm2": 3926.711517
+    },
+    "CRI": {
+      "landAreaKm2": 51151.199875
+    },
+    "CUB": {
+      "landAreaKm2": 109994.526636
+    },
+    "CUW": {
+      "landAreaKm2": 463.249898
+    },
+    "CYM": {
+      "landAreaKm2": 309.19641
+    },
+    "CYP": {
+      "landAreaKm2": 9281.629839
+    },
+    "CZE": {
+      "landAreaKm2": 78617.534215
+    },
+    "DEU": {
+      "landAreaKm2": 356627.201834
+    },
+    "DJI": {
+      "landAreaKm2": 21675.924709
+    },
+    "DMA": {
+      "landAreaKm2": 730.311657
+    },
+    "DNK": {
+      "landAreaKm2": 42591.397474
+    },
+    "DOM": {
+      "landAreaKm2": 48146.372978
+    },
+    "DZA": {
+      "landAreaKm2": 2308857.813705
+    },
+    "ECU": {
+      "landAreaKm2": 255014.222488
+    },
+    "EGY": {
+      "landAreaKm2": 997695.652278
+    },
+    "ERI": {
+      "landAreaKm2": 122537.731512
+    },
+    "ESP": {
+      "landAreaKm2": 505885.22626
+    },
+    "EST": {
+      "landAreaKm2": 43889.500645
+    },
+    "ETH": {
+      "landAreaKm2": 1121052.990074
+    },
+    "FIN": {
+      "landAreaKm2": 304655.765088
+    },
+    "FJI": {
+      "landAreaKm2": 18930.080534
+    },
+    "FLK": {
+      "landAreaKm2": 11597.220107
+    },
+    "FRA": {
+      "landAreaKm2": 636020.333474
+    },
+    "FRO": {
+      "landAreaKm2": 1328.521126
+    },
+    "FSM": {
+      "landAreaKm2": 633.844912
+    },
+    "GAB": {
+      "landAreaKm2": 259585.247531
+    },
+    "GBR": {
+      "landAreaKm2": 242889.735526
+    },
+    "GEO": {
+      "landAreaKm2": 69503.692849
+    },
+    "GGY": {
+      "landAreaKm2": 73.981919
+    },
+    "GHA": {
+      "landAreaKm2": 230708.783454
+    },
+    "GIN": {
+      "landAreaKm2": 244301.979751
+    },
+    "GMB": {
+      "landAreaKm2": 10500.897704
+    },
+    "GNB": {
+      "landAreaKm2": 32829.633005
+    },
+    "GNQ": {
+      "landAreaKm2": 26671.688549
+    },
+    "GRC": {
+      "landAreaKm2": 130655.24769
+    },
+    "GRD": {
+      "landAreaKm2": 347.262946
+    },
+    "GRL": {
+      "landAreaKm2": 2154380.771474
+    },
+    "GTM": {
+      "landAreaKm2": 107851.222499
+    },
+    "GUM": {
+      "landAreaKm2": 564.202774
+    },
+    "GUY": {
+      "landAreaKm2": 211213.699893
+    },
+    "HKG": {
+      "landAreaKm2": 1036.204405
+    },
+    "HMD": {
+      "landAreaKm2": 394.863444
+    },
+    "HND": {
+      "landAreaKm2": 112089.961795
+    },
+    "HRV": {
+      "landAreaKm2": 54977.004572
+    },
+    "HTI": {
+      "landAreaKm2": 26771.805151
+    },
+    "HUN": {
+      "landAreaKm2": 92622.24918
+    },
+    "IDN": {
+      "landAreaKm2": 1878325.081017
+    },
+    "IMN": {
+      "landAreaKm2": 574.817194
+    },
+    "IND": {
+      "landAreaKm2": 3147446.474631
+    },
+    "IOA": {
+      "landAreaKm2": 111.92791
+    },
+    "IOT": {
+      "landAreaKm2": 49.060537
+    },
+    "IRL": {
+      "landAreaKm2": 68789.691251
+    },
+    "IRN": {
+      "landAreaKm2": 1618052.130051
+    },
+    "IRQ": {
+      "landAreaKm2": 431766.981869
+    },
+    "ISL": {
+      "landAreaKm2": 102390.068219
+    },
+    "ISR": {
+      "landAreaKm2": 20575.484233
+    },
+    "ITA": {
+      "landAreaKm2": 299895.223342
+    },
+    "JAM": {
+      "landAreaKm2": 11032.898528
+    },
+    "JEY": {
+      "landAreaKm2": 119.050577
+    },
+    "JOR": {
+      "landAreaKm2": 88322.893592
+    },
+    "JPN": {
+      "landAreaKm2": 372846.192464
+    },
+    "KAS": {
+      "landAreaKm2": 2085.851411
+    },
+    "KAZ": {
+      "landAreaKm2": 2673988.157125
+    },
+    "KEN": {
+      "landAreaKm2": 574195.282826
+    },
+    "KGZ": {
+      "landAreaKm2": 192116.97157
+    },
+    "KHM": {
+      "landAreaKm2": 178521.582007
+    },
+    "KIR": {
+      "landAreaKm2": 949.862855
+    },
+    "KNA": {
+      "landAreaKm2": 264.129494
+    },
+    "KOR": {
+      "landAreaKm2": 98544.42745
+    },
+    "KOS": {
+      "landAreaKm2": 10913.077206
+    },
+    "KWT": {
+      "landAreaKm2": 17474.024756
+    },
+    "LAO": {
+      "landAreaKm2": 227597.150305
+    },
+    "LBN": {
+      "landAreaKm2": 10004.095543
+    },
+    "LBR": {
+      "landAreaKm2": 95298.154293
+    },
+    "LBY": {
+      "landAreaKm2": 1623760.904715
+    },
+    "LCA": {
+      "landAreaKm2": 605.131073
+    },
+    "LIE": {
+      "landAreaKm2": 137.250508
+    },
+    "LKA": {
+      "landAreaKm2": 66061.762777
+    },
+    "LSO": {
+      "landAreaKm2": 30106.519361
+    },
+    "LTU": {
+      "landAreaKm2": 64801.033854
+    },
+    "LUX": {
+      "landAreaKm2": 2608.468491
+    },
+    "LVA": {
+      "landAreaKm2": 64257.785674
+    },
+    "MAC": {
+      "landAreaKm2": 30.075768
+    },
+    "MAF": {
+      "landAreaKm2": 68.279522
+    },
+    "MAR": {
+      "landAreaKm2": 413896.186078
+    },
+    "MCO": {
+      "landAreaKm2": 18.83981
+    },
+    "MDA": {
+      "landAreaKm2": 33103.293913
+    },
+    "MDG": {
+      "landAreaKm2": 592793.669617
+    },
+    "MDV": {
+      "landAreaKm2": 108.743215
+    },
+    "MEX": {
+      "landAreaKm2": 1947755.926751
+    },
+    "MHL": {
+      "landAreaKm2": 164.822442
+    },
+    "MKD": {
+      "landAreaKm2": 24864.295853
+    },
+    "MLI": {
+      "landAreaKm2": 1252396.903945
+    },
+    "MLT": {
+      "landAreaKm2": 325.688106
+    },
+    "MMR": {
+      "landAreaKm2": 663159.333864
+    },
+    "MNE": {
+      "landAreaKm2": 13545.666336
+    },
+    "MNG": {
+      "landAreaKm2": 1552829.847253
+    },
+    "MNP": {
+      "landAreaKm2": 579.305913
+    },
+    "MOZ": {
+      "landAreaKm2": 779802.1515
+    },
+    "MRT": {
+      "landAreaKm2": 1036391.850325
+    },
+    "MSR": {
+      "landAreaKm2": 99.597115
+    },
+    "MUS": {
+      "landAreaKm2": 2014.440033
+    },
+    "MWI": {
+      "landAreaKm2": 97390.146053
+    },
+    "MYS": {
+      "landAreaKm2": 327884.889203
+    },
+    "NAM": {
+      "landAreaKm2": 822713.049939
+    },
+    "NCL": {
+      "landAreaKm2": 18841.035221
+    },
+    "NER": {
+      "landAreaKm2": 1181300.890817
+    },
+    "NFK": {
+      "landAreaKm2": 41.146682
+    },
+    "NGA": {
+      "landAreaKm2": 906268.130618
+    },
+    "NIC": {
+      "landAreaKm2": 119633.801186
+    },
+    "NIU": {
+      "landAreaKm2": 220.571867
+    },
+    "NLD": {
+      "landAreaKm2": 35357.708454
+    },
+    "NOR": {
+      "landAreaKm2": 378142.337229
+    },
+    "NPL": {
+      "landAreaKm2": 147105.483319
+    },
+    "NRU": {
+      "landAreaKm2": 28.766973
+    },
+    "NZL": {
+      "landAreaKm2": 265978.472435
+    },
+    "OMN": {
+      "landAreaKm2": 311213.449778
+    },
+    "PAK": {
+      "landAreaKm2": 872346.831593
+    },
+    "PAN": {
+      "landAreaKm2": 73589.978046
+    },
+    "PCN": {
+      "landAreaKm2": 42.570096
+    },
+    "PER": {
+      "landAreaKm2": 1284882.770051
+    },
+    "PHL": {
+      "landAreaKm2": 292261.814268
+    },
+    "PLW": {
+      "landAreaKm2": 491.932966
+    },
+    "PNG": {
+      "landAreaKm2": 464739.179268
+    },
+    "POL": {
+      "landAreaKm2": 312375.481139
+    },
+    "PRI": {
+      "landAreaKm2": 9005.975262
+    },
+    "PRK": {
+      "landAreaKm2": 122314.966349
+    },
+    "PRT": {
+      "landAreaKm2": 91391.042464
+    },
+    "PRY": {
+      "landAreaKm2": 398269.879891
+    },
+    "PSX": {
+      "landAreaKm2": 5915.575886
+    },
+    "PYF": {
+      "landAreaKm2": 3336.551225
+    },
+    "QAT": {
+      "landAreaKm2": 11150.108337
+    },
+    "ROU": {
+      "landAreaKm2": 236120.635323
+    },
+    "RUS": {
+      "landAreaKm2": 16790255.87029
+    },
+    "RWA": {
+      "landAreaKm2": 24228.12122
+    },
+    "SAH": {
+      "landAreaKm2": 268343.932901
+    },
+    "SAU": {
+      "landAreaKm2": 1921725.381011
+    },
+    "SDN": {
+      "landAreaKm2": 1854541.21379
+    },
+    "SDS": {
+      "landAreaKm2": 626861.822975
+    },
+    "SEN": {
+      "landAreaKm2": 196224.290375
+    },
+    "SGP": {
+      "landAreaKm2": 510.502332
+    },
+    "SGS": {
+      "landAreaKm2": 3921.481812
+    },
+    "SHN": {
+      "landAreaKm2": 366.661142
+    },
+    "SLB": {
+      "landAreaKm2": 27198.796611
+    },
+    "SLE": {
+      "landAreaKm2": 71611.718073
+    },
+    "SLV": {
+      "landAreaKm2": 20342.005839
+    },
+    "SMR": {
+      "landAreaKm2": 60.316972
+    },
+    "SOM": {
+      "landAreaKm2": 639096.543808
+    },
+    "SPM": {
+      "landAreaKm2": 242.749905
+    },
+    "SRB": {
+      "landAreaKm2": 77628.708081
+    },
+    "STP": {
+      "landAreaKm2": 1037.155925
+    },
+    "SUR": {
+      "landAreaKm2": 143276.559211
+    },
+    "SVK": {
+      "landAreaKm2": 48386.485614
+    },
+    "SVN": {
+      "landAreaKm2": 20327.025198
+    },
+    "SWE": {
+      "landAreaKm2": 424888.704701
+    },
+    "SWZ": {
+      "landAreaKm2": 17111.845669
+    },
+    "SXM": {
+      "landAreaKm2": 23.358516
+    },
+    "SYC": {
+      "landAreaKm2": 435.666129
+    },
+    "SYR": {
+      "landAreaKm2": 186029.822918
+    },
+    "TCA": {
+      "landAreaKm2": 445.217584
+    },
+    "TCD": {
+      "landAreaKm2": 1265397.173582
+    },
+    "TGO": {
+      "landAreaKm2": 56863.474638
+    },
+    "THA": {
+      "landAreaKm2": 513348.961868
+    },
+    "TJK": {
+      "landAreaKm2": 141792.893621
+    },
+    "TKM": {
+      "landAreaKm2": 467800.799611
+    },
+    "TLS": {
+      "landAreaKm2": 15082.236182
+    },
+    "TON": {
+      "landAreaKm2": 603.113409
+    },
+    "TTO": {
+      "landAreaKm2": 5122.927347
+    },
+    "TUN": {
+      "landAreaKm2": 156611.700941
+    },
+    "TUR": {
+      "landAreaKm2": 769714.603714
+    },
+    "TUV": {
+      "landAreaKm2": 23.01856
+    },
+    "TWN": {
+      "landAreaKm2": 36197.773164
+    },
+    "TZA": {
+      "landAreaKm2": 888038.373264
+    },
+    "UGA": {
+      "landAreaKm2": 206755.069731
+    },
+    "UKR": {
+      "landAreaKm2": 589149.69997
+    },
+    "URY": {
+      "landAreaKm2": 175041.933119
+    },
+    "USA": {
+      "landAreaKm2": 9245412.369887
+    },
+    "UZB": {
+      "landAreaKm2": 442425.05068
+    },
+    "VAT": {
+      "landAreaKm2": 0.012206
+    },
+    "VCT": {
+      "landAreaKm2": 367.725292
+    },
+    "VEN": {
+      "landAreaKm2": 910818.010309
+    },
+    "VGB": {
+      "landAreaKm2": 144.941513
+    },
+    "VIR": {
+      "landAreaKm2": 354.747404
+    },
+    "VNM": {
+      "landAreaKm2": 328892.114576
+    },
+    "VUT": {
+      "landAreaKm2": 12296.604516
+    },
+    "WLF": {
+      "landAreaKm2": 139.329171
+    },
+    "WSM": {
+      "landAreaKm2": 2780.411649
+    },
+    "YEM": {
+      "landAreaKm2": 453075.757959
+    },
+    "ZAF": {
+      "landAreaKm2": 1218421.124998
+    },
+    "ZMB": {
+      "landAreaKm2": 742628.782364
+    },
+    "ZWE": {
+      "landAreaKm2": 386698.836319
+    }
+  },
+  "source": "Natural Earth 1:10m, WGS84",
+  "sourceVersion": "v5.1.2"
+}

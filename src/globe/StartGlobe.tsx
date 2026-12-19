@@ -6,7 +6,18 @@ import { World, type Controls } from './World'
 import type { AtlasMap } from '../components/PersonalAtlas'
 import type { Scene } from './layers'
 
+const regions: Record<string, [number, number, number]> = {
+  Europe: [15, 51, 2.1],
+  Asia: [93, 35, 1.3],
+  Africa: [18, 3, 1.5],
+  Antarctica: [0, -82, 1.4],
+  'North America': [-96, 41, 1.5],
+  'South America': [-60, -19, 1.6],
+  Oceania: [155, -20, 1.5],
+}
+
 export default function StartGlobe({
+  continent,
   dark,
   streets,
   locate,
@@ -41,6 +52,11 @@ export default function StartGlobe({
   useEffect(() => {
     if (failed) disable?.(true)
   }, [failed, disable])
+  useEffect(() => {
+    if (!continent || !regions[continent]) return
+    const [lon, lat, zoom] = regions[continent]
+    ref.current?.fly({ center: [lon, lat], zoom })
+  }, [continent])
   if (failed)
     return (
       <div className="start-fallback">

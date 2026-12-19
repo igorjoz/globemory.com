@@ -1,7 +1,7 @@
 import { tr, label, countryName, type Message } from '../i18n'
 import { JourneyPhotos } from './JourneyPhotos'
 import type { Upload } from './PhotoUploads'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapPin, ChevronLeft, Trash2 } from 'lucide-react'
 import type { UserTrip } from '../domain/journal'
 import { ApiError, userJournal } from '../data/userJournal'
@@ -10,6 +10,9 @@ import { formatDate } from '../domain/history'
 import { Dialog } from './Dialog'
 
 export function JourneyDetails({
+  initialPhoto,
+  initialStop,
+  fromStats,
   trip,
   compact,
   expand,
@@ -25,6 +28,9 @@ export function JourneyDetails({
   enqueue: (items: Upload[]) => void
   refresh: (id: string) => Promise<void>
   uploading: boolean
+  initialPhoto?: string
+  initialStop?: string
+  fromStats?: boolean
   trip: UserTrip
   compact: boolean
   expand: () => void
@@ -34,6 +40,10 @@ export function JourneyDetails({
   remove: () => void
   reload: () => Promise<void>
 }) {
+  const target = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    target.current?.scrollIntoView({ block: 'nearest' })
+  }, [initialStop])
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<Message | ''>('')
@@ -56,7 +66,7 @@ export function JourneyDetails({
   return (
     <section className="journey-detail">
       <button className="country-back" onClick={back}>
-        <ChevronLeft size={17} /> {tr('journey.yourTravels')}
+        <ChevronLeft size={17} /> {tr(fromStats ? 'stats.tab' : 'journey.yourTravels')}
       </button>
       <div className="country-title">
         <h1>{journeyName(trip)}</h1>
@@ -72,7 +82,7 @@ export function JourneyDetails({
       )}
       <ol className="journey-stops">
         {trip.stops.map(({ id, place, note }, i) => (
-          <li className="journey-row" key={id}>
+          <li className="journey-row" key={id} ref={id === initialStop ? target : undefined}>
             <span className="stop-index">{i + 1}</span>
             <div className="stop-content">
               {locate ? (
@@ -94,6 +104,9 @@ export function JourneyDetails({
               )}
               {note && <p>{note}</p>}
               <JourneyPhotos
+                initialPhoto={
+                  trip.stops[i].photoIds.includes(initialPhoto ?? '') ? initialPhoto : undefined
+                }
                 trip={trip}
                 stop={trip.stops[i]}
                 busy={uploading}

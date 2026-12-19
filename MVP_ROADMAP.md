@@ -20,10 +20,11 @@
 - [x] **5.3. Bezpieczny zapis zdjęć** — wskazać brakujące dane i chronić istniejącą trasę.
 - [x] **5.4. Mobilny atlas** — udostępnić wysuwany panel oraz mapę ulic i dzielnic.
 - [ ] **6. Przeglądanie wspomnień** — odnaleźć wyjazd i odtworzyć go na mapie.
-- [x] **6.1. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
-- [ ] **7. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
+- [x] **7. Lokalizacja PL/EN** — korzystać z polskiej lub angielskiej wersji aplikacji i wiadomości e-mail.
+- [ ] **8. Statystyki podróży** — zobaczyć, jak z każdym rokiem powiększał się atlas, i sprawdzić postęp na globusie.
+- [ ] **9. Zamknięta beta** — korzystać z aplikacji na własnym koncie poza środowiskiem testowym.
 
-Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5.1 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–7 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
+Etapy 1–2 tworzą podstawę obu ścieżek. Po etapie 3 można przetestować szybkie zaznaczanie krajów. Po etapie 5.1 można przeprowadzić pierwszy pełny test ze zdjęciami na kontach testowych. Etapy 6–9 przygotowują aplikację do przyjęcia prywatnych danych uczestników bety.
 
 ## Etap 1. Jeden atlas i osobne demo
 
@@ -102,7 +103,7 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 **Weryfikacja** — podczas próby na globemory.com wyszukiwarka znalazła wszystkie trzy miejscowości. Dla zapytania „Mediolan” wyświetliła „Milan”, czyli nazwę z katalogu. Test na telefonie i komputerze potwierdził poprawność liczników i zapis zmian kolejności przystanków oraz notatki. Po usunięciu podróży na komputerze Włochy pozostały oznaczone.
 
-**Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. W statystykach widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
+**Warunek ukończenia** — po ręcznym oznaczeniu Włoch użytkownik dodaje wyjazd Mediolan – Como – Bellagio bez zdjęć. Na licznikach atlasu widzi jeden kraj, jedną podróż i trzy miejsca. Po usunięciu wyjazdu Włochy pozostają oznaczone do czasu cofnięcia ręcznego wyboru.
 
 ## Etap 5. Własne zdjęcia na globusie
 
@@ -157,13 +158,13 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 ## Etap 6. Powrót do wspomnień
 
-- Podłączyć istniejące widoki Signature Atlas do prywatnego dziennika. Objąć tym oś czasu, album, wyszukiwarkę, statystyki i widok kraju.
+- Podłączyć oś czasu, album, wyszukiwarkę i widok kraju w Signature Atlas do prywatnego dziennika.
 - Zapisywać ulubione na koncie. Dostosować wspomnienie dnia, pełnoekranową historię i odtwarzanie podróży do wpisów bez opisu, zdjęcia lub wielu przystanków.
 - Na telefonie umieścić „Dodaj podróż” w zasięgu kciuka. Zachować dostęp przez listę i album, gdy urządzenie nie obsługuje globusa 3D.
 
-**Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka, album i statystyki pokazują spójne dane.
+**Warunek ukończenia** — użytkownik znajduje podróż po nazwie miejsca, otwiera zdjęcie, odtwarza kolejność przystanków i wraca do poprzedniego widoku. Po edycji lub usunięciu podróży mapa, wyszukiwarka i album pokazują spójne dane.
 
-## Etap 6.1. Lokalizacja PL/EN
+## Etap 7. Lokalizacja PL/EN
 
 - [x] Wybrać pierwszy obsługiwany język przeglądarki. Jeśli żaden nie pasuje, użyć angielskiego.
 - [x] Udostępnić tryb automatyczny, polski i angielski na stronie głównej, ekranach konta, w prywatnym atlasie oraz ustawieniach demo. Zapamiętać wybór w przeglądarce.
@@ -172,12 +173,33 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 **Warunek ukończenia** — użytkownik może po polsku założyć konto, potwierdzić adres, zapisać podróż ze zdjęciem i odzyskać hasło. Zmiana języka zachowuje otwarty widok i wpisane dane. Design Lab i pozostałe prototypy działają po angielsku.
 
-## Etap 7. Wdrożenie i zamknięta beta
+## Etap 8. Statystyki podróży
+
+Zakładkę „Statystyki” można otworzyć z nawigacji lub liczników w prywatnym atlasie. Zobacz [widok na komputerze](docs/screenshots/statistics/1440x900.jpg), [na telefonie](docs/screenshots/statistics/390x844.jpg) i [na małym ekranie](docs/screenshots/statistics/320x568.jpg). Pierwsze wyniki są dostępne po ręcznym zaznaczeniu krajów.
+
+- [x] **Dwie miary odkrywania świata.** Pokazać liczbę i procent odwiedzonych krajów i terytoriów z katalogu (obecnie 240), liczbę pozostałych oraz łączną powierzchnię lądową odwiedzonych krajów w km² i jej udział w lądach atlasu. Wyjaśnić przy wyniku, że liczymy całe terytorium każdego odwiedzonego kraju.
+- [x] **Tempo zwiedzania.** Na wykresie słupkowym podzielić kraje odwiedzone w danym roku na pierwsze odnotowane wizyty i powroty. Na wykresie liniowym pokazać, ile różnych krajów znalazło się w atlasie do końca kolejnych lat. Po wyborze roku pokazać pasujące kraje na liście i globusie.
+- [x] **Kontynenty.** Pokazać liczbę odwiedzonych kontynentów oraz postęp na każdym z nich jako ułamek i procent krajów z katalogu. Po wyborze kontynentu obrócić globus i pokazać kraje odwiedzone, pozostałe oraz te z listy marzeń.
+- [x] **Rekordy.** Wyróżnić rok z największą liczbą odwiedzonych krajów oraz rok z największą liczbą nowych krajów. Pokazać największy i najmniejszy odwiedzony kraj, kraj z wizytami w największej liczbie różnych lat oraz kraj z największą liczbą zapisanych miejsc.
+- [x] **Lista marzeń.** Pokazać liczbę planów zrealizowanych i otwartych oraz procent zrealizowanych wśród wszystkich planów. Uwzględnić ponowne otwarcie planu. Osobno pokazać, jaki procent katalogu użytkownik odwiedzi po realizacji pozostałych planów, bez podwójnego liczenia krajów.
+- [x] **Powrót do wspomnień.** Ze statystyk przechodzić do podróży, miejsc i zdjęć z wybranego okresu. Po powrocie zachować filtr. Aktualizować liczbę zdjęć po ich dodaniu i usunięciu.
+- [ ] **Po etapie 6.** Po edycji lub usunięciu podróży sprawdzić zgodność statystyk z wyszukiwarką i albumem.
+- [ ] **Telefony.** Przed zamknięciem etapu sprawdzić na fizycznym iPhonie i Androidzie rozwijanie panelu, wybór roku i kontynentu oraz powrót ze zdjęcia do przefiltrowanych wyników.
+
+### Zasady liczenia
+
+- Korzystać z tych samych danych co globus. Łączyć ręczne oznaczenia i przystanki po kodzie kraju. W danym roku liczyć kraj raz, a pierwszą wizytę ustalać z całej historii przed zastosowaniem filtra. Zgodnie z obecną logiką przypisywać przystanki do roku rozpoczęcia wyjazdu, a przy braku daty rozpoczęcia do roku zakończenia. Filtr roku zmienia liczniki, kontynenty, wspomnienia i globus. Wykresy i rekordy obejmują całą historię, a lista marzeń pokazuje aktualny stan planów.
+- Kraje bez znanego roku uwzględniać w podsumowaniu całej historii. Obok wykresów pokazać, ile krajów czeka na uzupełnienie roku, z przejściem do edycji. Odróżnić brak danych od zerowego wyniku, także przy pustej liście marzeń.
+- [Powierzchnie lądów](ASSET_CREDITS.md#land-area-estimates) to szacunki z granic Natural Earth 1:10m v5.1.2. Mianownikiem jest suma powierzchni wszystkich pozycji katalogu z Antarktydą, po odjęciu jezior widocznych w danych. Przy niepełnym katalogu ukryć procent i rekordy powierzchni.
+
+**Warunek ukończenia** — użytkownik zaznacza Włochy w 2022 i 2024 roku, dodaje podróż do Włoch i Francji w 2024 roku oraz zaznacza Japonię bez daty. Widzi trzy kraje ogółem, w 2024 roku jeden nowy kraj i jeden powrót, a do końca 2024 roku dwa kraje ze znanym rokiem. Po dopisaniu Japonii roku 2023 wykres rośnie do trzech krajów, a łączna powierzchnia pozostaje bez zmian. Wyniki i listy są dostępne również bez WebGL.
+
+## Etap 9. Wdrożenie i zamknięta beta
 
 1. **Próba na środowisku testowym.** Uruchomić testy interfejsu i API oraz sprawdzić pełną ścieżkę na fizycznym iPhonie i telefonie z Androidem. Przetestować wolne połączenie, ponowienie wysyłki, brak WebGL i zmianę konta.
 2. **Ochrona danych.** Przygotować informację o prywatności, usuwanie konta wraz z plikami, kopie bazy i zdjęć. Przećwiczyć odtworzenie przykładowego atlasu z kopii.
 3. **Wdrożenie produkcyjne.** Rozszerzyć [obecną procedurę publikacji](deploy/README.md) o API, migracje bazy i kolejkę przetwarzania zdjęć. Sprawdzić możliwość powrotu do poprzedniej wersji bez utraty nowych wpisów. Monitorować błędy zapisu i przesyłania.
-4. **Próba z pięcioma osobami.** Zacząć od samego zaproszenia i obserwować, jak uczestnicy docierają do atlasu bez podpowiedzi (etap 2.2). Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Zebrać trudności i poprawić błędy blokujące te zadania.
+4. **Próba z pięcioma osobami.** Zacząć od samego zaproszenia i obserwować, jak uczestnicy docierają do atlasu bez podpowiedzi (etap 2.2). Poprosić o samodzielne dodanie kraju, zapis wyjazdu ze zdjęciem i odnalezienie go po ponownym zalogowaniu. Sprawdzić, jak uczestnicy interpretują oba procenty i czy potrafią odnaleźć na globusie kraje odwiedzone po raz pierwszy w wybranym roku. Zebrać trudności i poprawić błędy blokujące te zadania.
 5. **Otwarcie bety dla 30–50 osób.** Rozszerzyć grupę po udanej próbie. Wstrzymać kolejne zaproszenia w razie utraty danych lub dostępu do cudzych wspomnień.
 
 **MVP jest gotowe**, gdy obie ścieżki działają na produkcji, użytkownicy mogą wrócić do własnych danych na innym urządzeniu, a zespół potrafi odtworzyć atlas z kopii. Uczestnicy mają dostęp do usuwania konta i zgłaszania problemów.
@@ -221,3 +243,34 @@ Kolejność warto ustalić po obserwacji bety. Jeśli użytkownicy kończą na z
 | Późniejszy | Wspólny album | Zaprosić współpodróżnika do dodawania zdjęć i notatek do wybranego wyjazdu |
 | Późniejszy | Publiczny atlas | Udostępnić wybrane podróże pod własnym adresem z podglądem tego, co zobaczą inni |
 | Późniejszy | Praca bez internetu | Zapisać wpis w podróży i zsynchronizować go po odzyskaniu połączenia |
+
+### Rozwój statystyk po MVP
+
+Poniższe pomysły rozwijają etap 8. Po becie warto wybrać te, do których użytkownicy najchętniej wracają. Przy każdym wskaźniku pokazać, z jakich wpisów wynika i jakich danych brakuje.
+
+#### Historia podróży i plany
+
+- **Atlas w czasie.** Suwakiem odtwarzać stan globusa na koniec każdego roku razem z licznikami i wykresami. Pozwolić przełączyć się między przyrostem atlasu a wizytami tylko w wybranym roku.
+- **Rytm odkrywania.** Pokazać liczbę lat z wizytami, średnią liczbę nowych krajów rocznie, najdłuższą serię lat z nowym krajem, ostatni nowy kierunek i najdłuższą przerwę między wizytami w tym samym kraju. Ustalić, jak w średniej traktować lata bez wpisów i trwający rok. Czas od pierwszej wizyty w ostatnio odkrytym kraju podawać w dniach tylko przy znanej dacie.
+- **Kontynenty i regiony.** Dodać udział powierzchni lądów, pierwszy i ostatni odwiedzony kraj oraz liczbę podróży i miejsc na kontynencie. Rozważyć mniejsze regiony, np. Bałkany, Karaiby i Azję Południowo-Wschodnią. Opisać zasady przypisania krajów leżących na kilku kontynentach.
+- **Od marzenia do wyjazdu.** Pokazać kontynent z największą liczbą planów, najdłużej oczekujący kierunek i średni czas od dodania planu do wizyty. Sprawdzić dostępność obu dat i ustalić, jak liczyć ponownie otwarte plany. Na globusie dać podgląd atlasu po realizacji listy.
+
+#### Styl podróżowania i rekordy
+
+- **Odkrywanie i powroty.** Pokazać udział pierwszych wizyt i powrotów wśród wszystkich par kraj–rok. Porównać częstotliwość wyjazdów oraz udział podróży po jednym i wielu krajach.
+- **Kalendarz podróży.** Pokazać wyjazdy według miesięcy i pór roku, średnią i maksymalną długość wyjazdu, udział krótkich i długich podróży oraz liczbę i procent dni roku w podróży. Uzgodnić progi długości i definicję pór roku. Dni liczyć raz przy nakładających się wyjazdach, dzielić je na granicy lat i wskazać wyjazdy bez daty zakończenia.
+- **Rekordy tras.** Wyróżnić podróże z największą liczbą krajów i miejsc. Zaznaczyć na globusie skrajne miejsca w czterech kierunkach świata, parę najbardziej oddalonych miejsc i najdalszy punkt od domu. Ustalić sposób prezentacji długości geograficznej przy południku 180°.
+- **Dystans.** Oszacować długość trasy po powierzchni Ziemi między kolejnymi przystankami. Pokazać sumę, średnią na podróż, najdłuższy odcinek, liczbę okrążeń Ziemi i odpowiednik części drogi na Księżyc. Rozważyć opcjonalny punkt domowy i wybór, czy doliczać wyjazd i powrót. Odróżnić szacunek od dystansu ze śladu GPX.
+
+#### Pamiątki i osiągnięcia
+
+- **Stemple paszportowe.** Pokazać najbliższy kamień milowy i brakujący postęp. Pomysły na stemple obejmują pierwszy kraj, 10, 25, 50 i 100 krajów, wszystkie kontynenty, miejsca po obu stronach równika lub za kołem podbiegunowym, dystans równy obwodowi Ziemi i wizyty w jednym kraju w pięciu różnych latach. Odznaki geograficzne oprzeć na współrzędnych miejsc. Ustalić, co dzieje się ze stemplem po korekcie historii.
+- **Globemory Wrapped.** Złożyć prywatne podsumowanie roku z animowanym globusem, zdjęciami i rekordami. Uwzględnić nowe kraje i powroty, podróże, miejsca, dni, zdjęcia, szacowany dystans i najaktywniejszy miesiąc. Dostosować historię do dostępnych danych, także bez zdjęć. W ramach udostępniania umożliwić wybór treści, podgląd i zapis pionowej grafiki do relacji.
+
+#### Pomysły do sprawdzenia na prototypie
+
+| Pomysł | Co warto sprawdzić |
+| --- | --- |
+| Siatka odwiedzonych miejsc | Podzielić globus na komórki o zbliżonej powierzchni, np. 100 km². Pokolorować komórki z zapisanymi miejscami i policzyć udział ich części lądowej w lądach Ziemi. Sprawdzić wpływ rozmiaru komórek i wyjaśnić, że wynik opisuje rozmieszczenie wpisów, a faktycznie przebyty obszar pozostaje nieznany |
+| Geograficzny środek podróży | Pokazać na globusie, jak środek odwiedzonych miejsc przesuwał się przez lata. Porównać wynik dla unikalnych miejsc i dla wszystkich wizyt. Uwzględnić kulistość Ziemi |
+| Udział ludności świata | Pokazać, jaka część ludności świata mieszka w odwiedzonych krajach. Wybrać źródło i wspólny rok danych dla krajów i świata, unikając podwójnego liczenia terytoriów zależnych |
