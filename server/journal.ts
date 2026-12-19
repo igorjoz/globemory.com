@@ -42,8 +42,8 @@ const date = z.iso.date().refine((value) => !value.startsWith('0000'))
 const tripInput = z
   .strictObject({
     coverPhotoId: z.uuid().optional(),
-    title: label,
-    startDate: date.refine((value) => value <= new Date().toISOString().slice(0, 10)),
+    title: label.optional(),
+    startDate: date.refine((value) => value <= new Date().toISOString().slice(0, 10)).optional(),
     endDate: date.optional(),
     type: z.enum(trips.type.enumValues).optional(),
     stops: z
@@ -60,7 +60,7 @@ const tripInput = z
       .min(1)
       .max(200),
   })
-  .refine((t) => !t.endDate || t.endDate >= t.startDate)
+  .refine((t) => !t.startDate || !t.endDate || t.endDate >= t.startDate)
 const missing = () => Object.assign(Error('Not found'), { statusCode: 404 })
 const invalid = () => Object.assign(Error('Invalid data'), { statusCode: 400 })
 
@@ -86,8 +86,8 @@ async function readTrips(db: Query, userId: string, id?: string) {
         id: trip.id,
         version: trip.version,
         coverPhotoId: trip.coverPhotoId ?? undefined,
-        title: trip.title,
-        startDate: trip.startDate,
+        title: trip.title ?? undefined,
+        startDate: trip.startDate ?? undefined,
         endDate: trip.endDate ?? undefined,
         type: trip.type ?? undefined,
         stops: [],
@@ -152,7 +152,13 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
         )
       if (!cover) throw invalid()
     }
-    const data = { ...trip, endDate: trip.endDate ?? null, type: trip.type ?? null }
+    const data = {
+      ...trip,
+      title: trip.title ?? null,
+      startDate: trip.startDate ?? null,
+      endDate: trip.endDate ?? null,
+      type: trip.type ?? null,
+    }
     let tripId: string
     if (id) {
       await lockTrip(tx, userId, id, matchVersion(req))
