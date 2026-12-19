@@ -41,6 +41,8 @@ services:
         format: raw
     environment:
       NODE_ENV: production
+      MOBILE_ATLAS: ${MOBILE_ATLAS:-true}
+      STREET_MAP: ${STREET_MAP:-true}
       TERRAIN_CACHE: /app/terrain
       PHOTO_ROOT: /app/photos
       APP_ORIGIN: https://globemory.com

@@ -65,3 +65,41 @@ it('does not cache upstream errors or corrupt PNGs', async () => {
   expect((await get(path)).statusCode).toBe(502)
   expect((await get(path)).statusCode).toBe(200)
 })
+it('limits street requests, hides client headers and caches only valid layers', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'streets-'))
+  const app = Fastify()
+  cleanup.push(
+    () => rm(directory, { recursive: true, force: true }),
+    () => app.close(),
+  )
+  terrainRoutes(app, { vector: true, directory, download })
+  const get = (p: string) =>
+    app.inject({
+      url: '/api/v1/map/tiles/' + p + '.pbf',
+      headers: { cookie: 'private', 'x-forwarded-for': '192.0.2.1' },
+    })
+  for (const p of ['5/0/0', '15/1/1', '14/16384/0', '9/1/-1'])
+    expect((await get(p)).statusCode).toBe(400)
+  expect(download).not.toHaveBeenCalled()
+  const tile = (body: number[]) =>
+    new Response(new Uint8Array(body), {
+      headers: {
+        'content-type': 'application/vnd.mapbox-vector-tile',
+        'cache-control': 'public, max-age=86400',
+      },
+    })
+  download
+    .mockResolvedValueOnce(
+      Response.json({ tiles: ['https://tiles.openfreemap.org/planet/v1/{z}/{x}/{y}.pbf'] }),
+    )
+    .mockResolvedValueOnce(tile([26, 55]))
+    .mockResolvedValueOnce(tile([26, 5, 10, 1, 65, 120, 2]))
+  const path = '14/10000/5000'
+  expect((await get(path)).statusCode).toBe(502)
+  expect((await get(path)).statusCode).toBe(200)
+  expect((await get(path)).statusCode).toBe(200)
+  expect(download).toHaveBeenCalledTimes(3)
+  expect(download.mock.calls[2][0]).toBe('https://tiles.openfreemap.org/planet/v1/' + path + '.pbf')
+  for (const [, options] of download.mock.calls)
+    expect(Object.keys(options?.headers ?? {})).toEqual(['User-Agent'])
+})
