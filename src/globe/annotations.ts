@@ -6,7 +6,7 @@ import { capabilities } from '../domain/signature'
 import { photoUrl, yearOf } from '../domain/history'
 import labels from './labels.json'
 import capitals from './capitals.json'
-import { journeyPins, visibleStopNumbers } from '../domain/journeys'
+import { journeyDate, journeyName, journeyPins, visibleStopNumbers } from '../domain/journeys'
 import type { Scene } from './layers'
 
 interface Annotation {
@@ -121,14 +121,14 @@ function candidates(scene: Scene) {
       if (id && stop)
         rows.push({
           kind: 'print',
-          name: t.title,
+          name: journeyName(t),
           position: stop.place.position,
           min: 0,
           max: 24,
           cover: {
             id,
             tripId: t.id,
-            year: t.startDate.slice(0, 4),
+            year: journeyDate(t)?.slice(0, 4) ?? '',
             chosen: t.id === scene.focused?.id,
           },
         })

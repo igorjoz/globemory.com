@@ -26,7 +26,7 @@ import { Dialog } from './Dialog'
 import { JourneyEditor } from './JourneyEditor'
 import { JourneyDetails } from './JourneyDetails'
 import { CountryPlans } from './CountryPlans'
-import { countPlaces } from '../domain/journeys'
+import { countPlaces, journeyDate, journeyName } from '../domain/journeys'
 
 export interface AtlasMap {
   journeys?: UserTrip[]
@@ -218,7 +218,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   function saved(trip: UserTrip, files: Upload[]) {
     if (files.length) uploads.enqueue(files)
     setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
-    if (year && Number(trip.startDate.slice(0, 4)) !== year) setYear(undefined)
+    if (year && Number(journeyDate(trip)?.slice(0, 4)) !== year) setYear(undefined)
     setEditor(undefined)
     openTrip(trip.id)
     syncPlans()
@@ -516,8 +516,8 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                   .map((t) => (
                     <li key={t.id}>
                       <button disabled={saving || !!failed.length} onClick={() => openTrip(t.id)}>
-                        {t.title}
-                        <small>{formatDate(t.startDate)}</small>
+                        {journeyName(t)}
+                        {journeyDate(t) && <small>{formatDate(journeyDate(t)!)}</small>}
                       </button>
                     </li>
                   ))}
@@ -644,12 +644,14 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             )}
             {journeyList &&
               [...view.trips]
-                .sort((a, b) => b.startDate.localeCompare(a.startDate))
+                .sort((a, b) => (journeyDate(b) ?? '').localeCompare(journeyDate(a) ?? ''))
                 .map((trip) => (
                   <li key={trip.id} className="country-trip">
                     <button onClick={() => openTrip(trip.id)}>
                       <span>
-                        {[trip.title, formatDate(trip.startDate)].filter(Boolean).join(' · ')}
+                        {[journeyName(trip), journeyDate(trip) && formatDate(journeyDate(trip)!)]
+                          .filter(Boolean)
+                          .join(' · ')}
                         <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
                       </span>
                       <ChevronRight size={16} />

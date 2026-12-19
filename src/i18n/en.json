@@ -179,7 +179,9 @@
   "journey.thisJourneyIsTooLargeShorten": "This journey is too large. Shorten your notes.",
   "journey.couldNotSaveYourJourneyTry": "Could not save your journey. Try again.",
   "journey.myAtlas": "My atlas",
+  "journey.journeyNameOptional": "Journey name (optional)",
   "journey.lakeComo": "Lake Como",
+  "journey.startDateOptional": "Start date (optional)",
   "journey.endDateJourneyType": "End date & journey type",
   "journey.endDate": "End date",
   "journey.journeyType": "Journey type",
@@ -337,6 +339,7 @@
   "atlas.explore": "Explore",
   "atlas.replayThisCountry": "Replay this country",
   "atlas.visitsThrough": "Visits through",
+  "journey.ended": "Ended",
   "common.language": "Language",
   "common.description": "Mark the countries you've visited and relive your journeys on a personal, interactive globe.",
   "common.repeat": "repeat password",
@@ -420,8 +423,5 @@
   "validation.required": "Please fill in this field.",
   "validation.email": "Enter a valid email address.",
   "validation.date": "Check the journey dates.",
-  "validation.coordinate": "Enter a number between {{min}} and {{max}}.",
-  "journey.name": "Journey name",
-  "journey.startDate": "Start date",
-  "journey.nameRequired": "Give your journey a name."
+  "validation.coordinate": "Enter a number between {{min}} and {{max}}."
 }

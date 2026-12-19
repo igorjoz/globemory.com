@@ -268,12 +268,11 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
   }
   async function submit() {
     if (busy) return
-    if (!title.trim()) return setError('journey.nameRequired')
     if (!stops.length || picker) return setError('journey.chooseAPlaceOrFinishEditing')
     const body: TripInput = {
       ...(cover && existing.includes(cover) ? { coverPhotoId: cover } : {}),
-      title: title.trim(),
-      startDate: start,
+      title: title.trim() || undefined,
+      startDate: start || undefined,
       endDate: end || undefined,
       type: type || undefined,
       stops: stops.map(({ key: _, ...s }) => ({ ...s, note: s.note?.trim() || undefined })),
@@ -328,53 +327,6 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
         onChange={dirty}
       >
         <fieldset disabled={busy}>
-          <label>
-            {tr('journey.name')}{' '}
-            <input
-              required
-              autoFocus
-              maxLength={200}
-              placeholder={tr('journey.lakeComo')}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </label>
-          <label>
-            {tr('journey.startDate')}{' '}
-            <input
-              required
-              type="date"
-              min="0001-01-01"
-              max={new Date().toISOString().slice(0, 10)}
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-            />
-          </label>
-          <details open={!!(trip?.type || trip?.endDate)}>
-            <summary>{tr('journey.endDateJourneyType')}</summary>
-            <div className="journey-pair">
-              <label>
-                {tr('journey.endDate')}{' '}
-                <input
-                  type="date"
-                  min={start || '0001-01-01'}
-                  value={end}
-                  onChange={(e) => setEnd(e.target.value)}
-                />
-              </label>
-              <label>
-                {tr('journey.journeyType')}{' '}
-                <select value={type} onChange={(e) => setType(e.target.value as TravelType | '')}>
-                  <option value="">{tr('journey.optional')}</option>
-                  {types.map((t) => (
-                    <option key={t} value={t}>
-                      {label(t)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </details>
           <h3>{tr('journey.places')}</h3>
           <ol className="journey-stops">
             {stops.map((s, i) => (
@@ -484,6 +436,50 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
               </button>
             )
           )}
+          <label>
+            {tr('journey.journeyNameOptional')}{' '}
+            <input
+              maxLength={200}
+              placeholder={stops[0]?.name ?? tr('journey.lakeComo')}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
+          <label>
+            {tr('journey.startDateOptional')}{' '}
+            <input
+              type="date"
+              min="0001-01-01"
+              max={new Date().toISOString().slice(0, 10)}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+          </label>
+          <details open={!!(trip?.type || trip?.endDate)}>
+            <summary>{tr('journey.endDateJourneyType')}</summary>
+            <div className="journey-pair">
+              <label>
+                {tr('journey.endDate')}{' '}
+                <input
+                  type="date"
+                  min={start || '0001-01-01'}
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                />
+              </label>
+              <label>
+                {tr('journey.journeyType')}{' '}
+                <select value={type} onChange={(e) => setType(e.target.value as TravelType | '')}>
+                  <option value="">{tr('journey.optional')}</option>
+                  {types.map((t) => (
+                    <option key={t} value={t}>
+                      {label(t)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
           {error && <p role="alert">{tr(error)}</p>}
           <div className="journey-actions">
             {conflict ? (

@@ -1,6 +1,14 @@
 import type { StopInput, UserTrip } from './journal'
 import { normalized } from './signature'
 
+export function journeyName(trip: UserTrip) {
+  return trip.title ?? trip.stops[0].place.name
+}
+
+export function journeyDate(trip: UserTrip) {
+  return trip.startDate ?? trip.endDate
+}
+
 export function stopInput(stop: UserTrip['stops'][number]): StopInput {
   const { id, geonameId, place, note } = stop
   return {

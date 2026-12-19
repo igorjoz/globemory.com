@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ChevronLeft, Trash2 } from 'lucide-react'
 import type { UserTrip } from '../domain/journal'
 import { ApiError, userJournal } from '../data/userJournal'
+import { journeyName } from '../domain/journeys'
 import { formatDate } from '../domain/history'
 import { Dialog } from './Dialog'
 
@@ -52,13 +53,16 @@ export function JourneyDetails({
         <ChevronLeft size={17} /> {tr('journey.yourTravels')}
       </button>
       <div className="country-title">
-        <h1>{trip.title}</h1>
+        <h1>{journeyName(trip)}</h1>
       </div>
-      <p>
-        {formatDate(trip.startDate)}
-        {trip.endDate && ' – ' + formatDate(trip.endDate)}
-        {trip.type && ' · ' + label(trip.type)}
-      </p>
+      {(trip.startDate || trip.endDate || trip.type) && (
+        <p>
+          {trip.startDate && formatDate(trip.startDate)}
+          {trip.endDate &&
+            (trip.startDate ? ' – ' : tr('journey.ended') + ' ') + formatDate(trip.endDate)}
+          {trip.type && (trip.startDate || trip.endDate ? ' · ' : '') + label(trip.type)}
+        </p>
+      )}
       <ol className="journey-stops">
         {trip.stops.map(({ id, place, note }, i) => (
           <li className="journey-row" key={id}>
@@ -94,7 +98,7 @@ export function JourneyDetails({
           }}
           className="journey-dialog"
         >
-          <h2>{tr('common.confirmTrip', { name: trip.title })}</h2>
+          <h2>{tr('common.confirmTrip', { name: journeyName(trip) })}</h2>
           <p>
             {trip.stops.some((s) => s.photos?.length) && (
               <>

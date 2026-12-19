@@ -179,7 +179,9 @@
   "journey.thisJourneyIsTooLargeShorten": "Podróż zajmuje za dużo miejsca. Skróć notatki.",
   "journey.couldNotSaveYourJourneyTry": "Nie udało się zapisać podróży. Spróbuj ponownie.",
   "journey.myAtlas": "Mój atlas",
+  "journey.journeyNameOptional": "Nazwa podróży (opcjonalnie)",
   "journey.lakeComo": "Jezioro Como",
+  "journey.startDateOptional": "Data rozpoczęcia (opcjonalnie)",
   "journey.endDateJourneyType": "Data zakończenia i rodzaj podróży",
   "journey.endDate": "Data zakończenia",
   "journey.journeyType": "Rodzaj podróży",
@@ -337,6 +339,7 @@
   "atlas.explore": "Odkryj",
   "atlas.replayThisCountry": "Odtwórz wizyty",
   "atlas.visitsThrough": "Wizyty do roku",
+  "journey.ended": "Koniec podróży",
   "common.language": "Język",
   "common.description": "Zaznacz odwiedzone kraje i przeżyj podróże jeszcze raz na własnym interaktywnym globusie.",
   "common.repeat": "powtórzone hasło",
@@ -420,8 +423,5 @@
   "validation.required": "Uzupełnij to pole.",
   "validation.email": "Wpisz poprawny adres e-mail.",
   "validation.date": "Sprawdź daty podróży.",
-  "validation.coordinate": "Wpisz liczbę od {{min}} do {{max}}.",
-  "journey.name": "Nazwa podróży",
-  "journey.startDate": "Data rozpoczęcia",
-  "journey.nameRequired": "Nadaj nazwę podróży."
+  "validation.coordinate": "Wpisz liczbę od {{min}} do {{max}}."
 }
