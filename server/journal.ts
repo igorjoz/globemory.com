@@ -86,6 +86,7 @@ async function readTrips(db: Query, userId: string, id?: string) {
       result.push({
         id: trip.id,
         version: trip.version,
+        favorite: trip.favorite,
         coverPhotoId: trip.coverPhotoId ?? undefined,
         title: trip.title ?? undefined,
         startDate: trip.startDate ?? undefined,
@@ -403,6 +404,20 @@ export function journalRoutes(
   app.put('/trips/:id', tripOptions, async (req, reply) => {
     const trip = await save(db, req, tripId(req))
     reply.header('ETag', '"' + trip.version + '"')
+    return trip
+  })
+  app.put('/trips/:id/favorite', async (req, reply) => {
+    const id = tripId(req)
+    const { favorite } = z.strictObject({ favorite: z.boolean() }).parse(req.body)
+    const trip = await db.transaction(async (tx) => {
+      await lockTrip(tx, req.owner, id, matchVersion(req))
+      await tx
+        .update(trips)
+        .set({ favorite, version: sql`gen_random_uuid()` })
+        .where(and(eq(trips.id, id), eq(trips.userId, req.owner)))
+      return (await readTrips(tx, req.owner, id))[0]
+    })
+    reply.header('ETag', JSON.stringify(trip.version))
     return trip
   })
   app.delete('/trips/:id', async (req, reply) => {

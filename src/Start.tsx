@@ -7,7 +7,7 @@ import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
 import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
 import { userJournal, type Viewer } from './data/userJournal'
-import { PersonalAtlas, type AtlasMap } from './components/PersonalAtlas'
+import type { AtlasMap } from './components/PersonalAtlas'
 import { readUserJournal } from './domain/journal'
 import { useAtlasSettings } from './hooks/useAtlasSettings'
 import { useJournal } from './hooks/useJournal'
@@ -22,6 +22,9 @@ import './styles/start.css'
 import './styles/countries.css'
 import './styles/journeys.css'
 
+const PersonalAtlas = lazy(() =>
+  import('./components/PersonalAtlas').then((m) => ({ default: m.PersonalAtlas })),
+)
 const StartGlobe = lazy(() => import('./globe/StartGlobe'))
 async function read() {
   const [journal, catalog] = await Promise.all([
@@ -110,7 +113,11 @@ function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) =>
         <JournalStatus retry={retry} />
       </>
     )
-  return <PersonalAtlas {...result.data} viewer={viewer} onMap={onMap} />
+  return (
+    <Suspense fallback={<JournalStatus panel />}>
+      <PersonalAtlas {...result.data} viewer={viewer} onMap={onMap} />
+    </Suspense>
+  )
 }
 
 export default function Start({

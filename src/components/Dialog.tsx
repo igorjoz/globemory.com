@@ -24,6 +24,7 @@ export function Dialog({
       className={className}
       ref={ref}
       onCancel={(event) => {
+        event.stopPropagation()
         event.preventDefault()
         close()
       }}

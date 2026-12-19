@@ -76,6 +76,14 @@ Journey creates use a per-draft UUID in `Idempotency-Key`. A retry with the same
 
 The personal map renders ordered stops and great-circle segments using the existing MapLibre sources. The selected trip controls camera framing. Its numbered badges and stop labels appear at zoom 5 and above when the nearest distinct stop is at least 36 CSS pixels away. Closer stops retain their small dots. A repeated position uses the first stop number, and the list keeps every visit. Planned countries use a separate color layer state. The list, forms and notes remain available without WebGL.
 
+## Private memories
+
+The signed-in atlas derives search results, albums, country chapters, the daily memory and replay frames from the current `UserTrip[]`. The prototype data stays on the demo routes. A trip can contain a single place and no dates, image or note. The journal uses the start date, falling back to the end date. Single-year mode optionally narrows to a month. History includes earlier trips through the selected month. Undated journeys have their own filter. Manual visits have year precision and stay independent of trip deletion. A favorites filter selects journeys only.
+
+Migration `0007_trip_favorite` initializes existing journeys to false. Both journey reads include the boolean `favorite`. The owner sends `PUT /api/v1/trips/:id/favorite` with `{"favorite":true}` or `{"favorite":false}` and the quoted journey version in `If-Match`. The API locks the owned row, changes the flag and version, and returns the current journey and ETag. Regular journey edits leave the flag intact. Missing or foreign journeys return 404 and stale writes return 412.
+
+The photo viewer uses ready IDs and authenticated variants. A country chapter counts local stops and photos while the journey retains its complete itinerary. Atlas and country playback advance once per qualifying journey, oldest first, followed by undated entries ordered by ID. Individual playback reveals the ordered prefix through each stop, including return visits. Both atlases use the same anniversary calculation and playback timer. The private player works without a map and without photo decoding. Dialogs keep their parent mounted. Panel navigation stores identifiers, filters, scroll positions, camera and sheet height in memory for the active account.
+
 ## Private journey photos
 
 The editor keeps files against stable draft stop keys, saves the journey first, then maps the ordered response to server stop IDs. Two concurrent browser tasks send one multipart `file` per `POST /api/v1/stops/:id/photos` with a UUID `Idempotency-Key`. A selected cover uses `?cover=1`. Repeated bytes at a stop resolve to the same photo. The queue lives in the signed-in atlas. A reload retains uploaded files and requires reselecting unsent files.

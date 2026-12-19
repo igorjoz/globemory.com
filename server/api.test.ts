@@ -173,6 +173,38 @@ describe('two private journals', () => {
       expect((await request(a, trips, 'POST', { ...trip, ...data })).statusCode).toBe(400)
     expect((await request(a, trips)).json()).toEqual([])
   })
+  it('saves favorites for the owner and preserves them across edits', async () => {
+    const original = (await request(a, trips, 'POST', trip)).json()
+    expect(original.favorite).toBe(false)
+    const path = trips + '/' + original.id
+    const favorite = (cookie: string) =>
+      request(cookie, path + '/favorite', 'PUT', { favorite: true }, undefined, original.version)
+    expect((await favorite(b)).statusCode).toBe(404)
+    const saved = (await favorite(a)).json()
+    expect(saved.favorite).toBe(true)
+    expect((await favorite(a)).statusCode).toBe(412)
+    const edited = await request(
+      a,
+      path,
+      'PUT',
+      { ...trip, stops: trip.stops.map((stop, i) => ({ ...stop, id: original.stops[i].id })) },
+      undefined,
+      saved.version,
+    )
+    expect(edited.json().favorite).toBe(true)
+    expect((await request(await login(alice), path)).json().favorite).toBe(true)
+    const cleared = await request(
+      a,
+      path + '/favorite',
+      'PUT',
+      { favorite: false },
+      undefined,
+      edited.json().version,
+    )
+    expect(cleared.json().favorite).toBe(false)
+    expect((await request(a, trips)).json()).toContainEqual(cleared.json())
+    await request(a, path, 'DELETE', undefined, undefined, cleared.json().version)
+  })
   it('persists ordered stops and protects reads, changes, deletion and nested references', async () => {
     const saved = await request(a, trips, 'POST', trip)
     expect(saved.statusCode, saved.body).toBe(201)

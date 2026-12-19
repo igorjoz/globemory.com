@@ -6,6 +6,7 @@ import { isEmptyJournal, readUserJournal, type UserJournalRepository } from './j
 const userJournal: UserJournalRepository = {
   getTrip: vi.fn(),
   photo: vi.fn(),
+  setFavorite: vi.fn(),
   setCover: vi.fn(),
   movePhoto: vi.fn(),
   removePhoto: vi.fn(),
@@ -39,6 +40,7 @@ const traveled: UserJournalRepository = {
     return [
       {
         id: 'como-trip',
+        favorite: false,
         version: 'v',
         title: 'Como',
         startDate: '2025-06-07',

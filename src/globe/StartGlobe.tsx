@@ -17,6 +17,9 @@ const regions: Record<string, [number, number, number]> = {
 }
 
 export default function StartGlobe({
+  controls,
+  restoreCamera,
+  playingStop,
   continent,
   dark,
   streets,
@@ -24,16 +27,29 @@ export default function StartGlobe({
   disable,
   countryColors,
   mark,
+  visitCountry,
   journeys,
   focused,
   chooseJourney,
 }: {
   dark: boolean
 } & Partial<AtlasMap>) {
-  const ref = useRef<Controls>(null)
+  const local = useRef<Controls>(null)
+  const ref = controls ?? local
+  useEffect(() => {
+    if (restoreCamera) ref.current?.fly(restoreCamera)
+  }, [restoreCamera, ref])
   const [mode, setMode] = useState<StreetMode>('auto')
   const [options, toggle] = useState(false)
   const [failed, setFailed] = useState(false)
+  // Repeated visits share a marker, but the player still visits each stop.
+  const selected = playingStop ?? locate?.id
+  const position = focused?.stops.find((s) => s.id === selected)?.place.position
+  const activeStop =
+    position &&
+    focused?.stops.find(
+      (s) => s.place.position[0] === position[0] && s.place.position[1] === position[1],
+    )?.id
   const scene = useMemo<Scene>(
     () => ({
       theme: 'signature-atlas',
@@ -44,10 +60,10 @@ export default function StartGlobe({
       trips: [],
       journeys,
       focused,
-      activeStop: locate?.id,
+      activeStop,
       showPhotos: false,
     }),
-    [dark, journeys, focused, locate],
+    [dark, journeys, focused, activeStop],
   )
   useEffect(() => {
     if (failed) disable?.(true)
@@ -71,6 +87,7 @@ export default function StartGlobe({
         locate={locate}
         countryColors={countryColors}
         mark={mark}
+        country={visitCountry}
         chooseJourney={chooseJourney}
         ref={ref}
         scene={scene}

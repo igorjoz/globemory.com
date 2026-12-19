@@ -35,22 +35,35 @@ export function changes(trips: Trip[], year: number, month: number) {
   const first = current.filter((c) => !prior.has(c)).length
   return { first, returning: current.length - first }
 }
-export function anniversary(trips: Trip[], now = new Date()) {
+export function nearestAnniversary<T>(
+  items: T[],
+  dateOf: (item: T) => string | undefined,
+  now: Date,
+) {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
-  const candidates = trips.flatMap((trip) =>
-    trip.entries.flatMap((entry) => {
-      const date = new Date(entry.date)
+  return items
+    .flatMap((item) => {
+      const value = dateOf(item)
+      if (!value) return []
+      const date = new Date(value)
       return [-1, 0, 1].map((offset) => {
         const year = now.getFullYear() + offset
         const delta =
           Math.abs(Date.UTC(year, date.getUTCMonth(), date.getUTCDate()) - today) / 86400000
-        return { trip, entry, years: year - date.getUTCFullYear(), delta }
+        return { item, years: year - date.getUTCFullYear(), delta }
       })
-    }),
-  )
-  return candidates
+    })
     .filter((c) => c.delta <= 7 && c.years > 0)
-    .sort((a, b) => a.delta - b.delta || a.years - b.years)[0]
+    .sort((a, b) => a.delta - b.delta || a.years - b.years)
+    .at(0)
+}
+export function anniversary(trips: Trip[], now = new Date()) {
+  const match = nearestAnniversary(
+    trips.flatMap((trip) => trip.entries.map((entry) => ({ trip, entry }))),
+    (row) => row.entry.date,
+    now,
+  )
+  return match && { ...match.item, years: match.years, delta: match.delta }
 }
 export const atlasBounds: Record<string, Coordinates[]> = {
   ITA: [

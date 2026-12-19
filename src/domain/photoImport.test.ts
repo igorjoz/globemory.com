@@ -31,6 +31,7 @@ const photo = (day?: string, ...matches: Nearby[]): ImportPhoto => ({
   matches,
 })
 const journey: UserTrip = {
+  favorite: false,
   id: 'a',
   version: '1',
   startDate: '2025-06-07',

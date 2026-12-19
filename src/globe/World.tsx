@@ -103,10 +103,18 @@ export function World({
   const framing = useRef(false)
   const framedTrip = useRef<Scene['focused']>(undefined)
 
-  const callbacks = useRef({ choose, chooseJourney, failed, country, mark, interrupt })
+  const callbacks = useRef({
+    choose,
+    chooseJourney,
+    failed,
+    country,
+    countryColors,
+    mark,
+    interrupt,
+  })
   useEffect(() => {
-    callbacks.current = { choose, chooseJourney, failed, country, mark, interrupt }
-  }, [choose, chooseJourney, failed, country, mark, interrupt])
+    callbacks.current = { choose, chooseJourney, failed, country, countryColors, mark, interrupt }
+  }, [choose, chooseJourney, failed, country, countryColors, mark, interrupt])
   useEffect(() => {
     const container = node.current!
     let world: WorldMap
@@ -300,10 +308,18 @@ export function World({
       }
       const photo = point ? photos.get(point.properties.id) : visits.get(country?.properties.code)
       const trip = scene.trips.find((t) => t.id === photo?.tripId)
+      const visited =
+        country &&
+        callbacks.current.country &&
+        callbacks.current.countryColors?.has(country.properties.code)
       if (click) {
         reset()
         if (point?.properties.journey && callbacks.current.chooseJourney) {
           callbacks.current.chooseJourney(point.properties.journey)
+          return
+        }
+        if (visited) {
+          callbacks.current.country?.(country.properties.code)
           return
         }
         if (callbacks.current.mark && country) {
@@ -339,7 +355,9 @@ export function World({
         }
       }
       map.getCanvas().style.cursor =
-        photo || point?.properties.journey || callbacks.current.mark ? 'pointer' : 'zoom-in'
+        visited || photo || point?.properties.journey || callbacks.current.mark
+          ? 'pointer'
+          : 'zoom-in'
       const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
         name:

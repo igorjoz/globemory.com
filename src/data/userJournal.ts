@@ -47,6 +47,8 @@ export const session = async () => (await api<{ user: Viewer | null }>('auth/get
 export const userJournal: UserJournalRepository = {
   getTrip: (id) => api('v1/trips/' + id),
   photo: (id) => api('v1/photos/' + id),
+  setFavorite: (trip, favorite) =>
+    api('v1/trips/' + trip.id + '/favorite', { favorite }, 'PUT', trip.version),
   setCover: (trip, photoId) =>
     api('v1/trips/' + trip.id + '/cover', { photoId }, 'PUT', trip.version),
   movePhoto: (trip, id, stopId) => api('v1/photos/' + id, { stopId }, 'PATCH', trip.version),

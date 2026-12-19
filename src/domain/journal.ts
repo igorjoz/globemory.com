@@ -45,6 +45,7 @@ export interface UserPhoto {
   height: number | null
 }
 export interface UserTrip {
+  favorite: boolean
   coverPhotoId?: string
   version: string
   id: string
@@ -65,6 +66,7 @@ export interface UserTrip {
 export interface UserJournalRepository extends JournalRepository<UserTrip> {
   getTrip(id: string): Promise<UserTrip>
   photo(id: string): Promise<UserPhoto>
+  setFavorite(trip: UserTrip, favorite: boolean): Promise<UserTrip>
   setCover(trip: UserTrip, photoId: string): Promise<void>
   movePhoto(trip: UserTrip, id: string, stopId: string): Promise<void>
   removePhoto(trip: UserTrip, id: string): Promise<void>

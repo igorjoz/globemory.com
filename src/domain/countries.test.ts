@@ -10,6 +10,7 @@ const marks = [
   { country: japan, years: [] },
 ]
 const trip: UserTrip = {
+  favorite: false,
   id: 'a',
   version: 'v',
   title: 'Trip',
@@ -48,7 +49,7 @@ describe('country atlas', () => {
 })
 
 it('includes undated journeys in the atlas but excludes them from year filters', () => {
-  const undated = { stops: trip.stops, id: trip.id, version: trip.version }
+  const undated = { favorite: false, stops: trip.stops, id: trip.id, version: trip.version }
   const view = countryView([], [undated])
   expect(view.years).toEqual([])
   expect(view.colors.get('ITA')).toBe(unknownColor)
