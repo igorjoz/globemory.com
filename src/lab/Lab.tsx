@@ -117,6 +117,9 @@ export default function Lab() {
             },
           )}
         </div>
+        <Link className="loading-link" to="/design-lab/loading">
+          Loading experiences <ArrowUpRight size={20} />
+        </Link>
         <footer>
           <Info size={15} />
           {storageError

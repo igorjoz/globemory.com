@@ -107,7 +107,7 @@ export function SessionGate({
       window.removeEventListener('globemory-expired', retry)
     }
   }, [viewer, retry])
-  if (!result) return <JournalStatus />
+  if (!result) return <JournalStatus panel message={tr('common.checkingSession')} />
   if (result.status === 'error') return <JournalStatus retry={retry} />
   if (atlas && !result.data) return <Navigate to="/login" replace />
   if (!atlas && result.data) return <Navigate to="/atlas" replace />
