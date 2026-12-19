@@ -1,0 +1,410 @@
+.cover-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.stop-photos .photo-grid button span {
+  display: grid;
+  place-items: center;
+  inset: auto auto 6px 6px;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+}
+.stop-content .stop-location {
+  gap: 5px;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+}
+.annotation.journey-number.selected-stop {
+  background: var(--ink);
+  box-shadow: 0 0 0 6px #eda56988;
+}
+.start-map .layer-switch {
+  position: absolute;
+  z-index: 3;
+  top: 10%;
+  right: 9%;
+  text-align: left;
+}
+.layer-switch button,
+.journal-add {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 3px 14px #143b332b;
+  min-height: 44px;
+  min-width: 44px;
+}
+.layer-switch div {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  padding: 5px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #143b3333;
+}
+.layer-switch div button {
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 0 16px;
+  white-space: nowrap;
+  width: 100%;
+  justify-content: start;
+  font-size: 14px;
+}
+.layer-switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.street-credit {
+  display: none;
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--paper);
+  font: 10px/1.3 var(--sans);
+}
+.street-credit a {
+  text-decoration: underline;
+}
+.start-map:has([data-streets]) .street-credit {
+  display: block;
+}
+.start-map:has([data-streets]) .terrain-credit {
+  bottom: 22px;
+  background: var(--paper);
+  right: 4px;
+  padding: 0 4px;
+}
+.mobile-journal.start-page {
+  --screen: var(--viewport, 100dvh);
+  --bar: calc(54px + env(safe-area-inset-top));
+  --snap: calc(var(--screen) * 0.45);
+  --sheet: var(--drag-height, var(--snap));
+  height: var(--screen);
+  min-height: 0;
+  position: fixed;
+  inset: var(--viewport-top, 0px) 0 auto;
+  overflow: hidden;
+  padding: 0;
+  overscroll-behavior: none;
+}
+.mobile-journal:has(.journal-sheet[data-position='0']) {
+  --snap: max(calc(80px + env(safe-area-inset-bottom)), calc(var(--screen) * 0.12));
+}
+.mobile-journal:has(.journal-sheet[data-position='2']) {
+  --snap: calc(var(--screen) - var(--bar));
+}
+.mobile-journal .start-header {
+  height: var(--bar);
+  position: relative;
+  z-index: 4;
+  padding: env(safe-area-inset-top) 12px 0;
+  gap: 6px;
+  max-width: none;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.mobile-journal .start-header .start-logo {
+  font-size: clamp(20px, 5.9vw, 26px);
+  gap: 4px;
+}
+.mobile-journal .start-logo img {
+  width: 27px;
+}
+.mobile-journal .start-header .account-button {
+  order: 4;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  border: 0;
+}
+.mobile-journal .start-header .account-button svg {
+  display: block;
+}
+.mobile-journal .account-button span {
+  display: none;
+}
+.mobile-journal .start-light {
+  min-height: 44px;
+  width: 44px;
+  border: none;
+}
+.mobile-journal .start-spread {
+  display: block;
+  position: absolute;
+  inset: var(--bar) 0 0;
+  min-height: 0;
+  padding: 0;
+  max-width: none;
+}
+.mobile-journal .start-spread:has(.journal-sheet) .start-map {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(84px, calc(100% - var(--sheet) + 18px));
+  min-height: 0;
+  width: 100%;
+  background: var(--paper);
+}
+.mobile-journal .start-map .earth {
+  mask: none;
+}
+.mobile-journal .start-spread .start-copy {
+  display: contents;
+}
+.mobile-journal .start-map .layer-switch {
+  top: 12px;
+  right: 12px;
+}
+.mobile-journal .start-map .start-zoom {
+  display: flex;
+  left: 12px;
+  top: auto;
+  bottom: 52px;
+  transform: none;
+}
+.mobile-journal .start-zoom button:not(:last-child),
+.mobile-journal .drag-note,
+.mobile-journal .fold-countries,
+.mobile-journal .start-choices .import-open[hidden] {
+  display: none;
+}
+.mobile-journal .start-zoom button:last-child {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 3px 12px #143b3326;
+}
+.mobile-journal .start-map .terrain-credit {
+  bottom: 20px;
+  right: 6px;
+  font-size: 10px;
+}
+.mobile-journal .street-credit {
+  bottom: 20px;
+}
+.mobile-journal .start-map:has([data-streets]) .terrain-credit {
+  bottom: 38px;
+  right: 68px;
+}
+.mobile-journal:has([data-position='2']) :is(.layer-switch, .start-zoom, .journal-add) {
+  display: none;
+}
+.mobile-journal:has([data-position='2']):not([style*='--drag-height']) .start-map {
+  visibility: hidden;
+}
+.journal-add {
+  background: var(--ink);
+  color: var(--paper);
+  position: absolute;
+  bottom: calc(var(--sheet) + 34px);
+  right: 12px;
+  width: 52px;
+  height: 52px;
+  z-index: 2;
+}
+.journal-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--sheet);
+  z-index: 3;
+  background: var(--paper);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -4px 24px #172a2226;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding-bottom: env(safe-area-inset-bottom);
+  min-width: 0;
+}
+.journal-grip {
+  touch-action: none;
+  flex: none;
+  width: 100%;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: ns-resize;
+  user-select: none;
+}
+.journal-grip span {
+  height: 5px;
+  width: 44px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.journal-grip svg {
+  position: absolute;
+  right: 18px;
+}
+.journal-peek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px 10px;
+  min-height: 44px;
+}
+.journal-peek strong {
+  font: 550 21px var(--serif);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.journal-peek small {
+  flex: none;
+  font-size: 12px;
+}
+.journal-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0 5vw 20px;
+  scroll-padding: 10px;
+  flex: 1;
+}
+.journal-body .country-panel {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+.journal-body .country-panel .journey-detail .journey-stops,
+.journal-body .country-panel :is(.country-list, .journey-stops, .plan-list, .visit-years) {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.journal-body .country-panel .country-title h1 {
+  font-size: clamp(26px, 7vw, 34px);
+  text-align: left;
+  margin: 0 auto 0 0;
+}
+.journal-body .country-panel .journey-detail > p {
+  font: 14px var(--sans);
+  text-align: left;
+  margin: 5px 0 10px;
+}
+.journal-body .country-back {
+  margin: 0 0 4px;
+  min-height: 32px;
+}
+.journal-body .import-result {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+.journal-body .journey-detail .journey-row {
+  padding: 6px 0 14px;
+}
+.journal-body .journey-detail .journey-row:only-child .stop-index {
+  display: none;
+}
+.journal-body .stop-location {
+  min-height: 32px;
+  font-size: 14px;
+}
+.journal-body .photo-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+}
+.journal-body .photo-grid > button:only-child {
+  grid-column: 1/-1;
+  aspect-ratio: 1.55;
+}
+.journal-sheet[data-position='1'] .photo-grid:not(:empty) {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  gap: 8px;
+}
+.journal-sheet[data-position='1'] .photo-grid button {
+  width: min(42vw, 154px);
+  flex: none;
+  aspect-ratio: 1.25;
+  scroll-snap-align: start;
+}
+.journal-sheet[data-position='1'] .photo-grid button:only-child {
+  width: 100%;
+  height: clamp(110px, 17dvh, 184px);
+}
+.journal-sheet[data-position='1'] .journey-row p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.journal-body .country-panel .start-choices:has(.import-open) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.journal-body .start-choices button {
+  font-size: 13px;
+}
+.journal-body .start-choices button :is(small, svg:last-child) {
+  display: none;
+}
+.journal-body .import-files {
+  margin: 4px auto;
+}
+@media (max-height: 500px) {
+  .mobile-journal.start-page {
+    --bar: 46px;
+  }
+  .mobile-journal .layer-switch div {
+    display: flex;
+    top: 0;
+    right: 48px;
+  }
+  .mobile-journal .layer-switch div button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+.journal-body .stop-photos .photo-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.journal-body .journey-detail .journey-actions {
+  margin-top: 0;
+}
+.journal-body .journey-detail .journey-actions .country-remove {
+  margin: 0;
+}
+.journal-body .journey-detail .photo-grid button img {
+  position: absolute;
+  inset: 0;
+}
+.annotation.journey-number[data-caption]::after {
+  content: attr(data-caption);
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  max-width: 142px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 8px;
+  font: 600 13px/1.3 var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #102f2526;
+}
+.annotation.journey-number.selected-stop {
+  color: var(--paper);
+}

@@ -10,7 +10,7 @@ export type Upload = Selection & { cover: boolean; tripId: string; place: string
 type Task = Upload & { progress: number; error?: Message }
 // Serialize fallbacks to avoid holding several full-resolution HEIC buffers.
 let previews = Promise.resolve()
-function Preview({ file }: { file: File }) {
+export function Preview({ file }: { file: File }) {
   const [url, set] = useState('')
   const [fallback, decode] = useState(false)
   const [failed, fail] = useState(false)

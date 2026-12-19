@@ -1,12 +1,16 @@
 import { tr } from '../i18n'
-import { useMemo, useRef, useState } from 'react'
-import { LocateFixed, Minus, Plus } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { StreetMode } from './streets'
+import { Layers, LocateFixed, Minus, Plus } from 'lucide-react'
 import { World, type Controls } from './World'
 import type { AtlasMap } from '../components/PersonalAtlas'
 import type { Scene } from './layers'
 
 export default function StartGlobe({
   dark,
+  streets,
+  locate,
+  disable,
   countryColors,
   mark,
   journeys,
@@ -16,6 +20,8 @@ export default function StartGlobe({
   dark: boolean
 } & Partial<AtlasMap>) {
   const ref = useRef<Controls>(null)
+  const [mode, setMode] = useState<StreetMode>('auto')
+  const [options, toggle] = useState(false)
   const [failed, setFailed] = useState(false)
   const scene = useMemo<Scene>(
     () => ({
@@ -27,10 +33,14 @@ export default function StartGlobe({
       trips: [],
       journeys,
       focused,
+      activeStop: locate?.id,
       showPhotos: false,
     }),
-    [dark, journeys, focused],
+    [dark, journeys, focused, locate],
   )
+  useEffect(() => {
+    if (failed) disable?.(true)
+  }, [failed, disable])
   if (failed)
     return (
       <div className="start-fallback">
@@ -41,6 +51,8 @@ export default function StartGlobe({
   return (
     <>
       <World
+        streetMode={streets ? mode : undefined}
+        locate={locate}
         countryColors={countryColors}
         mark={mark}
         chooseJourney={chooseJourney}
@@ -56,10 +68,55 @@ export default function StartGlobe({
         <button aria-label={tr('atlas.zoomOut')} onClick={() => ref.current?.zoom(-1)}>
           <Minus />
         </button>
-        <button aria-label={tr('atlas.worldView')} onClick={() => ref.current?.reset()}>
+        <button
+          aria-label={tr(focused ? 'mobile.recenter' : 'atlas.worldView')}
+          onClick={() => ref.current?.reset()}
+        >
           <LocateFixed />
         </button>
       </div>
+      {streets && (
+        <>
+          <div className="layer-switch">
+            <button
+              aria-expanded={options}
+              aria-label={tr('mobile.layers')}
+              onClick={() => toggle(!options)}
+            >
+              <Layers size={20} />
+            </button>
+            {options && (
+              <div>
+                {(['auto', 'atlas', 'street'] as const).map((value) => (
+                  <button
+                    key={value}
+                    aria-pressed={mode === value}
+                    onClick={() => {
+                      setMode(value)
+                      toggle(false)
+                    }}
+                  >
+                    {tr(`mobile.${value}`)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="street-credit">
+            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
+              OpenFreeMap
+            </a>{' '}
+            ·{' '}
+            <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">
+              © OpenMapTiles
+            </a>{' '}
+            ·{' '}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+              © OpenStreetMap
+            </a>
+          </div>
+        </>
+      )}
       <a className="terrain-credit" href="/licenses/terrain.md" target="_blank" rel="noreferrer">
         Mapzen · Natural Earth
       </a>

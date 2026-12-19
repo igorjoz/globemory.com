@@ -20,6 +20,7 @@ import { latestVisits, splitLine, visitColor, yearOf } from '../domain/history'
 import { journeyPins } from '../domain/journeys'
 import type { UserTrip } from '../domain/journal'
 export interface Scene {
+  activeStop?: string
   journeys?: UserTrip[]
   focused?: UserTrip
   theme: PrototypeTheme
@@ -314,7 +315,12 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
       ['case', ['get', 'numbered'], 0, 1],
     ])
   }
-  map.setLayoutProperty('names', 'text-offset', [0, modern ? 1.26 : 0.9])
+  map.setPaintProperty(
+    'glow',
+    'circle-opacity',
+    scene.focused?.stops.length === 1 ? ['step', ['zoom'], 0.38, 5, 0] : 0.38,
+  )
+  map.setLayoutProperty('names', 'text-offset', [0, scene.focused ? 1.7 : modern ? 1.26 : 0.9])
   const cleanupCartography = cartography(map, scene)
   const reveal = () => {
     const detail = map.getSource<GeoJSONSource>('detail')!
@@ -376,7 +382,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
         name: place.name,
         primary: true,
         active: false,
-        numbered: false,
+        numbered: scene.focused?.stops.length === 1,
         halo: accent,
         color: scene.focused ? '#a44726' : accent,
       },

@@ -29,7 +29,7 @@ function notify() {
   }
 }
 
-export function AccountMenu({ viewer }: { viewer: Viewer }) {
+export function AccountMenu({ viewer, compact }: { viewer: Viewer; compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -60,6 +60,11 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
         <Dialog title={tr('auth.myAccount')} className="start-preview" close={() => setOpen(false)}>
           <span className="mono">{tr('auth.myAccount')}</span>
           <h2 className="account-email">{viewer.email}</h2>
+          {compact && (
+            <Link className="text-action" to="/demo">
+              {tr('home.exploreDemo')}
+            </Link>
+          )}
           <LanguagePicker />
           {failed && <p role="alert">{tr('auth.couldntSignOutPleaseTryAgain')}</p>}
           <button type="button" disabled={busy} className="start-primary" onClick={logout}>
