@@ -14,6 +14,7 @@ const marks = [
   { country: japan, years: [] },
 ]
 const trip: UserTrip = {
+  favorite: false,
   id: 'a',
   version: '1',
   startDate: '2024-12-30',

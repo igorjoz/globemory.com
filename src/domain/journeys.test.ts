@@ -15,6 +15,7 @@ const como = {
   photoIds: [],
 }
 const trip: UserTrip = {
+  favorite: false,
   id: 'a',
   version: 'v',
   title: 'Lake',

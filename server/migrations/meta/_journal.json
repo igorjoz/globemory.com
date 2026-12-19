@@ -50,6 +50,13 @@
       "when": 1797684895145,
       "tag": "0006_nearby_places",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797718793184,
+      "tag": "0007_trip_favorite",
+      "breakpoints": true
     }
   ]
 }

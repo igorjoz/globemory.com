@@ -144,6 +144,7 @@ export const trips = pgTable(
     id: id(),
     userId: owner(),
     version: uuid('version').defaultRandom().notNull(),
+    favorite: boolean('favorite').notNull().default(false),
     requestKey: uuid('request_key'),
     requestHash: text('request_hash'),
     coverPhotoId: uuid('cover_photo_id'),
