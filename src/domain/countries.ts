@@ -25,6 +25,10 @@ export function countryView(
   filter?: number,
   now = new Date().getFullYear(),
 ) {
+  return projectVisits(aggregateVisits(marks, trips), trips, filter, now)
+}
+
+export function aggregateVisits(marks: Mark[], trips: UserTrip[]) {
   const visits = new Map<string, { country: Country; years: Set<number> }>()
   function add(country: Country, years: number[]) {
     const entry = visits.get(country.code) ?? { country, years: new Set<number>() }
@@ -39,6 +43,15 @@ export function countryView(
   const years = [...new Set([...visits.values()].flatMap((v) => [...v.years]))].sort(
     (a, b) => a - b,
   )
+  return { visits, years }
+}
+
+export function projectVisits(
+  { visits, years }: ReturnType<typeof aggregateVisits>,
+  trips: UserTrip[],
+  filter?: number,
+  now = new Date().getFullYear(),
+) {
   const year = filter && years.includes(filter) ? filter : undefined
   const colors = new Map<string, string>()
   const continents = new Set<string>()

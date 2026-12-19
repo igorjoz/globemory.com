@@ -21,7 +21,7 @@ export function stopInput(stop: UserTrip['stops'][number]): StopInput {
   }
 }
 
-export function countPlaces(trips: UserTrip[]) {
+export function countPlaces<T extends Pick<UserTrip, 'stops'>>(trips: T[]) {
   const catalog = new Set<number>()
   const snapshots = new Set<string>()
   const manual = new Set<string>()
