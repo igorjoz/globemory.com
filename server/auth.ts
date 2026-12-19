@@ -1,4 +1,4 @@
-import { emailTemplate } from './emailTemplates.js'
+import { emailTemplate, mailLanguage } from './emailTemplates.js'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { fromNodeHeaders } from 'better-auth/node'
@@ -26,14 +26,19 @@ const routes = {
 export function accounts(app: FastifyInstance, db: Database, config: Config) {
   const { testers, origin, smtp, secure } = config
   const transport = mailTransport(config)
-  async function send(to: string, token: string, reset: boolean) {
+  async function send(to: string, token: string, reset: boolean, request?: Request) {
     if (!testers.has(to) || !smtp || !transport) return
     const path = reset ? 'reset-password' : 'verify-email'
     try {
       await transport.sendMail({
         from: { name: 'Globemory', address: smtp.from },
         to,
-        ...emailTemplate(origin, path, token),
+        ...emailTemplate(
+          origin,
+          path,
+          token,
+          mailLanguage(request?.headers.get('accept-language') ?? undefined),
+        ),
       })
     } catch {
       app.log.error({ operation: path }, 'SMTP delivery failed')
@@ -54,16 +59,16 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
       autoSignIn: false,
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: 1800,
-      sendResetPassword: async ({ user, token }) => {
-        void send(user.email, token, true)
+      sendResetPassword: async ({ user, token }, request) => {
+        void send(user.email, token, true, request)
       },
     },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
       expiresIn: 3600,
-      sendVerificationEmail: async ({ user, token }) => {
-        void send(user.email, token, false)
+      sendVerificationEmail: async ({ user, token }, request) => {
+        void send(user.email, token, false, request)
       },
     },
     session: { cookieCache: { enabled: false }, disableSessionRefresh: true },
@@ -104,6 +109,7 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
           origin,
           'content-type': 'application/json',
           'x-real-ip': req.ip,
+          'accept-language': mailLanguage(req.headers['accept-language']),
         })
         if (req.headers.cookie) headers.set('cookie', req.headers.cookie)
         const payload = path === 'sign-up/email' ? { ...body, name: 'Traveler' } : body
