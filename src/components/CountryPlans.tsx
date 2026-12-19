@@ -1,3 +1,4 @@
+import { tr, countryName, quantity, type Message } from '../i18n'
 import { useState } from 'react'
 import { ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
 import type { Country } from '../domain/model'
@@ -29,7 +30,7 @@ function EditPlan({
   const [original] = useState(plan)
   const [note, setNote] = useState(original?.note ?? '')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const [conflict, setConflict] = useState(false)
   const [confirm, setConfirm] = useState(false)
   async function save(remove = false) {
@@ -44,33 +45,35 @@ function EditPlan({
     } catch (err) {
       if (err instanceof ApiError && err.status === 412) {
         setConflict(true)
-        setError('This plan changed. Reload to see the latest version.')
-      } else setError('Could not confirm your changes. Try again.')
+        setError('plans.conflict')
+      } else setError('plans.couldNotConfirmYourChangesTry')
     } finally {
       setBusy(false)
     }
   }
   return (
     <Dialog
-      title={country.name}
+      title={countryName(country)}
       close={() => {
         if (!busy) close()
       }}
       className="journey-dialog"
     >
-      <span className="mono">{plan?.completedAt ? 'Completed' : 'Want to visit'}</span>
-      <h2>{country.name}</h2>
+      <span className="mono">
+        {plan?.completedAt ? tr('plans.completed') : tr('plans.wantToVisit')}
+      </span>
+      <h2>{countryName(country)}</h2>
       <fieldset disabled={busy}>
         <label>
-          Trip ideas
+          {tr('plans.tripIdeas')}{' '}
           <textarea
             maxLength={5000}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="What would you like to see?"
+            placeholder={tr('plans.whatWouldYouLikeToSee')}
           />
         </label>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{tr(error)}</p>}
         <div className="journey-actions">
           {conflict ? (
             <button
@@ -78,38 +81,42 @@ function EditPlan({
               onClick={() =>
                 void refresh()
                   .then(close)
-                  .catch(() => setError('Could not reload. Try again.'))
+                  .catch(() => setError('plans.couldNotReloadTryAgain'))
               }
             >
-              Reload plans
+              {tr('plans.reloadPlans')}
             </button>
           ) : (
             <button className="start-primary" onClick={() => void save()}>
               {busy
-                ? 'Saving…'
+                ? tr('plans.saving')
                 : plan?.completedAt
-                  ? 'Reopen plan'
+                  ? tr('plans.reopenPlan')
                   : plan
-                    ? 'Save changes'
-                    : 'Save plan'}
+                    ? tr('plans.saveChanges')
+                    : tr('plans.savePlan')}
             </button>
           )}
           {plan && !conflict && (
             <button className="country-remove" onClick={() => setConfirm(true)}>
-              <Trash2 size={16} /> Delete plan
+              <Trash2 size={16} /> {tr('plans.deletePlan')}
             </button>
           )}
         </div>
       </fieldset>
       {confirm && (
-        <Dialog title="Delete plan" close={() => setConfirm(false)} className="journey-dialog">
-          <h2>Delete your plan for {country.name}?</h2>
-          <p>Your note will also be deleted. Your journeys and visits will stay.</p>
+        <Dialog
+          title={tr('plans.deletePlan')}
+          close={() => setConfirm(false)}
+          className="journey-dialog"
+        >
+          <h2>{tr('common.confirmPlan', { name: countryName(country) })}</h2>
+          <p>{tr('plans.deleteWarning')}</p>
           <div className="journey-actions">
             <button className="start-primary" onClick={() => void save(true)}>
-              Delete plan
+              {tr('plans.deletePlan')}
             </button>
-            <button onClick={() => setConfirm(false)}>Cancel</button>
+            <button onClick={() => setConfirm(false)}>{tr('plans.cancel')}</button>
           </div>
         </Dialog>
       )}
@@ -129,18 +136,17 @@ export function CountryPlans({ plans, catalog, selected, select, refresh }: Prop
   return (
     <>
       <div className="country-title">
-        <h1>Want to visit</h1>
+        <h1>{tr('plans.wantToVisit')}</h1>
       </div>
       <p className="plan-count">
-        {count} {count === 1 ? 'country' : 'countries'} planned · Select on the globe or in the
-        list.
+        {quantity('countries', count)} {tr('plans.plannedDotSelectOnTheGlobe')}
       </p>
       <div className="country-search">
         <Search size={18} />
         <input
-          aria-label="Find a destination"
+          aria-label={tr('plans.findADestination')}
           type="search"
-          placeholder="Find a country or territory"
+          placeholder={tr('plans.findACountryOrTerritory')}
           value={query}
           onChange={(e) => {
             search(e.target.value)
@@ -158,7 +164,11 @@ export function CountryPlans({ plans, catalog, selected, select, refresh }: Prop
               setTab(t)
             }}
           >
-            {t === 'all' ? 'All countries' : t === 'planned' ? 'Planned' : 'Completed'}
+            {t === 'all'
+              ? tr('plans.allCountries')
+              : t === 'planned'
+                ? tr('plans.planned')
+                : tr('plans.completed')}
           </button>
         ))}
       </div>
@@ -166,10 +176,10 @@ export function CountryPlans({ plans, catalog, selected, select, refresh }: Prop
         {!entries.length && (
           <li className="no-countries">
             {query
-              ? 'No matches.'
+              ? tr('plans.noMatches')
               : tab === 'planned'
-                ? 'Choose a country to start your wish list.'
-                : 'Completed plans will appear here after a visit.'}
+                ? tr('plans.chooseACountryToStartYour')
+                : tr('plans.completedPlansWillAppearHereAfter')}
           </li>
         )}
         {entries.map((c) => {
@@ -178,12 +188,12 @@ export function CountryPlans({ plans, catalog, selected, select, refresh }: Prop
             <li key={c.code}>
               <button onClick={() => select(c)}>
                 <span>
-                  {c.name}
+                  {countryName(c)}
                   {plan?.note && <small>{plan.note}</small>}
                 </span>
                 {plan ? (
                   <>
-                    <small>{plan.completedAt ? 'Completed' : 'Planned'}</small>
+                    <small>{plan.completedAt ? tr('plans.completed') : tr('plans.planned')}</small>
                     <ChevronRight size={16} />
                   </>
                 ) : (
@@ -202,7 +212,7 @@ export function CountryPlans({ plans, catalog, selected, select, refresh }: Prop
             setTab('all')
           }}
         >
-          <Plus size={18} /> Add country
+          <Plus size={18} /> {tr('plans.addCountry')}
         </button>
       )}
       {selected && (

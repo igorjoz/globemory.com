@@ -1,3 +1,4 @@
+import { compareCountries, countryName } from '../i18n'
 import type { UserTrip, VisitedCountry } from './journal'
 import type { Country } from './model'
 import { visitColor, yearOf } from './history'
@@ -7,9 +8,14 @@ export type Mark = Pick<VisitedCountry, 'country' | 'years'>
 export const unknownColor = '#db993d'
 export function findCountries(catalog: Country[], query: string) {
   const term = normalized(query)
-  return catalog.filter(
-    (c) => normalized(c.name).includes(term) || c.code.toLowerCase().includes(term),
-  )
+  return catalog
+    .filter(
+      (c) =>
+        normalized(c.name).includes(term) ||
+        normalized(countryName(c, 'pl')).includes(term) ||
+        c.code.toLowerCase().includes(term),
+    )
+    .sort(compareCountries)
 }
 
 export function countryView(
@@ -25,8 +31,9 @@ export function countryView(
     visits.set(country.code, entry)
   }
   for (const mark of marks) add(mark.country, mark.years)
-  for (const trip of trips)
+  for (const trip of trips) {
     for (const stop of trip.stops) add(stop.place.country, [yearOf(trip.startDate)])
+  }
   const years = [...new Set([...visits.values()].flatMap((v) => [...v.years]))].sort(
     (a, b) => a - b,
   )
@@ -45,7 +52,7 @@ export function countryView(
     continents.add(visit.country.continent)
     list.push({ country: visit.country, years: visible })
   }
-  list.sort((a, b) => a.country.name.localeCompare(b.country.name, 'en'))
+  list.sort((a, b) => compareCountries(a.country, b.country))
   return {
     list,
     years,

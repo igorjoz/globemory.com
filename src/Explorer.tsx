@@ -1,3 +1,5 @@
+import { polishDemo } from './data/demo.pl'
+import { language, tr, label, countryName, quantity } from './i18n'
 import { lazy, Suspense, useState, useMemo, useRef } from 'react'
 import { Navigate, useParams, Link } from 'react-router-dom'
 import {
@@ -110,7 +112,7 @@ function Experience({
   const features = capabilities(theme)
   const atlas = features.countryNavigation || features.photoStories
   const settings = useAtlasSettings()
-  const [daily] = useState(() => dailyMemory(initial))
+  const daily = dailyMemory(initial)
   const [scope, setScope] = useState<ReplayScope>({ kind: 'world' })
   const [month, setMonth] = useState(12)
   const [story, setStory] = useState<DOMRect>()
@@ -131,7 +133,12 @@ function Experience({
     }
   }
   const dark = cinema || (signature ? settings.dark : living && night)
-  const [trips, setTrips] = useState(initial)
+  const [original, setTrips] = useState(initial)
+  const lang = language()
+  const trips = useMemo(
+    () => (lang === 'pl' ? original.map(polishDemo) : original),
+    [original, lang],
+  )
   const years = useMemo(() => yearsOf(trips), [trips])
   const [chosenYear, setYear] = useState(years.at(-1)!)
   const [onlyYear, setOnlyYear] = useState(false)
@@ -181,7 +188,10 @@ function Experience({
     scope.kind === 'journey' && selected
       ? (trips.find((t) => t.id === selected.id) ?? selected)
       : selected
-  const focused = selected?.id === pin.tripId && !replay ? pin : selected?.cover
+  const focused =
+    selected?.id === pin.tripId && !replay
+      ? (selected.entries.find((e) => e.photo.id === pin.id)?.photo ?? pin)
+      : selected?.cover
   const year = replay ? (selected ? yearOf(selected.startDate) : years[0] - 1) : chosenYear
   const nav = useAtlasNavigation(map, active, focused ?? pin, setPin)
   const country =
@@ -359,7 +369,7 @@ function Experience({
       setYear(year)
       setPin(selected.cover)
     }
-    setTrips(trips.map((t) => (t.id === selected.id ? { ...t, favorite: !t.favorite } : t)))
+    setTrips(original.map((t) => (t.id === selected.id ? { ...t, favorite: !t.favorite } : t)))
   }
   const index = selected ? active.indexOf(selected) : -1
   const close = () => setPanel(undefined)
@@ -391,7 +401,7 @@ function Experience({
         <div className="trail">
           <Link
             to={demo ? '/' : '/design-lab'}
-            aria-label={demo ? 'Globemory home' : 'Back to Design Lab'}
+            aria-label={demo ? tr('home.globemoryHome') : 'Back to Design Lab'}
           >
             {atlas ? (
               <>
@@ -415,34 +425,34 @@ function Experience({
           )}
         </div>
         <div className="tools">
-          <button aria-label="Journeys" onClick={() => show('Journeys')}>
+          <button aria-label={tr('atlas.journeys')} onClick={() => show('Journeys')}>
             <BookOpen />
-            <span>Journeys</span>
+            <span>{tr('atlas.journeys')}</span>
           </button>
-          <button aria-label="Album" onClick={() => show('Album')}>
+          <button aria-label={tr('atlas.album')} onClick={() => show('Album')}>
             <Images />
-            <span>Album</span>
+            <span>{tr('atlas.album')}</span>
           </button>
           {signature && !replay && (
-            <button aria-label="Search" onClick={() => show('Search')}>
+            <button aria-label={tr('atlas.search')} onClick={() => show('Search')}>
               <Search />
-              <span>Search</span>
+              <span>{tr('atlas.search')}</span>
             </button>
           )}
           {!replay && !reading && (
             <button
-              aria-label={signature ? 'Atlas settings' : 'Filters'}
+              aria-label={signature ? tr('atlas.atlasSettings') : tr('atlas.filters')}
               className={filtering ? 'filtered' : ''}
               onClick={() => show(signature ? 'Atlas settings' : 'Filters')}
             >
               <SlidersHorizontal />
-              <span>{signature ? 'Settings' : 'Filters'}</span>
+              <span>{signature ? tr('atlas.settings') : tr('atlas.filters')}</span>
             </button>
           )}
           {features.blueHour && (
             <button
-              aria-label={dark ? 'Light mode' : 'Dark mode'}
-              title={dark ? 'Leave blue hour' : 'Blue hour'}
+              aria-label={dark ? tr('home.lightMode') : tr('home.darkMode')}
+              title={dark ? tr('atlas.leaveBlueHour') : tr('home.blueHour')}
               onClick={
                 signature ? () => settings.changeLighting(dark ? 'Day' : 'Blue hour') : changeLight
               }
@@ -454,10 +464,10 @@ function Experience({
         {demo && (
           <div className="demo-account">
             <Link to="/login">
-              <span>Already have an account? </span>Sign in
+              <span>{tr('home.alreadyHaveAnAccount')}</span> {tr('home.signIn')}
             </Link>
             <Link className="create-globe" to="/register">
-              Create account <ArrowRight size={16} />
+              {tr('home.createAccount')} <ArrowRight size={16} />
             </Link>
           </div>
         )}
@@ -481,30 +491,38 @@ function Experience({
                 <button
                   className="map-toggle round"
                   aria-expanded={tools}
-                  aria-label="Map controls"
+                  aria-label={tr('atlas.mapControls')}
                   onClick={() => setTools(!tools)}
                 >
                   <Layers size={18} />
                 </button>
               )}
               <div className="map-buttons">
-                <button title="Zoom in" aria-label="Zoom in" onClick={() => map.current?.zoom(1)}>
+                <button
+                  title={tr('atlas.zoomIn')}
+                  aria-label={tr('atlas.zoomIn')}
+                  onClick={() => map.current?.zoom(1)}
+                >
                   <Plus />
                 </button>
                 <button
-                  title="Zoom out"
-                  aria-label="Zoom out"
+                  title={tr('atlas.zoomOut')}
+                  aria-label={tr('atlas.zoomOut')}
                   onClick={() => map.current?.zoom(-1)}
                 >
                   <Minus />
                 </button>
-                <button title="World view" aria-label="World view" onClick={world}>
+                <button
+                  title={tr('atlas.worldView')}
+                  aria-label={tr('atlas.worldView')}
+                  onClick={world}
+                >
                   <LocateFixed />
                 </button>
                 {!signature && (
                   <button
-                    title={flat ? '3D globe' : '2D map'}
-                    aria-label={flat ? '3D globe' : '2D map'}
+                    title={flat ? tr('atlas.3dGlobe') : tr('atlas.2dMap')}
+                    aria-label={flat ? tr('atlas.3dGlobe') : tr('atlas.2dMap')}
                     onClick={() => {
                       pause()
                       setFlat(!flat)
@@ -519,10 +537,10 @@ function Experience({
                 <button
                   className="colors"
                   onClick={() => show('Map colors')}
-                  aria-label="Map colors"
+                  aria-label={tr('atlas.mapColors')}
                 >
                   <Palette />
-                  <span>{mode}</span>
+                  <span>{label(mode)}</span>
                   <ChevronDown size={14} />
                 </button>
               )}
@@ -530,9 +548,8 @@ function Experience({
           )}
           {!reading && (
             <button className="summary" onClick={() => show('Journeys')}>
-              {stats.Journeys} {stats.Journeys === 1 ? 'journey' : 'journeys'} <b>·</b>{' '}
-              {stats.Countries} {stats.Countries === 1 ? 'country' : 'countries'} <b>·</b>{' '}
-              {stats.Photos} photos
+              {quantity('journeys', stats.Journeys)} <b>·</b>{' '}
+              {quantity('countries', stats.Countries)} <b>·</b> {quantity('photos', stats.Photos)}
             </button>
           )}
         </div>
@@ -542,22 +559,22 @@ function Experience({
               {yearsOf(active)[0]} — {year}
             </div>
             <h1>
-              Every journey leaves <em>a trace.</em>
+              {tr('atlas.everyJourneyLeaves')} <em>{tr('home.aTrace')}</em>
             </h1>
             <p>
               {scope.kind === 'journey' ? (
-                frames.length + ' stops · ' + selected?.title
+                quantity('stops', frames.length) + ' · ' + selected?.title
               ) : scope.kind === 'country' ? (
-                frames.length + ' visits · ' + nav.country?.country.name
+                quantity('visits', frames.length) + ' · ' + countryName(nav.country?.country)
               ) : (
                 <>
-                  {stats.Journeys} journeys · {stats.Countries} countries · {stats.Continents}{' '}
-                  continents
+                  {quantity('journeys', stats.Journeys)} · {quantity('countries', stats.Countries)}{' '}
+                  · {quantity('continents', stats.Continents)}
                 </>
               )}
             </p>
             <button className="primary" onClick={() => timeline.change()}>
-              Return to atlas
+              {tr('atlas.returnToAtlas')}
             </button>
           </div>
         ) : selected && focused ? (
@@ -644,12 +661,12 @@ function Experience({
         ) : (
           <div className="empty">
             {replay ? (
-              'The journey begins…'
+              tr('atlas.theJourneyBegins')
             ) : (
               <>
-                <h2>No journeys here</h2>
+                <h2>{tr('atlas.noJourneysHere')}</h2>
                 <button className="primary" onClick={reset}>
-                  Reset filters and year
+                  {tr('atlas.resetFiltersAndYear')}
                 </button>
               </>
             )}
@@ -691,7 +708,7 @@ function Experience({
           <Timeline {...timeline} />
         ))}
       {features.photoStories && story && selected && focused && (
-        <Suspense fallback={<div className="map-status">Opening story…</div>}>
+        <Suspense fallback={<div className="map-status">{tr('atlas.openingStory')}</div>}>
           <PhotoStory
             trip={fullTrip ?? selected}
             tilt={signature ? 1.25 : undefined}
@@ -707,7 +724,7 @@ function Experience({
         </Suspense>
       )}
       {panel === 'Album' || panel === 'Place photos' ? (
-        <Suspense fallback={<div className="map-status">Opening album…</div>}>
+        <Suspense fallback={<div className="map-status">{tr('atlas.openingAlbum')}</div>}>
           <Gallery
             trips={(reading || story) && selected ? [fullTrip ?? selected] : active}
             placePhotos={
@@ -726,10 +743,11 @@ function Experience({
         </Suspense>
       ) : (
         panel && (
-          <Dialog key={panel} title={panel} close={close}>
+          <Dialog key={panel} title={label(panel)} close={close}>
             {panel === 'Search' && <SearchJournal trips={active} nav={nav} close={close} />}
             {panel === 'Atlas settings' && (
               <AtlasSettings
+                demo={demo}
                 settings={settings}
                 flat={flat}
                 toggle={() => setFlat(!flat)}

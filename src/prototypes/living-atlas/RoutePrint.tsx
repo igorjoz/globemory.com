@@ -1,3 +1,4 @@
+import { tr, numberText } from '../../i18n'
 import type { Photo, Trip } from '../../domain/model'
 import { routeSheet } from '../../globe/terrain'
 
@@ -20,7 +21,9 @@ export function RoutePrint({ trip, locate }: { trip: Trip; locate: (p: Photo) =>
       <svg
         viewBox={[x.center - size / 2, y.center - size / 2, size, size].join(' ')}
         role="img"
-        aria-label={'Route through ' + trip.entries.map((e) => e.place.name).join(', ')}
+        aria-label={
+          tr('atlas.routeThrough') + ' ' + trip.entries.map((e) => e.place.name).join(', ')
+        }
       >
         <image href={sheet.url} width="1024" height="1024" />
         <polyline
@@ -43,7 +46,9 @@ export function RoutePrint({ trip, locate }: { trip: Trip; locate: (p: Photo) =>
         })}
       </svg>
       <figcaption>
-        <small className="mono">Our route · {trip.route.distance} km</small>
+        <small className="mono">
+          {tr('atlas.ourRouteDot')} {numberText(trip.route.distance)} km
+        </small>
         {trip.entries.map(({ place, photo }, i) => (
           <button key={photo.id} onClick={() => locate(photo)}>
             <span>{i + 1}</span>
@@ -51,7 +56,7 @@ export function RoutePrint({ trip, locate }: { trip: Trip; locate: (p: Photo) =>
           </button>
         ))}
         <a href="/licenses/terrain.md" target="_blank" rel="noreferrer">
-          Mapzen terrain credits
+          {tr('tools.mapzenTerrainCredits')}
         </a>
       </figcaption>
     </figure>

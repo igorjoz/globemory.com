@@ -1,3 +1,4 @@
+import { tr, type Message } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Star, Trash2 } from 'lucide-react'
 import type { UserTrip } from '../domain/journal'
@@ -20,7 +21,7 @@ export function JourneyPhotos({
 }) {
   const [selected, select] = useState<string>()
   const [saving, save] = useState(false)
-  const [error, warn] = useState('')
+  const [error, warn] = useState<Message | ''>('')
   const start = useRef(0)
   const ids = trip.stops.flatMap((s) => s.photoIds)
   const index = selected ? ids.indexOf(selected) : -1
@@ -48,8 +49,8 @@ export function JourneyPhotos({
     } catch (e) {
       warn(
         e instanceof ApiError && e.status === 409
-          ? 'This place already has that photo.'
-          : 'Could not save this change. Check the latest journey and try again.',
+          ? 'photo.thisPlaceAlreadyHasThatPhoto'
+          : 'photo.couldNotSaveThisChangeCheck',
       )
       await refresh(trip.id).catch(() => {})
     } finally {
@@ -57,7 +58,7 @@ export function JourneyPhotos({
     }
   }
   function remove(id: string) {
-    if (window.confirm('Permanently delete this photo and its original?'))
+    if (window.confirm(tr('photo.deleteWarning')))
       void change(() => userJournal.removePhoto(trip, id))
   }
   return (
@@ -67,10 +68,10 @@ export function JourneyPhotos({
           <button
             key={id}
             onClick={() => select(id)}
-            aria-label={'Open ' + stop.place.name + ' photo ' + (i + 1)}
+            aria-label={tr('photo.openAt', { name: stop.place.name, index: i + 1 })}
           >
             <img loading="lazy" src={'/api/v1/photos/' + id + '/thumbnail'} alt="" />
-            {trip.coverPhotoId === id && <span>★ Cover</span>}
+            {trip.coverPhotoId === id && <span>{tr('photo.coverBadge')}</span>}
           </button>
         ))}
       </div>
@@ -80,13 +81,13 @@ export function JourneyPhotos({
           <div key={p.id} className="photo-state">
             {p.status === 'failed' ? (
               <>
-                Could not process photo.{' '}
+                {tr('photo.couldNotProcessPhoto')}{' '}
                 <button disabled={busy || saving} onClick={() => remove(p.id)}>
-                  Delete
+                  {tr('journey.delete')}
                 </button>
               </>
             ) : (
-              'Processing photo…'
+              tr('photo.processingPhoto')
             )}
           </div>
         ))}
@@ -104,12 +105,16 @@ export function JourneyPhotos({
           )
         }
       />
-      {!current && error && <p role="alert">{error}</p>}
+      {!current && error && <p role="alert">{tr(error)}</p>}
       {current && selected && (
-        <Dialog title="Journey photo" className="private-viewer" close={() => select(undefined)}>
+        <Dialog
+          title={tr('photo.journeyPhoto')}
+          className="private-viewer"
+          close={() => select(undefined)}
+        >
           <div className="viewer-stage">
             {ids.length > 1 && (
-              <button aria-label="Previous photo" onClick={() => move(-1)}>
+              <button aria-label={tr('common.previousPhoto')} onClick={() => move(-1)}>
                 <ChevronLeft />
               </button>
             )}
@@ -125,7 +130,7 @@ export function JourneyPhotos({
               }}
             />
             {ids.length > 1 && (
-              <button aria-label="Next photo" onClick={() => move(1)}>
+              <button aria-label={tr('common.nextPhoto')} onClick={() => move(1)}>
                 <ChevronRight />
               </button>
             )}
@@ -139,11 +144,11 @@ export function JourneyPhotos({
               onClick={() => void change(() => userJournal.setCover(trip, selected))}
             >
               <Star size={16} fill={trip.coverPhotoId === selected ? 'currentColor' : 'none'} />
-              {trip.coverPhotoId === selected ? 'Cover' : 'Set as cover'}
+              {trip.coverPhotoId === selected ? tr('photo.cover') : tr('photo.setAsCover')}
             </button>
             {trip.stops.length > 1 && (
               <select
-                aria-label="Move photo to"
+                aria-label={tr('photo.movePhotoTo')}
                 value={current.id}
                 onChange={(e) => {
                   const target = e.target.value
@@ -158,10 +163,10 @@ export function JourneyPhotos({
               </select>
             )}
             <button onClick={() => remove(selected)}>
-              <Trash2 size={16} /> Delete photo
+              <Trash2 size={16} /> {tr('photo.deletePhoto')}
             </button>
           </fieldset>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{tr(error)}</p>}
         </Dialog>
       )}
     </div>

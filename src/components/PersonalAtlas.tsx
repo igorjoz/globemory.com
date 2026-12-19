@@ -1,3 +1,5 @@
+import { formatDate } from '../domain/history'
+import { tr, language, countryName, quantity, type Message } from '../i18n'
 import { usePhotoUploads, type Upload } from './PhotoUploads'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -47,7 +49,7 @@ function Years({
   const [editing, setEditing] = useState<number>()
   const [value, setValue] = useState('')
   const [confirm, setConfirm] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<Message | ''>('')
   const input = useRef<HTMLInputElement>(null)
   function edit(year?: number) {
     setEditing(year)
@@ -63,19 +65,19 @@ function Years({
   return (
     <div className="visit-years">
       <button className="country-back" onClick={back}>
-        <ChevronLeft size={17} /> Countries
+        <ChevronLeft size={17} /> {tr('countries.countries')}
       </button>
-      <h2>{country.name}</h2>
-      <p>Years visited</p>
+      <h2>{countryName(country)}</h2>
+      <p>{tr('countries.yearsVisited')}</p>
       <div className="year-chips">
-        {!years.length && <span>Year unknown</span>}
+        {!years.length && <span>{tr('countries.yearUnknown')}</span>}
         {years.map((year) => (
           <div key={year}>
-            <button aria-label={'Edit ' + year} onClick={() => edit(year)}>
+            <button aria-label={tr('countries.edit') + ' ' + year} onClick={() => edit(year)}>
               {year}
             </button>
             <button
-              aria-label={'Remove ' + year}
+              aria-label={tr('journey.remove') + ' ' + year}
               onClick={() => {
                 change(
                   country,
@@ -94,17 +96,16 @@ function Years({
           e.preventDefault()
           const year = Number(value)
           if (!/^\d{1,4}$/.test(value) || year < 1 || year > now)
-            return setError('Enter a year between 1 and ' + now + '.')
-          if (years.includes(year) && year !== editing)
-            return setError('This year is already on your list.')
+            return setError('countries.invalidYear')
+          if (years.includes(year) && year !== editing) return setError('countries.duplicateYear')
           change(country, [...years.filter((y) => y !== editing), year])
           edit()
         }}
       >
         <input
           ref={input}
-          aria-label="Visit year"
-          placeholder="Year"
+          aria-label={tr('countries.visitYear')}
+          placeholder={tr('countries.year')}
           inputMode="numeric"
           value={value}
           onChange={(e) => {
@@ -112,29 +113,35 @@ function Years({
             setError('')
           }}
         />
-        <button className="start-primary">{editing ? 'Save year' : 'Add year'}</button>
+        <button className="start-primary">
+          {editing ? tr('countries.saveYear') : tr('countries.addYear')}
+        </button>
         {editing && (
           <button type="button" onClick={() => edit()}>
-            Cancel
+            {tr('plans.cancel')}
           </button>
         )}
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error, { now })}</p>}
       <button
         className="country-remove"
         onClick={() => (years.length ? setConfirm(true) : remove())}
       >
-        <Trash2 size={16} /> Remove country
+        <Trash2 size={16} /> {tr('countries.removeCountry')}
       </button>
       {confirm && (
-        <Dialog title="Remove country" close={() => setConfirm(false)} className="start-preview">
-          <h2>Remove {country.name}?</h2>
-          <p>This clears your mark and all its years. Your journeys will stay in your atlas.</p>
+        <Dialog
+          title={tr('countries.removeCountry')}
+          close={() => setConfirm(false)}
+          className="start-preview"
+        >
+          <h2>{tr('common.confirmCountry', { name: countryName(country) })}</h2>
+          <p>{tr('countries.removeWarning')}</p>
           <button className="start-primary" onClick={remove}>
-            Remove country
+            {tr('countries.removeCountry')}
           </button>
           <button className="country-back" onClick={() => setConfirm(false)}>
-            Cancel
+            {tr('plans.cancel')}
           </button>
         </Dialog>
       )}
@@ -156,7 +163,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const [query, search] = useState('')
   const [visited, showVisited] = useState(false)
   const [folded, fold] = useState(false)
-  const [last, setLast] = useState<string>()
+  const [last, setLast] = useState<Country>()
   const [trips, setTrips] = useState(journal.trips)
   const uploads = usePhotoUploads(trips, (updated) =>
     setTrips((old) => old.map((t) => (t.id === updated.id ? updated : t))),
@@ -188,7 +195,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const filter = editing ? undefined : year
   const view = useMemo(
     () => countryView([...marks.values()], trips, filter),
-    [marks, trips, filter],
+    [marks, trips, filter, language()],
   )
   const planned = useMemo(
     () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, '#6675bd'])),
@@ -235,9 +242,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     />
   )
   const modes = (
-    <div className="country-tabs atlas-modes" role="group" aria-label="Atlas view">
+    <div className="country-tabs atlas-modes" role="group" aria-label={tr('countries.atlasView')}>
       <button aria-pressed={!planning} onClick={() => setPlanning(false)}>
-        Visited
+        {tr('countries.visited')}
       </button>
       <button
         aria-pressed={planning}
@@ -246,14 +253,14 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           syncPlans()
         }}
       >
-        Want to visit
+        {tr('plans.wantToVisit')}
       </button>
     </div>
   )
   const toggle = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   function update(country: Country, years?: number[]) {
-    setLast(country.name)
+    setLast(country)
     change(country, years)
   }
   function pick(country: Country) {
@@ -304,18 +311,18 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const stats = (
     <div className="country-stats">
       <span>
-        <strong>{view.list.length}</strong> Countries &amp; territories
+        <strong>{view.list.length}</strong> {tr('countries.territories')}
       </span>
       <span>
-        <strong>{view.continents}</strong> Continents
+        <strong>{view.continents}</strong> {tr('countries.continents')}
       </span>
       {!editing && !!trips.length && (
         <>
           <span>
-            <strong>{view.trips.length}</strong> Journeys
+            <strong>{view.trips.length}</strong> {tr('atlas.journeys')}
           </span>
           <span>
-            <strong>{countPlaces(view.trips)}</strong> Places
+            <strong>{countPlaces(view.trips)}</strong> {tr('journey.places')}
           </span>
         </>
       )}
@@ -325,12 +332,18 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     <div className="start-choices">
       <button ref={toggle} onClick={() => setEditing(true)}>
         <MapPinned size={25} />
-        <span>Mark countries{empty && <small>Color in the places you’ve been.</small>}</span>
+        <span>
+          {tr('countries.markCountries')}
+          {empty && <small>{tr('countries.colorInThePlacesYouveBeen')}</small>}
+        </span>
         <ArrowRight size={19} />
       </button>
       <button onClick={() => setEditor({})} aria-haspopup="dialog">
         <Route size={25} />
-        <span>Add a journey{empty && <small>Tell the story of a trip.</small>}</span>
+        <span>
+          {tr('journey.add')}
+          {empty && <small>{tr('countries.tellTheStoryOfATrip')}</small>}
+        </span>
         <ArrowRight size={19} />
       </button>
     </div>
@@ -339,14 +352,14 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     <>
       {failed.map(({ country, years }) => (
         <div role="alert" key={country.code}>
-          Changes to {country.name} aren’t saved.{' '}
-          <button onClick={() => change(country, years)}>Try again</button>
+          {tr('common.changes', { name: countryName(country) })}{' '}
+          <button onClick={() => change(country, years)}>{tr('auth.tryAgain')}</button>
         </div>
       ))}
       {!!conflicts.length && (
         <div role="alert">
-          {conflicts.map((e) => e.country.name).join(', ')} changed on another device. Showing the
-          latest version. <button onClick={dismiss}>Dismiss</button>
+          {conflicts.map((e) => countryName(e.country)).join(', ')} {tr('countries.conflict')}{' '}
+          <button onClick={dismiss}>{tr('countries.dismiss')}</button>
         </div>
       )}
     </>
@@ -354,7 +367,11 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const owner = (
     <>
       <div className="atlas-owner">
-        {planning || (!empty && !focused) ? modes : <span className="mono">My atlas</span>}
+        {planning || (!empty && !focused) ? (
+          modes
+        ) : (
+          <span className="mono">{tr('journey.myAtlas')}</span>
+        )}
         <AccountMenu viewer={viewer} />
       </div>
       {uploads.panel}
@@ -366,7 +383,8 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         {owner}
         {planError && (
           <p role="alert">
-            Could not reload plans. <button onClick={syncPlans}>Try again</button>
+            {tr('countries.couldNotReloadPlans')}{' '}
+            <button onClick={syncPlans}>{tr('auth.tryAgain')}</button>
           </p>
         )}
         <CountryPlans
@@ -407,11 +425,10 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       <>
         {owner}
         <h1>
-          Your world
-          <br />
-          starts <em>here.</em>
+          {tr('countries.yourWorld')} <br />
+          {tr('countries.starts')} <em>{tr('countries.here')}</em>
         </h1>
-        <p>Where have you been?</p>
+        <p>{tr('countries.whereHaveYouBeen')}</p>
         {errors}
         {actions}
         <button
@@ -421,7 +438,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             syncPlans()
           }}
         >
-          Want to visit <ChevronRight size={16} />
+          {tr('plans.wantToVisit')} <ChevronRight size={16} />
         </button>
         {editorDialog}
       </>
@@ -436,19 +453,19 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       {editorDialog}
       <div className="country-title">
         <h1 tabIndex={-1} ref={heading}>
-          {editing ? 'Mark countries' : 'Your travels'}
+          {editing ? tr('countries.markCountries') : tr('journey.yourTravels')}
         </h1>
         {editing && (
           <>
             <button
               className="fold-countries round"
-              aria-label={folded ? 'Expand list' : 'Collapse list'}
+              aria-label={folded ? tr('countries.expandList') : tr('countries.collapseList')}
               onClick={() => fold(!folded)}
             >
               {folded ? <ChevronUp /> : <ChevronDown />}
             </button>
             <button className="start-primary" onClick={done} disabled={saving || !!failed.length}>
-              Done
+              {tr('countries.done')}
             </button>
           </>
         )}
@@ -459,12 +476,12 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         <>
           <div className="mark-status" role="status">
             {saving
-              ? 'Saving…'
+              ? tr('plans.saving')
               : failed.length || conflicts.length
                 ? ''
                 : last
-                  ? 'Saved · ' + last
-                  : 'Select a country on the globe or in the list.'}
+                  ? tr('countries.savedDot') + ' ' + countryName(last)
+                  : tr('countries.selectACountryOnTheGlobe')}
           </div>
           {detail ? (
             <div className="country-detail">
@@ -478,11 +495,11 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
               ) : (
                 <>
                   <button className="country-back" onClick={() => select(undefined)}>
-                    <ChevronLeft size={17} /> Countries
+                    <ChevronLeft size={17} /> {tr('countries.countries')}
                   </button>
-                  <h2>{detail.name}</h2>
+                  <h2>{countryName(detail)}</h2>
                   <button className="text-action" onClick={() => update(detail, [])}>
-                    Mark as visited separately
+                    {tr('countries.markAsVisitedSeparately')}
                   </button>
                 </>
               )}
@@ -491,7 +508,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                 disabled={saving || !!failed.length}
                 onClick={() => setEditor({ preferred: detail.code })}
               >
-                Add a journey
+                {tr('journey.add')}
               </button>
               <ul className="country-list summary-list">
                 {trips
@@ -500,7 +517,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                     <li key={t.id}>
                       <button disabled={saving || !!failed.length} onClick={() => openTrip(t.id)}>
                         {t.title}
-                        <small>{t.startDate}</small>
+                        <small>{formatDate(t.startDate)}</small>
                       </button>
                     </li>
                   ))}
@@ -512,34 +529,32 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                 <Search size={18} />
                 <input
                   type="search"
-                  aria-label="Find a country"
-                  placeholder="Find a country or territory"
+                  aria-label={tr('countries.findACountry')}
+                  placeholder={tr('plans.findACountryOrTerritory')}
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
                 {query && (
-                  <button aria-label="Clear search" onClick={() => search('')}>
+                  <button aria-label={tr('countries.clearSearch')} onClick={() => search('')}>
                     <X size={17} />
                   </button>
                 )}
               </div>
               <div className="country-tabs">
                 <button aria-pressed={!visited} onClick={() => showVisited(false)}>
-                  All
+                  {tr('countries.all')}
                 </button>
                 <button aria-pressed={visited} onClick={() => showVisited(true)}>
-                  Visited
+                  {tr('countries.visited')}
                 </button>
-                <span>
-                  {results.length} {results.length === 1 ? 'result' : 'results'}
-                </span>
+                <span>{quantity('results', results.length)}</span>
               </div>
               <ul className="country-list" key={query + visited}>
                 {!results.length && (
                   <li className="no-countries">
                     {visited && !query
-                      ? 'No countries marked yet.'
-                      : 'No matches. Try another name or code.'}
+                      ? tr('countries.noCountriesMarkedYet')
+                      : tr('countries.noMatchesTryAnotherNameOr')}
                   </li>
                 )}
                 {results.map((country) => {
@@ -549,10 +564,12 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                     <li key={country.code}>
                       <button onClick={() => pick(country)} aria-pressed={marked}>
                         <span className="country-tick">{marked && <Check size={16} />}</span>
-                        <span>{country.name}</span>
+                        <span>{countryName(country)}</span>
                         {marked && (
                           <small>
-                            {mark ? mark.years.join(', ') || 'Year unknown' : 'From journey'}
+                            {mark
+                              ? mark.years.join(', ') || tr('countries.yearUnknown')
+                              : tr('countries.fromJourney')}
                           </small>
                         )}
                         {marked && <ChevronRight size={16} />}
@@ -568,9 +585,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         <>
           {actions}
           {!!view.years.length && (
-            <div className="country-timeline" role="group" aria-label="Visit years">
+            <div className="country-timeline" role="group" aria-label={tr('countries.visitYears')}>
               <button aria-pressed={!view.year} onClick={() => setYear(undefined)}>
-                All time
+                {tr('countries.allTime')}
               </button>
               {view.years.map((y) => (
                 <button key={y} aria-pressed={y === view.year} onClick={() => setYear(y)}>
@@ -584,24 +601,24 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
               {!!view.years.length && (
                 <span>
                   <i className="memory-scale" />
-                  Recent to older
+                  {tr('countries.recentToOlder')}
                 </span>
               )}
               {view.list.some((m) => !m.years.length) && (
                 <span>
                   <i style={{ background: unknownColor }} />
-                  Year unknown
+                  {tr('countries.yearUnknown')}
                 </span>
               )}
             </div>
           )}
           {!!trips.length && (
-            <div className="country-tabs" role="group" aria-label="Travel list">
+            <div className="country-tabs" role="group" aria-label={tr('countries.travelList')}>
               <button aria-pressed={!journeyList} onClick={() => showJourneys(false)}>
-                Countries
+                {tr('countries.countries')}
               </button>
               <button aria-pressed={journeyList} onClick={() => showJourneys(true)}>
-                Journeys
+                {tr('atlas.journeys')}
               </button>
             </div>
           )}
@@ -616,14 +633,14 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                     }}
                   >
                     <i style={{ background: view.colors.get(country.code) }} />
-                    {country.name}
-                    <small>{years.join(', ') || 'Year unknown'}</small>
+                    {countryName(country)}
+                    <small>{years.join(', ') || tr('countries.yearUnknown')}</small>
                     <ChevronRight size={16} />
                   </button>
                 </li>
               ))}
             {journeyList && !!trips.length && !view.trips.length && (
-              <li className="no-countries">No journeys this year.</li>
+              <li className="no-countries">{tr('countries.noJourneysThisYear')}</li>
             )}
             {journeyList &&
               [...view.trips]
@@ -632,7 +649,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                   <li key={trip.id} className="country-trip">
                     <button onClick={() => openTrip(trip.id)}>
                       <span>
-                        {trip.title} · {trip.startDate}
+                        {[trip.title, formatDate(trip.startDate)].filter(Boolean).join(' · ')}
                         <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
                       </span>
                       <ChevronRight size={16} />

@@ -1,3 +1,4 @@
+import { tr, countryName, numberText } from '../../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, ArrowLeft, MapPin, Ship, TrainFront } from 'lucide-react'
@@ -23,7 +24,7 @@ function Keepsake({ trip }: { trip: Trip }) {
   if (type === 'postmark')
     return (
       <div className="postal mono">
-        {start.country.name}
+        {countryName(start.country)}
         <strong>{formatDate(trip.startDate)}</strong>
         {start.name}
       </div>
@@ -39,7 +40,7 @@ function Keepsake({ trip }: { trip: Trip }) {
           {start.name} — {end.name}
         </h3>
       </div>
-      <i className="mono">{trip.route.distance} km</i>
+      <i className="mono">{numberText(trip.route.distance)} km</i>
     </aside>
   )
 }
@@ -138,14 +139,14 @@ export function PhotoStory({ trip, photo, origin, tilt, close, locate, open }: P
                 })
               }
             >
-              Read the story <ArrowDown size={17} />
+              {tr('atlas.readTheStory')} <ArrowDown size={17} />
             </button>
           </motion.div>
         )}
       </motion.div>
       <button className="story-exit" onClick={exit}>
         <ArrowLeft size={17} />
-        {tilt === undefined ? 'Back to world' : 'Back to atlas'}
+        {tilt === undefined ? tr('photo.backToWorld') : tr('atlas.backToAtlas')}
       </button>
       {ready && (reduced || expanded) && !leaving && (
         <article className="story-pages">
@@ -174,7 +175,7 @@ export function PhotoStory({ trip, photo, origin, tilt, close, locate, open }: P
                 {index === 1 && <blockquote>{trip.reflection}</blockquote>}
                 <button className="location" onClick={() => locate(photos[0])}>
                   <MapPin size={16} />
-                  Show on map
+                  {tr('atlas.showOnMap')}
                 </button>
               </div>
             </section>
@@ -183,7 +184,7 @@ export function PhotoStory({ trip, photo, origin, tilt, close, locate, open }: P
           <Keepsake trip={trip} />
           <footer>
             <button className="primary" onClick={exit}>
-              Back to my atlas
+              {tr('atlas.backToMyAtlas')}
             </button>
           </footer>
         </article>
