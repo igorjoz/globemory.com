@@ -34,3 +34,55 @@ export async function searchPlaces(db: Database, query: unknown) {
   `)
   return result.rows
 }
+
+// Restrict the GiST search to a bounding box, then rank by great-circle distance.
+// Shift the box at the date line and search all longitudes near the poles.
+export async function reversePlaces(db: Database, body: unknown) {
+  const { points } = z
+    .object({
+      points: z
+        .array(
+          z.object({
+            id: z.string().min(1).max(64),
+            latitude: z.number().min(-90).max(90),
+            longitude: z.number().min(-180).max(180),
+          }),
+        )
+        .min(1)
+        .max(100),
+    })
+    .parse(body)
+  const boxes = points.flatMap(({ id, latitude: y, longitude: x }) => {
+    const dx =
+      Math.abs(y) >= 89.77
+        ? 180
+        : Math.min(180, 0.23 / Math.cos(((Math.abs(y) + 0.23) * Math.PI) / 180))
+    return [x, ...(x - dx < -180 ? [x + 360] : []), ...(x + dx > 180 ? [x - 360] : [])].map(
+      (cx) => ({ id, x, y, cx, dx }),
+    )
+  })
+  const result = await db.execute(sql`
+    WITH boxes AS (
+      SELECT * FROM jsonb_to_recordset(${JSON.stringify(boxes)}::jsonb)
+        AS b(id text,x float8,y float8,cx float8,dx float8)
+    ), nearby AS (
+      SELECT b.id AS key,p.*,
+        12742 * asin(sqrt(least(1,
+          sin(radians(latitude-y)/2)^2 +
+          cos(radians(y))*cos(radians(latitude))*sin(radians(longitude-x)/2)^2
+        ))) AS km
+      FROM boxes b JOIN places p ON point(longitude,latitude)
+        <@ box(point(cx-dx,y-0.23),point(cx+dx,y+0.23))
+    ), ranked AS (
+      SELECT *,row_number() OVER (PARTITION BY key ORDER BY km,id) AS rank
+      FROM nearby WHERE km<=25
+    )
+    SELECT key,id AS "geonameId",name,region,country_code AS "countryCode",
+      ARRAY[longitude,latitude] AS position, km, population
+    FROM ranked WHERE rank<=3 ORDER BY key,rank
+  `)
+  return points.map(({ id }) => ({
+    id,
+    matches: result.rows.filter((r) => r.key === id).map(({ key, ...place }) => place),
+  }))
+}

@@ -71,7 +71,12 @@ export function JourneyPhotos({
             aria-label={tr('photo.openAt', { name: stop.place.name, index: i + 1 })}
           >
             <img loading="lazy" src={'/api/v1/photos/' + id + '/thumbnail'} alt="" />
-            {trip.coverPhotoId === id && <span>{tr('photo.coverBadge')}</span>}
+            {trip.coverPhotoId === id && (
+              <span title={tr('photo.coverBadge')}>
+                <Star fill="currentColor" size={13} />
+                <b className="cover-label">{tr('photo.coverBadge')}</b>
+              </span>
+            )}
           </button>
         ))}
       </div>

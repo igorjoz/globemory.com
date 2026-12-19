@@ -76,7 +76,7 @@ it('hides numbers at low zoom and on both sides of a collision in screen pixels'
   ).toEqual([true, true, true])
 })
 
-it('frames the stop with the cover and restores the route after removal', () => {
+it('frames the whole route independently of the cover', () => {
   const journey: UserTrip = {
     ...trip,
     coverPhotoId: 'image',
@@ -85,7 +85,7 @@ it('frames the stop with the cover and restores the route after removal', () => 
       { ...como, id: 'second', place: { ...como.place, position: [1, 2] }, photoIds: ['image'] },
     ],
   }
-  expect(journeyFrame(journey)).toEqual([[1, 2]])
+  expect(journeyFrame(journey)).toEqual([como.place.position, [1, 2]])
   journey.stops[1].photoIds = []
   expect(journeyFrame(journey)).toEqual([como.place.position, [1, 2]])
 })

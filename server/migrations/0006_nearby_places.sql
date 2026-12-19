@@ -1,0 +1,1 @@
+CREATE INDEX "places_point_idx" ON "places" USING gist (point("longitude", "latitude"));

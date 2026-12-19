@@ -70,7 +70,7 @@ export interface UserJournalRepository extends JournalRepository<UserTrip> {
   removePhoto(trip: UserTrip, id: string): Promise<void>
   searchPlaces(query: string, country?: string): Promise<PlaceMatch[]>
   createTrip(input: TripInput, key: string): Promise<UserTrip>
-  updateTrip(trip: UserTrip, input: TripInput): Promise<UserTrip>
+  updateTrip(trip: UserTrip, input: TripInput, removedStopIds: string[]): Promise<UserTrip>
   removeTrip(trip: UserTrip): Promise<void>
   listPlans(): Promise<CountryPlan[]>
   savePlan(code: string, note: string, version?: string): Promise<CountryPlan>

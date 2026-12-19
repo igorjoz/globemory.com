@@ -93,9 +93,9 @@ for (const webgl of [true, false]) {
         await button(page, 'Mark countries').click()
         await button(page, 'Visited').click()
         await screenshot(page, 'mark-countries')
-        await button(page, 'Collapse list').click()
+        await page.locator('.journal-grip').click()
         await expect(search).toBeHidden()
-        await button(page, 'Expand list').click()
+        await page.locator('.journal-grip').click()
         await button(page, 'Done').click()
       }
       await button(page, '2019').click()

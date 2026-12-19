@@ -1,7 +1,9 @@
+import { JournalSheet, useJournalLayout } from './JournalSheet'
+import { PhotoImport } from './PhotoImport'
 import { formatDate } from '../domain/history'
 import { tr, language, countryName, quantity, type Message } from '../i18n'
 import { usePhotoUploads, type Upload } from './PhotoUploads'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -9,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ImagePlus,
   MapPinned,
   Route,
   Search,
@@ -29,6 +32,11 @@ import { CountryPlans } from './CountryPlans'
 import { countPlaces, journeyDate, journeyName } from '../domain/journeys'
 
 export interface AtlasMap {
+  viewer: Viewer
+  mobile: boolean
+  streets: boolean
+  disable: (failed: boolean) => void
+  locate?: { position: [number, number]; id: string }
   journeys?: UserTrip[]
   focused?: UserTrip
   chooseJourney?: (id: string) => void
@@ -202,9 +210,26 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     [plans],
   )
   const focused = view.trips.find((t) => t.id === active)
+  const layout = useJournalLayout()
+  const [position, setPosition] = useState(1)
+  const [locate, showStop] = useState<AtlasMap['locate']>()
+  const hasData = marks.size > 0 || trips.length > 0 || plans.some((p) => !p.completedAt)
+  const mobile = layout.mobile && (hasData || planning || editing)
+  const screenKey = planning
+    ? 'plans' + (destination?.code ?? '')
+    : editing
+      ? 'countries' + (selected ?? '')
+      : (focused?.id ?? 'overview')
+  useLayoutEffect(() => {
+    setPosition(editing || planning ? 2 : 1)
+    showStop(undefined)
+  }, [screenKey])
   const empty = !view.list.length
   const detail = selected ? catalog.find((c) => c.code === selected) : undefined
   function openTrip(id: string) {
+    setPlanning(false)
+    showStop(undefined)
+    setPosition(1)
     setEditing(false)
     select(undefined)
     setActive(id)
@@ -280,6 +305,11 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   })
   useLayoutEffect(() => {
     onMap({
+      viewer,
+      mobile,
+      disable: layout.disable,
+      streets: layout.streets && hasData,
+      locate,
       countryColors: planning ? planned : view.colors,
       journeys: !planning && !editing ? view.trips : undefined,
       focused: !planning && !editing ? focused : undefined,
@@ -293,7 +323,21 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             }
           : undefined,
     })
-  }, [onMap, view, editing, catalog, planning, planned, focused])
+  }, [
+    onMap,
+    view,
+    editing,
+    catalog,
+    planning,
+    planned,
+    focused,
+    viewer,
+    mobile,
+    layout.streets,
+    layout.disable,
+    hasData,
+    locate,
+  ])
   useLayoutEffect(() => () => onMap(undefined), [onMap])
   useLayoutEffect(() => {
     if (editing) heading.current?.focus({ preventScroll: true })
@@ -328,25 +372,109 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       )}
     </div>
   )
+  const input = useRef<HTMLInputElement>(null)
+  const fileBrowser = useRef<HTMLInputElement>(null)
+  const [files, importFiles] = useState<File[]>()
+  const [summary, report] = useState<{
+    id: string
+    places: number
+    countries: number
+    before: number
+  }>()
+  useLayoutEffect(() => {
+    if (editor || files || editing || planning) return
+    function drag(e: DragEvent) {
+      if (e.dataTransfer?.types.includes('Files') && !document.querySelector('dialog[open]')) {
+        e.preventDefault()
+        if (e.type === 'drop' && e.dataTransfer.files.length)
+          importFiles(Array.from(e.dataTransfer.files))
+      }
+    }
+    window.addEventListener('dragover', drag)
+    window.addEventListener('drop', drag)
+    return () => {
+      window.removeEventListener('dragover', drag)
+      window.removeEventListener('drop', drag)
+    }
+  }, [editor, files, editing, planning])
+  function imported(trip: UserTrip, items: Upload[]) {
+    const updated = [...trips.filter((t) => t.id !== trip.id), trip]
+    report({
+      id: trip.id,
+      places: countPlaces(updated) - countPlaces(trips),
+      countries:
+        countryView([...marks.values()], updated).list.length -
+        countryView([...marks.values()], trips).list.length,
+      before: trip.stops.flatMap((s) => s.photoIds).length,
+    })
+    saved(trip, items)
+  }
   const actions = (
-    <div className="start-choices">
-      <button ref={toggle} onClick={() => setEditing(true)}>
-        <MapPinned size={25} />
-        <span>
-          {tr('countries.markCountries')}
-          {empty && <small>{tr('countries.colorInThePlacesYouveBeen')}</small>}
-        </span>
-        <ArrowRight size={19} />
-      </button>
-      <button onClick={() => setEditor({})} aria-haspopup="dialog">
-        <Route size={25} />
-        <span>
-          {tr('journey.add')}
-          {empty && <small>{tr('countries.tellTheStoryOfATrip')}</small>}
-        </span>
-        <ArrowRight size={19} />
-      </button>
-    </div>
+    <>
+      <div className="start-choices">
+        <button
+          hidden={mobile}
+          className="import-open"
+          onClick={() => input.current?.click()}
+          aria-label={tr('upload.addPhotos')}
+        >
+          <ImagePlus size={25} />
+          <span>
+            {tr('upload.addPhotos')}
+            {empty && <small>{tr('import.hint')}</small>}
+          </span>
+          <ArrowRight size={19} />
+        </button>
+        {!editor && (
+          <input
+            hidden
+            ref={input}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+            multiple
+            onChange={(e) => {
+              const chosen = Array.from(e.target.files ?? [])
+              e.target.value = ''
+              if (chosen.length) importFiles(chosen)
+            }}
+          />
+        )}
+        <button ref={toggle} onClick={() => setEditing(true)}>
+          <MapPinned size={25} />
+          <span>
+            {tr('countries.markCountries')}
+            {empty && <small>{tr('countries.colorInThePlacesYouveBeen')}</small>}
+          </span>
+          <ArrowRight size={19} />
+        </button>
+        <button onClick={() => setEditor({})} aria-haspopup="dialog">
+          <Route size={25} />
+          <span>
+            {tr('journey.add')}
+            {empty && <small>{tr('countries.tellTheStoryOfATrip')}</small>}
+          </span>
+          <ArrowRight size={19} />
+        </button>
+      </div>
+      {!editor && (
+        <>
+          <input
+            hidden
+            type="file"
+            multiple
+            ref={fileBrowser}
+            onChange={(e) => {
+              const chosen = Array.from(e.target.files ?? [])
+              e.target.value = ''
+              if (chosen.length) importFiles(chosen)
+            }}
+          />
+          <button className="text-action import-files" onClick={() => fileBrowser.current?.click()}>
+            {tr('gps.files')}
+          </button>
+        </>
+      )}
+    </>
   )
   const errors = (
     <>
@@ -364,21 +492,96 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       )}
     </>
   )
+  function summaryText(n: number, places: number, countries: number) {
+    const parts = [
+      n ? quantity('photos', n) : '',
+      places ? quantity('newPlaces', places) : '',
+      countries ? quantity('newCountries', countries) : '',
+    ].filter(Boolean)
+    return parts.length
+      ? tr('mobile.added', { items: new Intl.ListFormat(language()).format(parts) })
+      : ''
+  }
   const owner = (
     <>
-      <div className="atlas-owner">
-        {planning || (!empty && !focused) ? (
-          modes
-        ) : (
-          <span className="mono">{tr('journey.myAtlas')}</span>
-        )}
-        <AccountMenu viewer={viewer} />
-      </div>
+      {(!mobile || planning || ((!empty || (mobile && hasData)) && !focused)) && (
+        <div className="atlas-owner">
+          {planning || ((!empty || (mobile && hasData)) && !focused) ? (
+            modes
+          ) : (
+            <span className="mono">{tr('journey.myAtlas')}</span>
+          )}
+          {!mobile && <AccountMenu viewer={viewer} />}
+        </div>
+      )}
       {uploads.panel}
+      {summary && focused?.id === summary.id && !uploads.busy(summary.id) && (
+        <button className="import-result" role="status" onClick={() => report(undefined)}>
+          {summaryText(
+            Math.max(0, focused.stops.flatMap((s) => s.photoIds).length - summary.before),
+            summary.places,
+            summary.countries,
+          )}
+          <X size={15} />
+        </button>
+      )}
     </>
   )
-  if (planning)
+  function withImport(content: ReactNode) {
     return (
+      <>
+        {mobile ? (
+          <JournalSheet
+            position={position}
+            setPosition={setPosition}
+            view={screenKey}
+            title={
+              planning
+                ? tr('plans.wantToVisit')
+                : editing
+                  ? tr('countries.markCountries')
+                  : focused
+                    ? journeyName(focused)
+                    : tr('journey.yourTravels')
+            }
+            detail={
+              focused
+                ? [
+                    journeyDate(focused) && formatDate(journeyDate(focused)!),
+                    quantity('photos', focused.stops.flatMap((s) => s.photoIds).length),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : quantity('countries', planning ? planned.size : view.list.length)
+            }
+            add={editing || planning || editor ? undefined : importFiles}
+          >
+            {content}
+          </JournalSheet>
+        ) : (
+          content
+        )}
+        {editorDialog}
+        {files && (
+          <PhotoImport
+            files={files}
+            openExisting={(trip) => {
+              importFiles(undefined)
+              setYear(undefined)
+              setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
+              openTrip(trip.id)
+            }}
+            saved={imported}
+            busy={uploads.busy}
+            catalog={catalog}
+            close={() => importFiles(undefined)}
+          />
+        )}
+      </>
+    )
+  }
+  if (planning)
+    return withImport(
       <div className="country-panel planning">
         {owner}
         {planError && (
@@ -394,13 +597,23 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           select={setDestination}
           refresh={refreshPlans}
         />
-      </div>
+      </div>,
     )
   if (focused && !editing)
-    return (
+    return withImport(
       <div className="country-panel">
         {owner}
         <JourneyDetails
+          compact={mobile && position !== 2}
+          expand={() => setPosition(2)}
+          locate={
+            layout.streets || mobile
+              ? (stop) => {
+                  showStop({ id: stop.id, position: stop.place.position })
+                  setPosition(1)
+                }
+              : undefined
+          }
           enqueue={uploads.enqueue}
           refresh={uploads.refresh}
           uploading={uploads.busy(focused.id)}
@@ -417,11 +630,10 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             if (year && !countryView([...marks.values()], remaining, year).year) setYear(undefined)
           }}
         />
-        {editorDialog}
-      </div>
+      </div>,
     )
-  if (!editing && empty)
-    return (
+  if (!editing && empty && !(mobile && hasData))
+    return withImport(
       <>
         {owner}
         <h1>
@@ -440,17 +652,15 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         >
           {tr('plans.wantToVisit')} <ChevronRight size={16} />
         </button>
-        {editorDialog}
-      </>
+      </>,
     )
   const visible = new Set(view.list.map((m) => m.country.code))
   const results = editing
     ? findCountries(catalog, query).filter((c) => !visited || visible.has(c.code))
     : []
-  return (
+  return withImport(
     <div className={'country-panel' + (editing ? ' marking' : '') + (folded ? ' folded' : '')}>
       {!editing && owner}
-      {editorDialog}
       <div className="country-title">
         <h1 tabIndex={-1} ref={heading}>
           {editing ? tr('countries.markCountries') : tr('journey.yourTravels')}
@@ -661,6 +871,6 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           </ul>
         </>
       )}
-    </div>
+    </div>,
   )
 }

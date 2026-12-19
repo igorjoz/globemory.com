@@ -1,7 +1,7 @@
 import { photoRoutes } from './photos.js'
 import type { Config } from './config.js'
 import { createHash } from 'node:crypto'
-import { searchPlaces } from './catalog.js'
+import { searchPlaces, reversePlaces } from './catalog.js'
 import { and, isNull, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -41,6 +41,7 @@ const label = z.string().trim().min(1).max(200)
 const date = z.iso.date().refine((value) => !value.startsWith('0000'))
 const tripInput = z
   .strictObject({
+    removedStopIds: z.array(z.uuid()).max(200).optional(),
     coverPhotoId: z.uuid().optional(),
     title: label.optional(),
     startDate: date.refine((value) => value <= new Date().toISOString().slice(0, 10)).optional(),
@@ -125,7 +126,8 @@ async function lockTrip(tx: Transaction, owner: string, id: string, version?: st
 }
 async function save(db: Database, req: FastifyRequest, id?: string) {
   const userId = req.owner
-  const { stops: items, ...trip } = tripInput.parse(req.body)
+  const { stops: items, removedStopIds, ...trip } = tripInput.parse(req.body)
+  if (!id && removedStopIds) throw invalid()
   const ids = items.flatMap((s) => (s.id ? [s.id] : []))
   if ((!id && ids.length) || new Set(ids).size !== ids.length) throw invalid()
   const requestKey = z.uuid().optional().parse(req.headers['idempotency-key'])
@@ -237,6 +239,9 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
         .returning({ id: stops.id })
       if (ids.some((key) => !old.some((row) => row.id === key))) throw missing()
       const removed = old.filter((row) => !ids.includes(row.id)).map((row) => row.id)
+      const confirmed = removedStopIds ?? []
+      if (confirmed.length !== removed.length || removed.some((key) => !confirmed.includes(key)))
+        throw Object.assign(Error('STOP_REMOVAL_NOT_CONFIRMED'), { statusCode: 409 })
       if (removed.length) await tx.delete(stops).where(and(belongs, inArray(stops.id, removed)))
     }
     for (const [ordinal, item] of items.entries()) {
@@ -273,6 +278,7 @@ export function journalRoutes(
   photoRoutes(app, db, config)
   app.get('/countries', () => db.select().from(countries).orderBy(countries.name))
   app.get('/places', (req) => searchPlaces(db, req.query))
+  app.post('/places/reverse', (req) => reversePlaces(db, req.body))
   const planFields = {
     code: plans.code,
     note: plans.note,

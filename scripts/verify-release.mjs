@@ -64,6 +64,17 @@ for (const resource of [
   assert.equal(response.status, 401)
   assert.match(response.headers.get('cache-control') ?? '', /no-store/)
 }
+for (const resource of ['photos/check-duplicates', 'places/reverse']) {
+  const response = await fetch('https://' + host + '/api/v1/' + resource, {
+    method: 'POST',
+    headers: { Origin: 'https://' + host, 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(20000),
+  })
+  assert.equal(response.status, 401, resource)
+  assert.match(response.headers.get('cache-control') ?? '', /no-store/)
+}
+
 assert.equal((await get('/api/unknown')).status, 404)
 
 const entries = await readdir(root, { recursive: true, withFileTypes: true })
@@ -77,6 +88,12 @@ files.push({
   local: fileURLToPath(new URL('../ASSET_CREDITS.md', import.meta.url)),
   path: '/ASSET_CREDITS.md',
 })
+const config = await get('/api/v1/map/config')
+assert.equal(config.status, 200)
+const flags = await config.json()
+assert.equal(typeof flags.mobile, 'boolean')
+assert.equal(typeof flags.streets, 'boolean')
+if (flags.streets) assert.equal((await get('/api/v1/map/tiles/15/0/0.pbf')).status, 400)
 const count = files.length
 async function verifyFiles() {
   while (files.length) {

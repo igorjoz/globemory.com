@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -201,6 +202,19 @@ describe('two private journals', () => {
       db.insert(photos).values({ userId: second.id, stopId: entry.stops[0].id, objectKey: 'test' }),
     ).rejects.toThrow()
     const swapped = trip.stops.map((s, i) => ({ ...s, id: entry.stops[i].id })).reverse()
+    for (const removedStopIds of [undefined, [], [swapped[0].id], [swapped[1].id, swapped[1].id]]) {
+      const denied = await request(
+        a,
+        path,
+        'PUT',
+        { ...trip, stops: [swapped[0]], removedStopIds },
+        undefined,
+        entry.version,
+      )
+      expect(denied.statusCode).toBe(409)
+      expect(denied.json().code).toBe('STOP_REMOVAL_NOT_CONFIRMED')
+      expect((await request(a, path)).json()).toEqual(entry)
+    }
     const updated = await request(
       a,
       path,
@@ -213,8 +227,17 @@ describe('two private journals', () => {
     expect((await request(a, path, 'DELETE', undefined, undefined, entry.version)).statusCode).toBe(
       412,
     )
+    const shortened = await request(
+      a,
+      path,
+      'PUT',
+      { ...trip, stops: [swapped[0]], removedStopIds: [swapped[1].id] },
+      undefined,
+      updated.json().version,
+    )
+    expect(shortened.json().stops).toEqual([entry.stops[1]])
     expect(
-      (await request(a, path, 'DELETE', undefined, undefined, updated.json().version)).statusCode,
+      (await request(a, path, 'DELETE', undefined, undefined, shortened.json().version)).statusCode,
     ).toBe(204)
     expect((await request(a, marks)).json()).toHaveLength(1)
   })
@@ -344,6 +367,27 @@ describe('two private journals', () => {
     }
     expect((await request(a, base + id + '/original')).statusCode).toBe(404)
     expect(await readFile(config.photoRoot + '/originals/' + id)).toEqual(jpeg)
+    const check = '/api/v1/photos/check-duplicates'
+    const digests = [createHash('sha256').update(jpeg).digest('hex')]
+    const info = (await request(a, check, 'POST', { digests })).json()
+    expect(info.duplicates).toContainEqual({
+      digest: digests[0],
+      tripId: entry.id,
+      stopId: entry.stops[0].id,
+    })
+    expect(info.usage[0].bytes).toBeGreaterThan(0)
+    expect((await request(b, check, 'POST', { digests })).json().duplicates).toEqual([])
+    const reverse = '/api/v1/places/reverse'
+    const point = { id: 'a', latitude: 45.46427, longitude: 9.18951 }
+    const nearby = (
+      await request(a, reverse, 'POST', { points: [point, { id: 'b', latitude: 0, longitude: 0 }] })
+    ).json()
+    expect(nearby[0].matches[0]).toMatchObject({ name: 'Milan', km: 0, countryCode: 'ITA' })
+    expect(nearby[1].matches).toEqual([])
+    expect((await request(a, reverse, 'POST', { points: Array(101).fill(point) })).statusCode).toBe(
+      400,
+    )
+    expect((await request('', reverse, 'POST', { points: [point] })).statusCode).toBe(401)
     const thumb = await request(a, base + id + '/thumbnail')
     expect(thumb.headers['cache-control']).toBe('private, no-store')
     const meta = await sharp(thumb.rawPayload).metadata()
