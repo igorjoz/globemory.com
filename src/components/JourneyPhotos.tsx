@@ -6,42 +6,9 @@ import { userJournal, ApiError } from '../data/userJournal'
 import { Dialog } from './Dialog'
 import { FileButton, type Upload } from './PhotoUploads'
 
-export function JourneyPhotos({
-  initialPhoto,
-  trip,
-  stop,
-  busy,
-  refresh,
-  enqueue,
-}: {
-  initialPhoto?: string
-  trip: UserTrip
-  stop: UserTrip['stops'][number]
-  busy: boolean
-  refresh: (id: string) => Promise<void>
-  enqueue: (files: Upload[]) => void
-}) {
-  const [selected, select] = useState<string | undefined>(initialPhoto)
+function usePhotoChanges(trip: UserTrip, refresh: ViewerActions['refresh']) {
   const [saving, save] = useState(false)
   const [error, warn] = useState<Message | ''>('')
-  const start = useRef(0)
-  const ids = trip.stops.flatMap((s) => s.photoIds)
-  const index = selected ? ids.indexOf(selected) : -1
-  const current = trip.stops.find((s) => selected && s.photoIds.includes(selected))
-  function move(delta: number) {
-    select(ids[(index + delta + ids.length) % ids.length])
-    warn('')
-  }
-  useEffect(() => {
-    if (index < 0) return
-    function key(e: KeyboardEvent) {
-      if (e.target instanceof HTMLSelectElement) return
-      if (e.key === 'ArrowRight') move(1)
-      if (e.key === 'ArrowLeft') move(-1)
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  })
   async function change(action: () => Promise<void>) {
     save(true)
     warn('')
@@ -63,6 +30,26 @@ export function JourneyPhotos({
     if (window.confirm(tr('photo.deleteWarning')))
       void change(() => userJournal.removePhoto(trip, id))
   }
+  return { saving, error, warn, change, remove }
+}
+
+export function JourneyPhotos({
+  initialPhoto,
+  trip,
+  stop,
+  busy,
+  refresh,
+  enqueue,
+}: {
+  initialPhoto?: string
+  trip: UserTrip
+  stop: UserTrip['stops'][number]
+  busy: boolean
+  refresh: (id: string) => Promise<void>
+  enqueue: (files: Upload[]) => void
+}) {
+  const [selected, select] = useState<string | undefined>(initialPhoto)
+  const { saving, error, remove } = usePhotoChanges(trip, refresh)
   return (
     <div className="stop-photos">
       <div className="photo-grid">
@@ -112,70 +99,131 @@ export function JourneyPhotos({
           )
         }
       />
-      {!current && error && <p role="alert">{tr(error)}</p>}
-      {current && selected && (
-        <Dialog
-          title={tr('photo.journeyPhoto')}
-          className="private-viewer"
+      {!selected && error && <p role="alert">{tr(error)}</p>}
+      {selected && (
+        <PrivateViewer
+          key={selected}
+          initialPhoto={selected}
+          trip={trip}
+          busy={busy}
+          refresh={refresh}
           close={() => select(undefined)}
-        >
-          <div className="viewer-stage">
-            {ids.length > 1 && (
-              <button aria-label={tr('common.previousPhoto')} onClick={() => move(-1)}>
-                <ChevronLeft />
-              </button>
-            )}
-            <img
-              src={'/api/v1/photos/' + selected + '/display'}
-              alt={current.place.name}
-              onTouchStart={(e) => {
-                start.current = e.touches[0].clientX
-              }}
-              onTouchEnd={(e) => {
-                const delta = e.changedTouches[0].clientX - start.current
-                if (Math.abs(delta) > 50) move(delta < 0 ? 1 : -1)
-              }}
-            />
-            {ids.length > 1 && (
-              <button aria-label={tr('common.nextPhoto')} onClick={() => move(1)}>
-                <ChevronRight />
-              </button>
-            )}
-          </div>
-          <p>
-            {current.place.name} · {index + 1} / {ids.length}
-          </p>
-          <fieldset disabled={busy || saving}>
-            <button
-              disabled={trip.coverPhotoId === selected}
-              onClick={() => void change(() => userJournal.setCover(trip, selected))}
-            >
-              <Star size={16} fill={trip.coverPhotoId === selected ? 'currentColor' : 'none'} />
-              {trip.coverPhotoId === selected ? tr('photo.cover') : tr('photo.setAsCover')}
-            </button>
-            {trip.stops.length > 1 && (
-              <select
-                aria-label={tr('photo.movePhotoTo')}
-                value={current.id}
-                onChange={(e) => {
-                  const target = e.target.value
-                  void change(() => userJournal.movePhoto(trip, selected, target))
-                }}
-              >
-                {trip.stops.map((s, i) => (
-                  <option key={s.id} value={s.id}>
-                    {i + 1}. {s.place.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            <button onClick={() => remove(selected)}>
-              <Trash2 size={16} /> {tr('photo.deletePhoto')}
-            </button>
-          </fieldset>
-          {error && <p role="alert">{tr(error)}</p>}
-        </Dialog>
+        />
       )}
     </div>
+  )
+}
+
+export interface ViewerActions {
+  busy: boolean
+  refresh: (id: string) => Promise<void>
+}
+export function PrivateViewer({
+  initialPhoto,
+  trip,
+  busy,
+  refresh,
+  close,
+  open,
+  story,
+  code,
+}: ViewerActions & {
+  initialPhoto: string
+  trip: UserTrip
+  close: () => void
+  open?: (stop: string) => void
+  story?: () => void
+  code?: string
+}) {
+  const [selected, select] = useState(initialPhoto)
+  const { saving, error, warn, change, remove } = usePhotoChanges(trip, refresh)
+  const start = useRef(0)
+  const ids = trip.stops
+    .filter((s) => !code || s.place.country.code === code)
+    .flatMap((s) => s.photoIds)
+  const index = selected ? ids.indexOf(selected) : -1
+  const current = trip.stops.find((s) => selected && s.photoIds.includes(selected))
+  function move(delta: number) {
+    select(ids[(index + delta + ids.length) % ids.length])
+    warn('')
+  }
+  useEffect(() => {
+    if (index < 0) return
+    function key(e: KeyboardEvent) {
+      if (
+        e.target instanceof HTMLSelectElement ||
+        (story && document.querySelector('.memory-story[open]'))
+      )
+        return
+      if (e.key === 'ArrowRight') move(1)
+      if (e.key === 'ArrowLeft') move(-1)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  useEffect(() => {
+    if (index < 0) close()
+  }, [index, close])
+  if (!current || index < 0) return null
+  return (
+    <Dialog title={tr('photo.journeyPhoto')} className="private-viewer" close={close}>
+      <div className="viewer-stage">
+        {ids.length > 1 && (
+          <button aria-label={tr('common.previousPhoto')} onClick={() => move(-1)}>
+            <ChevronLeft />
+          </button>
+        )}
+        <img
+          src={'/api/v1/photos/' + selected + '/display'}
+          alt={current.place.name}
+          onTouchStart={(e) => {
+            start.current = e.touches[0].clientX
+          }}
+          onTouchEnd={(e) => {
+            const delta = e.changedTouches[0].clientX - start.current
+            if (Math.abs(delta) > 50) move(delta < 0 ? 1 : -1)
+          }}
+        />
+        {ids.length > 1 && (
+          <button aria-label={tr('common.nextPhoto')} onClick={() => move(1)}>
+            <ChevronRight />
+          </button>
+        )}
+      </div>
+      <p>
+        {current.place.name} · {index + 1} / {ids.length}
+      </p>
+      <fieldset disabled={busy || saving}>
+        {story && <button onClick={story}>{tr('atlas.openStory')}</button>}
+        {open && <button onClick={() => open(current.id)}>{tr('atlas.viewJourney')}</button>}
+        <button
+          disabled={trip.coverPhotoId === selected}
+          onClick={() => void change(() => userJournal.setCover(trip, selected))}
+        >
+          <Star size={16} fill={trip.coverPhotoId === selected ? 'currentColor' : 'none'} />
+          {trip.coverPhotoId === selected ? tr('photo.cover') : tr('photo.setAsCover')}
+        </button>
+        {trip.stops.length > 1 && (
+          <select
+            aria-label={tr('photo.movePhotoTo')}
+            value={current.id}
+            onChange={(e) => {
+              const target = e.target.value
+              void change(() => userJournal.movePhoto(trip, selected, target))
+            }}
+          >
+            {trip.stops.map((s, i) => (
+              <option key={s.id} value={s.id}>
+                {i + 1}. {s.place.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <button onClick={() => remove(selected)}>
+          <Trash2 size={16} /> {tr('photo.deletePhoto')}
+        </button>
+      </fieldset>
+      {error && <p role="alert">{tr(error)}</p>}
+    </Dialog>
   )
 }

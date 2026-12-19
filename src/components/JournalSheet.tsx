@@ -37,6 +37,7 @@ export function JournalSheet({
   detail,
   children,
   add,
+  journey,
   view,
 }: {
   position: number
@@ -45,6 +46,7 @@ export function JournalSheet({
   detail: string
   children: ReactNode
   add?: (files: File[]) => void
+  journey?: () => void
   view: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -97,6 +99,11 @@ export function JournalSheet({
   }
   return (
     <>
+      {journey && position !== 2 && (
+        <button className="journal-add quick-journey" onClick={journey}>
+          {tr('journey.add')}
+        </button>
+      )}
       {add && (
         <>
           <button

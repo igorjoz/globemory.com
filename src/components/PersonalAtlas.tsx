@@ -1,11 +1,28 @@
+import {
+  MemoryBrowser,
+  MemoryTimeline,
+  Daily,
+  MemoryTools,
+  type Browse,
+  type Page,
+} from './MemoryBrowser'
+import { MemoryReplay, useMemoryReplay } from './MemoryReplay'
+import { useMemoryReturn } from '../hooks/useMemoryReturn'
+import { memories, ordered } from '../domain/memories'
+import type { Controls } from '../globe/World'
+import { PrivateViewer } from './JourneyPhotos'
+import '../styles/memories.css'
 import { TravelStatistics, type StatsPage } from './TravelStatistics'
 import { JournalSheet, useJournalLayout } from './JournalSheet'
 import { PhotoImport } from './PhotoImport'
 import { formatDate } from '../domain/history'
 import { tr, language, countryName, quantity, type Message } from '../i18n'
 import { usePhotoUploads, type Upload } from './PhotoUploads'
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  Heart,
+  BookOpen,
+  Play,
   ArrowRight,
   Check,
   ChevronDown,
@@ -20,8 +37,8 @@ import {
   Trash2,
 } from 'lucide-react'
 import { AccountMenu } from '../Account'
-import { userJournal, type Viewer } from '../data/userJournal'
-import type { Country } from '../domain/model'
+import { ApiError, userJournal, type Viewer } from '../data/userJournal'
+import type { Country, ReplayScope, Camera } from '../domain/model'
 import type { UserJournal, UserTrip } from '../domain/journal'
 import {
   aggregateVisits,
@@ -39,8 +56,12 @@ import { JourneyDetails } from './JourneyDetails'
 import { CountryPlans } from './CountryPlans'
 import { countPlaces, journeyDate, journeyName } from '../domain/journeys'
 
+const Story = lazy(() => import('./MemoryPages').then((m) => ({ default: m.Story })))
 type AtlasMode = 'visited' | 'planned' | 'statistics'
 export interface AtlasMap {
+  controls: React.RefObject<Controls | null>
+  restoreCamera?: Camera
+  playingStop?: string
   continent?: string
   viewer: Viewer
   mobile: boolean
@@ -52,6 +73,7 @@ export interface AtlasMap {
   chooseJourney?: (id: string) => void
   countryColors: Map<string, string>
   mark?: (code: string) => void
+  visitCountry?: (code: string) => void
 }
 
 function Years({
@@ -222,10 +244,29 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     if (wasSaving.current && !saving) syncPlans()
     wasSaving.current = saving
   }, [saving])
+  const [browse, updateBrowse] = useState<Browse>({ filter: {} })
+  const [storyId, setStory] = useState<string>()
+  const [picture, setPicture] = useState<{ trip: string; id: string }>()
+  const [savingHeart, setSavingHeart] = useState(false)
+  const [heartFailed, setHeartFailed] = useState(false)
+  async function favorite(trip: UserTrip) {
+    setSavingHeart(true)
+    setHeartFailed(false)
+    try {
+      const changed = await userJournal.setFavorite(trip, !trip.favorite)
+      setTrips((old) => old.map((t) => (t.id === changed.id ? changed : t)))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) await reload().catch(() => {})
+      else await uploads.refresh(trip.id).catch(() => {})
+      setHeartFailed(true)
+    } finally {
+      setSavingHeart(false)
+    }
+  }
   const filter = editing ? undefined : year
   const visits = useMemo(() => aggregateVisits([...marks.values()], trips), [marks, trips])
   const full = useMemo(() => projectVisits(visits, trips), [visits, trips, language()])
-  const view = useMemo(
+  const standard = useMemo(
     () => (filter ? projectVisits(visits, trips, filter) : full),
     [visits, trips, filter, full],
   )
@@ -236,27 +277,108 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, '#6675bd'])),
     [plans],
   )
-  const focused = (statistics ? trips : view.trips).find((t) => t.id === active)
+  const view = useMemo(() => {
+    if (editing || planning || statistics) return standard
+    const f = browse.filter
+    if (!f.favorite && !f.undated && !f.history && !f.month) return standard
+    return { ...memories(trips, [...marks.values()], year, f), year, years: visits.years }
+  }, [standard, editing, planning, statistics, browse.filter, trips, marks, year, visits])
+  const focused = trips.find((t) => t.id === active)
+  const storyTrip = trips.find((t) => t.id === storyId)
+  const pictureTrip = trips.find((t) => t.id === picture?.trip)
+  const player = useMemoryReplay(focused ? trips : view.trips)
+  const playing = !!player.state
+  const page = browse.page
+  const browsing = page && !editing && !planning && !statistics && !focused
+  const replayRoute = player.frame?.route
+  const countryCode = page && page.kind !== 'search' ? page.code : undefined
+  const displayed = useMemo(
+    () =>
+      countryCode && !focused && !planning && !editing && !statistics
+        ? view.trips.filter((t) => t.stops.some((s) => s.place.country.code === countryCode))
+        : view.trips,
+    [countryCode, focused, planning, editing, statistics, view.trips],
+  )
   const layout = useJournalLayout()
   const [position, setPosition] = useState(1)
+  function visit(next: Page) {
+    nav.push({ browse, year })
+    updateBrowse({ ...browse, page: next })
+  }
+  function back() {
+    const prev = nav.pop()
+    updateBrowse(prev?.browse ?? { filter: {} })
+    setYear(prev?.year)
+  }
+  function closeTrip() {
+    setActive(undefined)
+    setEntry({})
+    nav.pop()
+  }
+  function play(scope: ReplayScope) {
+    nav.push()
+    setEntry((old) => ({ stop: old.stop }))
+    player.start(scope)
+  }
+  function exitReplay() {
+    player.exit()
+    nav.pop()
+  }
+  function story(id: string) {
+    if (playing) player.pause()
+    setStory(id)
+  }
+  function photo(t: UserTrip, id: string) {
+    if (playing) player.pause()
+    setPicture({ trip: t.id, id })
+  }
+  const browserProps = {
+    browse,
+    update: updateBrowse,
+    visit,
+    trips: view.trips,
+    list: view.list,
+    play,
+  }
+  useLayoutEffect(() => {
+    if (!browsing || page.kind === 'search' || !page.code || view.colors.has(page.code)) return
+    if (page.kind === 'country') back()
+    else updateBrowse({ ...browse, page: { kind: 'album' } })
+  }, [browsing, page, view])
   const [locate, showStop] = useState<AtlasMap['locate']>()
+  useLayoutEffect(() => {
+    if (!trips.length && (browse.filter.favorite || browse.filter.undated))
+      updateBrowse({ ...browse, filter: {} })
+  }, [trips.length, browse])
   const hasData = marks.size > 0 || trips.length > 0 || plans.some((p) => !p.completedAt)
   const showingStats = statistics && !editing && !focused
   const mobile = layout.mobile && (hasData || planning || editing || statistics)
-  const screenKey = showingStats
-    ? 'statistics'
-    : planning
-      ? 'plans' + (destination?.code ?? '')
-      : editing
-        ? 'countries' + (selected ?? '')
-        : (focused?.id ?? 'overview')
+  const screenKey = playing
+    ? 'replay'
+    : browsing
+      ? page.kind + (countryCode ?? '')
+      : showingStats
+        ? 'statistics'
+        : planning
+          ? 'plans' + (destination?.code ?? '')
+          : editing
+            ? 'countries' + (selected ?? '')
+            : (focused?.id ?? 'overview')
   useLayoutEffect(() => {
-    setPosition(editing || planning || showingStats || (focused && entry.stop) ? 2 : 1)
+    setPosition(
+      !playing && (editing || planning || showingStats || browsing || (focused && entry.stop))
+        ? 2
+        : 1,
+    )
     showStop(undefined)
+    document.querySelector('.start-copy')?.scrollTo(0, 0)
   }, [screenKey])
-  const empty = !view.list.length
+  const nav = useMemoryReturn<{ browse: Browse; year?: number }>(position, setPosition)
+  const empty = !full.list.length
   const detail = selected ? catalog.find((c) => c.code === selected) : undefined
   function openTrip(id: string, photo?: string, stop?: string) {
+    if (!focused) nav.push()
+    setHeartFailed(false)
     if (planning) setMode('visited')
     setEntry({ photo, stop })
     showStop(undefined)
@@ -264,7 +386,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     setEditing(false)
     select(undefined)
     setActive(id)
-    showJourneys(true)
+    if (!trips.length || editing) showJourneys(true)
     setLast(undefined)
     search('')
     showVisited(false)
@@ -274,7 +396,8 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   function saved(trip: UserTrip, files: Upload[]) {
     if (files.length) uploads.enqueue(files)
     setTrips((old) => [...old.filter((t) => t.id !== trip.id), trip])
-    if (!statistics && year && Number(journeyDate(trip)?.slice(0, 4)) !== year) setYear(undefined)
+    if (!statistics && !focused && !page && year && Number(journeyDate(trip)?.slice(0, 4)) !== year)
+      setYear(undefined)
     setEditor(undefined)
     openTrip(trip.id)
     syncPlans()
@@ -284,7 +407,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     setTrips(latest)
     if (!latest.length) showJourneys(false)
     if (year && !countryView([...marks.values()], latest, year).year) setYear(undefined)
-    setActive(undefined)
+    if (focused) closeTrip()
     setEditor(undefined)
     syncPlans()
   }
@@ -331,6 +454,10 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       select(undefined)
     }
   }
+  const countryRef = useRef((code: string) => visit({ kind: 'country', code }))
+  useLayoutEffect(() => {
+    countryRef.current = (code) => visit({ kind: 'country', code })
+  })
   const pickRef = useRef(pick)
   const openRef = useRef(openTrip)
   useLayoutEffect(() => {
@@ -339,17 +466,20 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   })
   useLayoutEffect(() => {
     onMap({
+      controls: nav.controls,
+      restoreCamera: nav.restoreCamera,
       viewer,
       mobile,
       disable: layout.disable,
       streets: layout.streets && hasData,
-      locate,
+      locate: playing ? undefined : locate,
+      playingStop: player.frame?.stop.id,
       continent: showingStats ? statsPage.continent : undefined,
       countryColors:
         planning || (showingStats && statsPage.group === 'planned') ? planned : view.colors,
-      journeys: !planning && !editing ? view.trips : undefined,
-      focused: !planning && !editing ? focused : undefined,
-      chooseJourney: !planning && !editing ? (id) => openRef.current(id) : undefined,
+      journeys: !planning && !editing ? displayed : undefined,
+      focused: playing ? replayRoute : !planning && !editing ? focused : undefined,
+      chooseJourney: !playing && !planning && !editing ? (id) => openRef.current(id) : undefined,
       mark: planning
         ? (code) => setDestination(catalog.find((c) => c.code === code))
         : editing
@@ -358,9 +488,21 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
               if (country) pickRef.current(country)
             }
           : undefined,
+      visitCountry:
+        !editing && !planning && !statistics && !focused && !playing && !browsing
+          ? (code) => countryRef.current(code)
+          : undefined,
     })
   }, [
     onMap,
+    nav.controls,
+    nav.restoreCamera,
+    playing,
+    replayRoute,
+    player.frame?.stop.id,
+    displayed,
+    statistics,
+    browsing,
     view,
     editing,
     catalog,
@@ -485,7 +627,11 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           </span>
           <ArrowRight size={19} />
         </button>
-        <button onClick={() => setEditor({})} aria-haspopup="dialog">
+        <button
+          hidden={mobile && position !== 2}
+          onClick={() => setEditor({})}
+          aria-haspopup="dialog"
+        >
           <Route size={25} />
           <span>
             {tr('journey.add')}
@@ -574,15 +720,21 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
             setPosition={setPosition}
             view={screenKey}
             title={
-              showingStats
-                ? tr('stats.tab')
-                : planning
-                  ? tr('plans.wantToVisit')
-                  : editing
-                    ? tr('countries.markCountries')
-                    : focused
-                      ? journeyName(focused)
-                      : tr('journey.yourTravels')
+              playing
+                ? tr('atlas.nowPlaying')
+                : browsing
+                  ? page.kind === 'country'
+                    ? countryName(catalog.find((c) => c.code === page.code))
+                    : tr(page.kind === 'album' ? 'atlas.album' : 'atlas.searchJournal')
+                  : showingStats
+                    ? tr('stats.tab')
+                    : planning
+                      ? tr('plans.wantToVisit')
+                      : editing
+                        ? tr('countries.markCountries')
+                        : focused
+                          ? journeyName(focused)
+                          : tr('journey.yourTravels')
             }
             detail={
               focused
@@ -594,12 +746,65 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                     .join(' · ')
                 : quantity('countries', planning ? planned.size : view.list.length)
             }
-            add={editing || planning || showingStats || editor ? undefined : importFiles}
+            add={
+              playing || browsing || editing || planning || showingStats || editor
+                ? undefined
+                : importFiles
+            }
+            journey={
+              !focused && !playing && !browsing && !editing && !planning && !showingStats && !editor
+                ? () => setEditor({})
+                : undefined
+            }
           >
             {content}
           </JournalSheet>
         ) : (
           content
+        )}
+        {storyTrip && (
+          <Suspense fallback={<p role="status">{tr('atlas.openingStory')}</p>}>
+            <Story
+              trip={storyTrip}
+              busy={uploads.busy(storyTrip.id)}
+              refresh={uploads.refresh}
+              close={() => setStory(undefined)}
+              open={
+                !playing && !focused
+                  ? () => {
+                      setStory(undefined)
+                      setPicture(undefined)
+                      openTrip(storyTrip.id)
+                    }
+                  : undefined
+              }
+            />
+          </Suspense>
+        )}
+        {pictureTrip && picture && (
+          <PrivateViewer
+            story={() => story(pictureTrip.id)}
+            initialPhoto={picture.id}
+            trip={pictureTrip}
+            busy={uploads.busy(pictureTrip.id)}
+            refresh={uploads.refresh}
+            code={
+              !playing
+                ? countryCode
+                : player.state?.scope.kind === 'country'
+                  ? player.state.scope.code
+                  : undefined
+            }
+            close={() => setPicture(undefined)}
+            open={
+              playing
+                ? undefined
+                : (stop) => {
+                    setPicture(undefined)
+                    openTrip(pictureTrip.id, undefined, stop)
+                  }
+            }
+          />
         )}
         {editorDialog}
         {files && (
@@ -620,6 +825,44 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       </>
     )
   }
+  const timeline = (
+    <MemoryTimeline
+      years={visits.years}
+      year={year}
+      choose={setYear}
+      browse={browse}
+      update={updateBrowse}
+      all={trips}
+    />
+  )
+  if (playing)
+    return withImport(
+      <div className="country-panel">
+        <MemoryReplay player={player} exit={exitReplay} story={story} photo={photo} />
+      </div>,
+    )
+  if (browsing)
+    return withImport(
+      <div className="country-panel">
+        <MemoryBrowser
+          {...browserProps}
+          timeline={timeline}
+          back={back}
+          open={openTrip}
+          photo={photo}
+          reset={() => {
+            setYear(undefined)
+            updateBrowse({ filter: {}, page: page.kind === 'album' ? { kind: 'album' } : page })
+          }}
+          add={(code) => setEditor({ preferred: code })}
+          edit={(code) => {
+            select(code)
+            setEditing(true)
+            fold(false)
+          }}
+        />
+      </div>,
+    )
   if (showingStats)
     return withImport(
       <div className="country-panel statistics-panel">
@@ -683,6 +926,32 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
       <div className="country-panel">
         {owner}
         <JourneyDetails
+          tools={
+            <>
+              <div className="memory-tools">
+                <button
+                  disabled={savingHeart || uploads.busy(focused.id)}
+                  aria-label={tr('photo.favoriteTrip')}
+                  aria-pressed={focused.favorite}
+                  onClick={() => void favorite(focused)}
+                >
+                  <Heart fill={focused.favorite ? 'currentColor' : 'none'} />
+                </button>
+                <button onClick={() => story(focused.id)}>
+                  <BookOpen />
+                  {tr('atlas.openStory')}
+                </button>
+                <button
+                  aria-label={tr('atlas.replayThisJourney')}
+                  onClick={() => play({ kind: 'journey', tripId: focused.id })}
+                >
+                  <Play />
+                  {tr('memories.play')}
+                </button>
+              </div>
+              {heartFailed && <p role="alert">{tr('memories.favoriteFailed')}</p>}
+            </>
+          }
           initialPhoto={entry.photo}
           initialStop={entry.stop}
           fromStats={statistics}
@@ -698,24 +967,24 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           }
           enqueue={uploads.enqueue}
           refresh={uploads.refresh}
-          uploading={uploads.busy(focused.id)}
+          uploading={savingHeart || uploads.busy(focused.id)}
           key={focused.id}
           trip={focused}
           edit={() => setEditor({ trip: focused })}
-          back={() => setActive(undefined)}
+          back={closeTrip}
           reload={reload}
           remove={() => {
             const remaining = trips.filter((t) => t.id !== focused.id)
             setTrips(remaining)
             syncPlans()
-            setActive(undefined)
+            closeTrip()
             if (!remaining.length) showJourneys(false)
             if (year && !countryView([...marks.values()], remaining, year).year) setYear(undefined)
           }}
         />
       </div>,
     )
-  if (!editing && empty && !(mobile && hasData))
+  if (!editing && !full.list.length && !(mobile && hasData))
     return withImport(
       <>
         {owner}
@@ -766,6 +1035,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           </>
         )}
       </div>
+      {!editing && !!trips.length && <MemoryTools {...browserProps} />}
       {stats}
       {errors}
       {editing ? (
@@ -879,19 +1149,9 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
         </>
       ) : (
         <>
+          <Daily trips={view.trips} story={story} />
           {actions}
-          {!!view.years.length && (
-            <div className="country-timeline" role="group" aria-label={tr('countries.visitYears')}>
-              <button aria-pressed={!view.year} onClick={() => setYear(undefined)}>
-                {tr('countries.allTime')}
-              </button>
-              {view.years.map((y) => (
-                <button key={y} aria-pressed={y === view.year} onClick={() => setYear(y)}>
-                  {y}
-                </button>
-              ))}
-            </div>
-          )}
+          {timeline}
           {!view.year && (
             <div className="country-legend">
               {!!view.years.length && (
@@ -924,8 +1184,10 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                 <li key={country.code}>
                   <button
                     onClick={() => {
-                      setEditing(true)
-                      select(country.code)
+                      if (!trips.length) {
+                        setEditing(true)
+                        select(country.code)
+                      } else visit({ kind: 'country', code: country.code })
                     }}
                   >
                     <i style={{ background: view.colors.get(country.code) }} />
@@ -935,25 +1197,31 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
                   </button>
                 </li>
               ))}
-            {journeyList && !!trips.length && !view.trips.length && (
-              <li className="no-countries">{tr('countries.noJourneysThisYear')}</li>
+            {!!trips.length && !view.trips.length && (journeyList || !view.list.length) && (
+              <li className="no-countries" role="status">
+                {tr(
+                  browse.filter.favorite
+                    ? 'memories.noFavorites'
+                    : year
+                      ? 'countries.noJourneysThisYear'
+                      : 'atlas.noJourneysHere',
+                )}
+              </li>
             )}
             {journeyList &&
-              [...view.trips]
-                .sort((a, b) => (journeyDate(b) ?? '').localeCompare(journeyDate(a) ?? ''))
-                .map((trip) => (
-                  <li key={trip.id} className="country-trip">
-                    <button onClick={() => openTrip(trip.id)}>
-                      <span>
-                        {[journeyName(trip), journeyDate(trip) && formatDate(journeyDate(trip)!)]
-                          .filter(Boolean)
-                          .join(' · ')}
-                        <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
-                      </span>
-                      <ChevronRight size={16} />
-                    </button>
-                  </li>
-                ))}
+              ordered(view.trips, true).map((trip) => (
+                <li key={trip.id} className="country-trip">
+                  <button onClick={() => openTrip(trip.id)}>
+                    <span>
+                      {[journeyName(trip), journeyDate(trip) && formatDate(journeyDate(trip)!)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      <small>{trip.stops.map((stop) => stop.place.name).join(' → ')}</small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                </li>
+              ))}
           </ul>
         </>
       )}

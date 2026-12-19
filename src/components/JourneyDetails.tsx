@@ -13,6 +13,7 @@ export function JourneyDetails({
   initialPhoto,
   initialStop,
   fromStats,
+  tools,
   trip,
   compact,
   expand,
@@ -30,6 +31,7 @@ export function JourneyDetails({
   uploading: boolean
   initialPhoto?: string
   initialStop?: string
+  tools: React.ReactNode
   fromStats?: boolean
   trip: UserTrip
   compact: boolean
@@ -80,6 +82,7 @@ export function JourneyDetails({
           {trip.type && (trip.startDate || trip.endDate ? ' · ' : '') + label(trip.type)}
         </p>
       )}
+      {tools}
       <ol className="journey-stops">
         {trip.stops.map(({ id, place, note }, i) => (
           <li className="journey-row" key={id} ref={id === initialStop ? target : undefined}>

@@ -381,7 +381,7 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
         journey,
         name: place.name,
         primary: true,
-        active: false,
+        active: id === scene.activeStop,
         numbered: scene.focused?.stops.length === 1,
         halo: accent,
         color: scene.focused ? '#a44726' : accent,
