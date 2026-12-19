@@ -36,7 +36,10 @@ export async function createApp(config: Config) {
       400: 'INVALID_DATA',
       401: 'SIGN_IN_REQUIRED',
       404: 'NOT_FOUND',
-      409: 'KEY_REUSED',
+      409:
+        err instanceof Error && err.message === 'STOP_REMOVAL_NOT_CONFIRMED'
+          ? err.message
+          : 'KEY_REUSED',
       412: req.url.includes('country-marks') ? 'MARK_CHANGED' : 'ENTRY_CHANGED',
       413: 'PHOTO_LIMIT',
       415: 'INVALID_PHOTO',
