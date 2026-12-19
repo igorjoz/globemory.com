@@ -423,7 +423,9 @@ export function World({
       {error ? (
         <div className="map-status">{tr('atlas.unavailable')}</div>
       ) : !map ? (
-        <div className="map-status">{tr('home.drawingTheWorld')}</div>
+        <div className="map-status" role="status">
+          {tr('home.drawingTheWorld')}
+        </div>
       ) : null}
       {hint && (
         <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>
