@@ -8,6 +8,7 @@
 
 - [x] **1. Atlas i demo** — otworzyć demo lub rozpocząć pracę z pustym atlasem.
   - [x] **1.1. Topografia atlasu** — pokazać szczegółową rzeźbę terenu, granice i wody od z4 oraz poziomice od z8. [Porównania siedmiu regionów](docs/screenshots/topography/README.md).
+- [x] **1.2. Ekran ładowania** — Living Cartography w trybie dziennym i nocnym, z porównaniem [trzech animacji](docs/screenshots/loading/comparison.jpg) pod adresem `/design-lab/loading`.
 - [x] **2. Konta i zapis** — korzystać z prywatnego konta i trwale zapisywać dane dziennika.
   - [x] **2.1. Wiadomości i aktywacja jednym kliknięciem** — potwierdzić adres e-mail i odzyskać dostęp do konta.
   - [x] **2.2. Rejestracja i logowanie** — ułatwić założenie konta z zaproszenia i powrót do własnego atlasu.
