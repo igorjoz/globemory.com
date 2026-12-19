@@ -138,6 +138,7 @@
   "common.onMap": "on map",
   "common.photoAlbum": "Photo album",
   "common.noPhotosMatchTheseFilters": "No photos match these filters.",
+  "common.checkingSession": "Checking session…",
   "common.openingTheAtlas": "Opening the atlas…",
   "common.loadError": "We couldn't open your journal.",
   "common.backHome": "Back home",

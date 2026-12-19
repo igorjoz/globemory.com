@@ -2,6 +2,12 @@
 
 The lab leads with a photograph from Varenna for Signature Atlas. Below it, four illustrated covers introduce the earlier directions. The [screenshots](docs/screenshots) show the actual interactive maps. A heart records one preferred direction, and Compare designs summarizes the intended use of each.
 
+## Opening the atlas
+
+Living Cartography uses the same SVG compass, paper and contours in the initial HTML and the [Design Lab comparison](docs/screenshots/loading/comparison.jpg). The [desktop opening](docs/screenshots/loading/desktop.jpg) and [night opening on mobile](docs/screenshots/loading/night.jpg) remain visible only while the page is pending. The 180 ms fade allows immediate interaction. Reduced motion shows the complete mark without a transition.
+
+Session and journal requests inside the atlas use a compact status so the globe stays available. Map rendering keeps its own local fallback. Only `/design-lab/loading` simulates delays. Select Continuous to inspect [all three phone previews](docs/screenshots/loading/phones.jpg), or choose a duration and replay to see the transition to a static atlas.
+
 ## Signature Atlas
 
 The globe fills the left side of the spread. Warm paper, green ink and a single tilted print carry the journal on the right. Caveat marks the handwritten place caption. The trip title and story use Fraunces and Inter. The large print expands into the photograph before the narrative appears. The camera stays in place under the story.

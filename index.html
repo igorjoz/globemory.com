@@ -8,9 +8,92 @@
       content="Mark the countries you've visited and relive your journeys on a personal, interactive globe."
     />
     <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/styles/opening.css" />
   </head>
   <body style="margin: 0">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <path
+          id="atlas-ridge"
+          d="M-50 355C27 308 103 361 144 284S76 141 193 142 246 65 323 70 440 48 467-36"
+        />
+        <g id="atlas-ridges">
+          <use href="#atlas-ridge" x="0" y="0" />
+          <use href="#atlas-ridge" x="-13" y="-10" />
+          <use href="#atlas-ridge" x="-26" y="-20" />
+          <use href="#atlas-ridge" x="-39" y="-30" />
+          <use href="#atlas-ridge" x="-52" y="-40" />
+          <use href="#atlas-ridge" x="-65" y="-50" />
+          <use href="#atlas-ridge" x="-78" y="-60" />
+          <use href="#atlas-ridge" x="-91" y="-70" />
+          <use href="#atlas-ridge" x="-104" y="-80" />
+          <use href="#atlas-ridge" x="-117" y="-90" />
+          <use href="#atlas-ridge" x="-130" y="-100" />
+          <use href="#atlas-ridge" x="-143" y="-110" />
+          <use href="#atlas-ridge" x="-156" y="-120" />
+          <use href="#atlas-ridge" x="-169" y="-130" />
+          <use href="#atlas-ridge" x="-182" y="-140" />
+          <use href="#atlas-ridge" x="-195" y="-150" />
+          <use href="#atlas-ridge" x="-208" y="-160" />
+          <use href="#atlas-ridge" x="-221" y="-170" />
+          <use href="#atlas-ridge" x="-234" y="-180" />
+          <use href="#atlas-ridge" x="-247" y="-190" />
+        </g>
+      </defs>
+    </svg>
     <div id="root"></div>
+    <div id="opening" class="atlas-loader living">
+      <div class="atlas-art" aria-hidden="true">
+        <svg class="atlas-lines" viewBox="0 0 480 380" fill="none" stroke="currentColor">
+          <use href="#atlas-ridges" />
+        </svg>
+        <div class="atlas-face">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.45">
+            <circle cx="50" cy="50" r="48" stroke-dasharray="1 5.283" opacity=".55" />
+            <circle class="atlas-ring" cx="50" cy="50" r="40" pathLength="1" />
+            <g class="atlas-grid">
+              <ellipse cx="50" cy="50" rx="19" ry="40" pathLength="1" />
+              <path d="M10 50H90M18 26Q50 42 82 26M18 74Q50 58 82 74" pathLength="1" />
+            </g>
+            <g class="atlas-needle">
+              <path
+                d="M88 8 61 59 12 92 39 41Z"
+                fill="var(--atlas-accent)"
+                stroke="var(--atlas-paper)"
+                stroke-width="2"
+              />
+              <path d="M79 18 50 50 43 43Z" fill="var(--atlas-paper)" stroke="none" />
+              <circle cx="50" cy="50" r="2" fill="var(--atlas-paper)" stroke="none" />
+            </g>
+          </svg>
+          <div>Globemory</div>
+        </div>
+        <svg class="atlas-lines" viewBox="0 0 480 380" fill="none" stroke="currentColor">
+          <use href="#atlas-ridges" />
+        </svg>
+      </div>
+
+      <span role="status" class="atlas-caption">Opening the atlas…</span>
+    </div>
+    <script>
+      // Match the saved theme before the first paint, even on a slow connection.
+      {
+        const opening = document.getElementById('opening')
+        let language = 'auto'
+        try {
+          const lighting = localStorage.getItem('signature-lighting')
+          opening.classList.toggle(
+            'dusk',
+            lighting === 'Blue hour' ||
+              (lighting === 'Automatic' && matchMedia('(prefers-color-scheme: dark)').matches),
+          )
+          language = localStorage.getItem('globemory-language') || 'auto'
+        } catch {}
+        if (language === 'pl' || (language === 'auto' && navigator.language.startsWith('pl'))) {
+          opening.querySelector('span').textContent = 'Otwieramy atlas…'
+        }
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -30,10 +30,14 @@ export function useAtlasSettings() {
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [])
+  const dark = lighting === 'Blue hour' || (lighting === 'Automatic' && systemDark)
+  useEffect(() => {
+    document.getElementById('opening')?.classList.toggle('dusk', dark)
+  }, [dark])
   return {
     lighting,
     markers,
-    dark: lighting === 'Blue hour' || (lighting === 'Automatic' && systemDark),
+    dark,
     changeLighting(value: Lighting) {
       setLighting(value)
       save('signature-lighting', value)

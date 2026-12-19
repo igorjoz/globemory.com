@@ -1,13 +1,17 @@
 import { tr } from '../i18n'
+import { AtlasLoader } from './AtlasLoader'
 import { Link } from 'react-router-dom'
 
-export function JournalStatus({ retry }: { retry?: () => void }) {
-  if (!retry)
-    return (
-      <div className="loading" role="status">
-        {tr('common.openingTheAtlas')}
-      </div>
-    )
+export function JournalStatus({
+  retry,
+  panel = false,
+  message,
+}: {
+  retry?: () => void
+  panel?: boolean
+  message?: string
+}) {
+  if (!retry) return <AtlasLoader size={panel ? 'panel' : 'page'} message={message} />
   return (
     <div className="loading">
       <div className="journal-error">
