@@ -338,3 +338,17 @@
     font-size: clamp(30px, 3vw, 48px);
   }
 }
+.loading-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font: 24px var(--serif);
+}
+.loading-link:hover {
+  background: #fffefa;
+}

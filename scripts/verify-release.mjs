@@ -14,6 +14,7 @@ const routes = [
   'reset-password',
   'demo',
   'design-lab',
+  'design-lab/loading',
   'modern-atlas',
   'cinematic-earth',
   'expedition-journal',
