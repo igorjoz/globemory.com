@@ -30,7 +30,7 @@ def normalize(value):
 
 regions = {r[0]: r[1] for r in rows("admin1CodesASCII.txt")}
 countries = {r[0]: r[1] for r in rows("countryInfo.txt")}
-countries.update(AX="ALD", BQ="NLD", CC="AUS", CX="AUS", EH="SAH", GF="FRA",
+countries.update(AX="FIN", BQ="NLD", CC="AUS", CX="AUS", EH="SAH", GF="FRA",
                  GI="GBR", GP="FRA", XK="KOS", MQ="FRA", PS="PSX", RE="FRA",
                  SS="SDS", SJ="NOR", TK="NZL", YT="FRA")
 codes = {f["properties"]["code"] for f in json.loads(Path("public/geo/countries.json").read_text())["features"]}

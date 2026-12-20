@@ -2,7 +2,7 @@ import { tr, countryName, quantity, type Message } from '../i18n'
 import { useState } from 'react'
 import { ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
 import type { Country } from '../domain/model'
-import type { CountryPlan } from '../domain/journal'
+import { planNoteLimit, type CountryPlan } from '../domain/journal'
 import { findCountries } from '../domain/countries'
 import { ApiError, userJournal } from '../data/userJournal'
 import { Dialog } from './Dialog'
@@ -67,7 +67,7 @@ function EditPlan({
         <label>
           {tr('plans.tripIdeas')}{' '}
           <textarea
-            maxLength={5000}
+            maxLength={planNoteLimit}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={tr('plans.whatWouldYouLikeToSee')}
