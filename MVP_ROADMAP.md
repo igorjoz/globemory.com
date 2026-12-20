@@ -75,7 +75,7 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 ## Etap 3. Szybkie zaznaczanie odwiedzonych krajów
 
-[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 240 krajów i terytoriów. W etapie 4 podgląd „Dodaj podróż” zastępuje edytor.
+[Edytor na telefonie](docs/screenshots/mark-countries/390x844.jpg) i [wypełniony atlas na komputerze](docs/screenshots/my-travels/1440x900.jpg) korzystają z tego samego katalogu 239 krajów i terytoriów. [Zasady podziału](DESIGN_DECISIONS.md#countries-and-territories) wyjaśniają, dlaczego Wyspy Alandzkie należą do Finlandii, a Grenlandia i Hongkong są osobno. W etapie 4 podgląd „Dodaj podróż” zastępuje edytor.
 
 - [x] Udostępnić tryb „Mark countries” z wyszukiwaniem po nazwie i kodzie, wyborem na globusie i automatycznym zapisem.
 - [x] Pozwolić dodać, poprawić i usunąć wiele lat wizyt. Usunięcie ostatniego roku pozostawia kraj oznaczony. Cofnięcie ręcznego oznaczenia zachowuje podróże.
@@ -183,7 +183,7 @@ Przed zamkniętą betą wyraźnie rozdzielić pierwszą wizytę i powrót do atl
 
 Zakładkę „Statystyki” można otworzyć z nawigacji lub liczników w prywatnym atlasie. Zobacz [widok na komputerze](docs/screenshots/statistics/1440x900.jpg), [na telefonie](docs/screenshots/statistics/390x844.jpg) i [na małym ekranie](docs/screenshots/statistics/320x568.jpg). Pierwsze wyniki są dostępne po ręcznym zaznaczeniu krajów.
 
-- [x] **Dwie miary odkrywania świata.** Pokazać liczbę i procent odwiedzonych krajów i terytoriów z katalogu (obecnie 240), liczbę pozostałych oraz łączną powierzchnię lądową odwiedzonych krajów w km² i jej udział w lądach atlasu. Wyjaśnić przy wyniku, że liczymy całe terytorium każdego odwiedzonego kraju.
+- [x] **Dwie miary odkrywania świata.** Pokazać liczbę i procent odwiedzonych krajów i terytoriów z katalogu (obecnie 239), liczbę pozostałych oraz łączną powierzchnię lądową odwiedzonych krajów w km² i jej udział w lądach atlasu. Wyjaśnić przy wyniku, że liczymy całe terytorium każdego odwiedzonego kraju.
 - [x] **Tempo zwiedzania.** Na wykresie słupkowym podzielić kraje odwiedzone w danym roku na pierwsze odnotowane wizyty i powroty. Na wykresie liniowym pokazać, ile różnych krajów znalazło się w atlasie do końca kolejnych lat. Po wyborze roku pokazać pasujące kraje na liście i globusie.
 - [x] **Kontynenty.** Pokazać liczbę odwiedzonych kontynentów oraz postęp na każdym z nich jako ułamek i procent krajów z katalogu. Po wyborze kontynentu obrócić globus i pokazać kraje odwiedzone, pozostałe oraz te z listy marzeń.
 - [x] **Rekordy.** Wyróżnić rok z największą liczbą odwiedzonych krajów oraz rok z największą liczbą nowych krajów. Pokazać największy i najmniejszy odwiedzony kraj, kraj z wizytami w największej liczbie różnych lat oraz kraj z największą liczbą zapisanych miejsc.

@@ -1,3 +1,4 @@
+import { countriesUrl, coastsUrl } from './boundaryUrls'
 import type { Map as WorldMap, GeoJSONSource } from 'maplibre-gl'
 import { capabilities } from '../domain/signature'
 import { showTerrain, terrainForStops } from './terrain'
@@ -94,13 +95,8 @@ export function cartography(map: WorldMap, scene: Scene) {
   approach()
   const coast = map.getSource<GeoJSONSource>('countries')!
   const refine = () => {
-    if (
-      !enabled &&
-      modern &&
-      map.getZoom() >= 4.5 &&
-      coast.serialize().data === '/geo/countries.json'
-    )
-      coast.setData('/geo/coasts.json')
+    if (!enabled && modern && map.getZoom() >= 4.5 && coast.serialize().data === countriesUrl)
+      coast.setData(coastsUrl)
   }
   refine()
   map.on('zoomend', refine)
