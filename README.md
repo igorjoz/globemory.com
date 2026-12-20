@@ -36,6 +36,7 @@ Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Regis
 | [My atlas](http://127.0.0.1:5173/atlas) | [Preview](docs/screenshots/atlas/1440x900.jpg) | [Preview](docs/screenshots/atlas/390x844.jpg) |
 | Mark countries | [Preview](docs/screenshots/mark-countries/1440x900.jpg) | [Preview](docs/screenshots/mark-countries/390x844.jpg) |
 | Your travels | [Preview](docs/screenshots/my-travels/1440x900.jpg) | [Preview](docs/screenshots/my-travels/390x844.jpg) |
+| [Page not found](http://127.0.0.1:5173/no-such-place) | [Preview](docs/screenshots/not-found/1440x900.jpg) | [Preview](docs/screenshots/not-found/390x844.jpg) |
 
 ## Record visits
 
@@ -113,6 +114,7 @@ The processed assets are already included. The optional commands below are for c
 - [Compare the close-up map in seven regions](docs/screenshots/topography/README.md). Topography loads from zoom 4 on the globe, personal atlas, demo, Modern and Signature views. Set `VITE_TOPOGRAPHY=false` before building to restore the previous map. The default build uses the API to fetch uncached heights.
 - The versioned vector archive is checked in. To rebuild it from the repository root, run `npm ci`, install `pmtiles==3.8.2` and `shapely==2.2.0` in a Python virtual environment and run `python scripts/build-topography.py`. The first run downloads Natural Earth v5.1.2 to `.cache/terrain/data`. Run `npm test` to validate the generated archive. Increment the archive version in the builder, client and tests when publishing changed data.
 - Run `node scripts/build-routes.mjs` to fetch missing Mapzen elevation tiles, shade them locally and write the 18 route sheets with their coordinate index. The default cache is `.cache/terrain`. Review the attribution when adding new regions.
+- Run `python scripts/build-island.py` in the same environment to redraw the island on the 404 page. Only `shapely` is required.
 - Run `npm run format`, `npm test` and `npm run build` after regenerating the assets.
 
 ## Implementation

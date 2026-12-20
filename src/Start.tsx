@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BookOpen, Compass, Moon, Sun } from 'lucide-react'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
+import { DiscoveryStamp, Uncharted } from './components/Uncharted'
 import { AccountForm, AccountMenu, SessionGate, type AccountScreen } from './Account'
 import { userJournal, type Viewer } from './data/userJournal'
 import type { AtlasMap } from './components/PersonalAtlas'
@@ -122,28 +123,42 @@ function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) =>
 
 export default function Start({
   atlas = false,
+  lost = false,
   screen,
 }: {
   atlas?: boolean
+  lost?: boolean
   screen?: AccountScreen
 }) {
   const [map, setMap] = useState<AtlasMap>()
   const [panel, setPanel] = useState(false)
+  const [visits, setVisits] = useState(0)
+  const discover = () => setVisits((count) => count + 1)
   const { dark, changeLighting } = useAtlasSettings()
   // Keep the globe mounted across home/atlas navigation, but close the previous view's dialog.
-  useEffect(() => setPanel(false), [atlas, screen])
+  useEffect(() => {
+    setPanel(false)
+    setVisits(0)
+  }, [atlas, screen, lost])
   return (
     <main
       className={
         'start-page signature-atlas photo-atlas atlas-v2' +
         (screen ? ' account-page' : '') +
+        (lost ? ' lost' : '') +
         (atlas && map?.mobile ? ' mobile-journal' : '') +
         (dark ? ' night' : '')
       }
     >
       {!screen && (
         <title>
-          {atlas ? tr('home.myAtlasGlobemory') : tr('home.globemoryYourPersonalTravelAtlas')}
+          {tr(
+            lost
+              ? 'lost.title'
+              : atlas
+                ? 'home.myAtlasGlobemory'
+                : 'home.globemoryYourPersonalTravelAtlas',
+          )}
         </title>
       )}
       <header className="start-header">
@@ -159,14 +174,16 @@ export default function Start({
           </Link>
         ) : (
           <>
-            <button
-              className="start-guide"
-              aria-label={tr('home.howItWorks')}
-              onClick={() => setPanel(true)}
-              aria-haspopup="dialog"
-            >
-              <BookOpen size={18} /> {tr('home.howItWorks')}
-            </button>
+            {!lost && (
+              <button
+                className="start-guide"
+                aria-label={tr('home.howItWorks')}
+                onClick={() => setPanel(true)}
+                aria-haspopup="dialog"
+              >
+                <BookOpen size={18} /> {tr('home.howItWorks')}
+              </button>
+            )}
             <Link to="/login">{tr('home.signIn')}</Link>
           </>
         )}
@@ -188,11 +205,18 @@ export default function Start({
               </div>
             }
           >
-            <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
+            <StartGlobe
+              dark={dark}
+              island={lost ? { visits, discover } : undefined}
+              {...(atlas ? map : undefined)}
+            />
           </Suspense>
+          {lost && <DiscoveryStamp visits={visits} />}
         </section>
         <section className="start-copy">
-          {atlas ? (
+          {lost ? (
+            <Uncharted discover={discover} />
+          ) : atlas ? (
             <SessionGate atlas>
               {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} onMap={setMap} />}
             </SessionGate>

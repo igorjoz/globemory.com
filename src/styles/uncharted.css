@@ -1,0 +1,170 @@
+.start-page.lost .start-copy {
+  min-width: 0;
+  max-width: 100%;
+}
+.start-copy .lost-position {
+  white-space: nowrap;
+  opacity: 0.75;
+  margin-left: 1em;
+}
+.start-page.lost .start-copy h1 {
+  font-size: clamp(42px, 4.7vw, 88px);
+}
+.lost-path {
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 34em);
+  margin-top: 18px;
+  padding: 6px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13px/1.5 var(--mono);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}
+.lost-discover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lost-discover:hover {
+  color: var(--accent);
+}
+.world.over-island .maplibregl-canvas {
+  cursor: pointer !important;
+}
+.discovery {
+  position: absolute;
+  z-index: 2;
+  top: 5%;
+  right: 4%;
+  pointer-events: none;
+}
+.discovery-stamp {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: clamp(112px, 24cqmin, 168px);
+  aspect-ratio: 1;
+  font-size: clamp(8px, 1.7cqmin, 11px);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border: 2px solid;
+  outline: 1px solid;
+  outline-offset: -7px;
+  border-radius: 50%;
+  rotate: -13deg;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  animation: stamp-down 0.42s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+.discovery-stamp strong {
+  font: 560 2em/1.2 var(--serif);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.discovery-stamp span {
+  font-size: 1.25em;
+}
+.discovery-stamp small {
+  font-size: 0.85em;
+}
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+.island-sketch {
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  cursor: pointer;
+  fill: none;
+  stroke-width: 1;
+  color: #76614a;
+}
+.sketch-sea {
+  fill: #bcd4d8;
+}
+.sketch-grid {
+  stroke: #768c86;
+  opacity: 0.35;
+}
+.sketch-shelf {
+  fill: #f4f6ea;
+  opacity: 0.3;
+}
+.sketch-depth {
+  stroke: currentColor;
+  opacity: 0.4;
+}
+.sketch-land {
+  fill: #eee5cb;
+}
+.sketch-contour {
+  stroke: currentColor;
+  opacity: 0.7;
+}
+.sketch-coast {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+.night .island-sketch {
+  color: #d8ceb1;
+}
+.night .sketch-sea {
+  fill: #193748;
+}
+.night .sketch-shelf {
+  fill: #5e93a0;
+}
+.night .sketch-land {
+  fill: #48686a;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 540px) {
+  .start-page.lost .start-copy h1 {
+    font-size: clamp(32px, 9.4vw, 62px);
+  }
+  .discovery {
+    top: 0;
+    right: 2%;
+  }
+  .lost-path {
+    margin: 12px auto 0;
+  }
+  .lost-discover {
+    margin-top: 4px;
+  }
+  .start-page.lost .start-actions {
+    margin-top: 14px;
+  }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .start-page.lost .start-map {
+    height: 26svh;
+    min-height: 130px;
+  }
+  .start-page.lost .start-copy h1 {
+    font-size: 28px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .start-page.lost .start-copy h1 {
+    font-size: 4vw;
+  }
+  .lost-path {
+    margin-top: 8px;
+    padding-block: 2px;
+  }
+  .lost-discover {
+    margin-top: 0;
+  }
+}

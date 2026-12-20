@@ -8,6 +8,10 @@ Living Cartography uses the same SVG compass, paper and contours in the initial 
 
 Session and journal requests inside the atlas use a compact status so the globe stays available. Map rendering keeps its own local fallback. Only `/design-lab/loading` simulates delays. Select Continuous to inspect [all three phone previews](docs/screenshots/loading/phones.jpg), or choose a duration and replay to see the transition to a static atlas.
 
+## Page not found
+
+An unknown address leads to [terra incognita](docs/screenshots/not-found/1440x900.jpg). The globe flies to 40.4° S, 40.4° W in the empty South Atlantic, where an island shaped like 404 is drawn coast first, then land and contours. The way home and the demo stay the main actions. Discovering the island is optional. A click on the map or the text button moves closer and stamps today's date. Nothing is stored. The [night view](docs/screenshots/not-found/1440x900-night.jpg) uses the blue hour palette. Reduced motion shows the finished island at once.
+
 ## Countries and territories
 
 *Decided on 20 December 2026.* The atlas counts 239 countries and territories. Natural Earth supplies the starting list, but its division of the world is a cartographic choice, so the project decides disputed or surprising cases itself. An entry stays separate when travelers usually treat it as a destination of its own and its status sets it apart from the parent state. Autonomy or a separate ISO code alone is not enough. The [official Polish list of countries and dependent territories](https://www.gov.pl/web/ksng/Urzedowy-wykaz-nazw-panstw-i-terytoriow-niesamodzielnych) (8th edition, 2025) is the first reference, not a strict rule.

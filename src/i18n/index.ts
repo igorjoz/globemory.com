@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import en from './en.json'
 import pl from './pl.json'
 import names from './countries.json'
-import type { Country } from '../domain/model'
+import { themes, type Country } from '../domain/model'
 
 export type Language = 'en' | 'pl'
 export type Preference = Language | 'auto'
@@ -28,17 +28,8 @@ export function readPreference() {
   }
 }
 export const browserLanguage = () => detect(navigator.languages ?? [], navigator.language)
-const isPrototype = (path: string) =>
-  ![
-    '/',
-    '/demo',
-    '/atlas',
-    '/register',
-    '/login',
-    '/verify-email',
-    '/forgot-password',
-    '/reset-password',
-  ].includes(path.toLowerCase().replace(/\/+$/, '') || '/')
+const prototypes = ['/design-lab', '/design-lab/loading', ...themes.map((theme) => '/' + theme)]
+const isPrototype = (path: string) => prototypes.includes(path.toLowerCase().replace(/\/+$/, ''))
 export function resolve(path: string, choice: Preference, automatic: Language): Language {
   return isPrototype(path) ? 'en' : choice === 'auto' ? automatic : choice
 }
