@@ -13,7 +13,7 @@ from atlas_geometry import cache, catalog, load
 for name in ['ocean', 'lakes', 'lakes_europe', 'lakes_north_america', 'lakes_australia', 'rivers_lake_centerlines', 'rivers_europe', 'rivers_north_america', 'rivers_australia']:
     load(name)
 
-dest = Path('public/geo/topography-v1.pmtiles')
+dest = Path('public/geo/topography-v2.pmtiles')
 temp = cache / dest.name
 with write(temp) as archive, subprocess.Popen(
     ['node', 'scripts/vector-tiles.mjs'], stdout=subprocess.PIPE, text=True

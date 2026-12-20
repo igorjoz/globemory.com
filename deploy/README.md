@@ -85,7 +85,7 @@ Deploy the API and its writable `terrain` volume before the new frontend. No dat
 
 Verify that `GET /api/v1/terrain/8/143/88.png` returns a 256 px PNG with 30-day public caching. The public route accepts XYZ levels 4–11, limits requests to 600 per minute per IP, runs up to 12 concurrent downloads and coalesces identical requests. Secure deployments log minute totals under `Terrain cache`. Monitor failed requests, average duration (elapsedMs / requests), hits and cacheBytes. No user credentials go upstream.
 
-Keep HTTP byte ranges enabled for `/geo/topography-v1.pmtiles`. A request with `Range: bytes=0-16383` should return 206 and exactly 16384 bytes. Check the Tatras and Como on a phone and desktop, including a marked country, dark mode and a saved journey. Target 30 FPS on mobile and 50 FPS on desktop while panning. For rollback rebuild with `VITE_TOPOGRAPHY=false` or switch the frontend symlink back.
+Keep HTTP byte ranges enabled for `/geo/topography-v2.pmtiles`. A request with `Range: bytes=0-16383` should return 206 and exactly 16384 bytes. Check the Tatras and Como on a phone and desktop, including a marked country, dark mode and a saved journey. Target 30 FPS on mobile and 50 FPS on desktop while panning. For rollback rebuild with `VITE_TOPOGRAPHY=false` or switch the frontend symlink back.
 
 ## Private journey photos
 
@@ -135,3 +135,19 @@ curl -fsS https://globemory.com/api/v1/map/config
 Reload the atlas to pick up the flags. Disabling street tiles also removes the API tile route. This release needs no schema migration. For a full rollback restore the previous RELEASE and static symlink recorded in /var/www/globemory/previous-mobile-20261219-54a and recreate the API as above.
 
 The server fetches OpenFreeMap vector tiles at zoom levels 6–14. The provider sees the requested area and server IP. Client cookies and IP headers stay at Globemory. The API caches eligible tiles under /app/terrain/streets for up to 24 hours with a 2 GiB budget. Test the proxy with `curl -fsS -o /dev/null https://globemory.com/api/v1/map/tiles/11/1130/654.pbf`. On upstream errors the local base map remains available.
+
+## Åland as part of Finland
+
+Migration `0008_aland_to_finland` moves visits, plans, journey stops and catalog places from `ALD` to `FIN` and removes `ALD` from the catalog. It merges visit years, joins both plan notes and keeps a merged plan active if either plan was active. Journeys with a stop in Åland get a new version, so a tab opened earlier must reload before saving. The change cannot be reversed from the data alone. Back up the database and validate the archive with `pg_restore --list` first.
+
+Follow the release procedure above and switch the frontend right after the migration. Until then the previous frontend still offers Åland, and marking it returns 400. Copy `geo/topography-v1.pmtiles` from the previous release into the new one for a day so open tabs keep their detailed map. The globe and coordinate picker request versioned country and coast URLs to bypass the previous one-hour cache. Bump the version in `src/globe/boundaryUrls.ts` when changing the territory grouping again. Plan notes now allow 12,000 characters, including room to edit two merged 5,000-character notes.
+
+No place import is required. Before any later import run `npm run places:prepare` again. An import file prepared before this release still contains `ALD`, so the database rejects it and keeps the current catalog.
+
+```sql
+SELECT count(*) FROM countries; -- 239
+SELECT count(*) FROM countries WHERE code = 'ALD'; -- 0
+SELECT name, country_code FROM places WHERE id = 3041732; -- Mariehamn, FIN
+```
+
+For rollback restore the previous frontend and API image, but do not run the previous image's `migrate` command. It would add `ALD` back to the catalog. To restore separate Åland visits use the backup.

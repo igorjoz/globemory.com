@@ -124,7 +124,10 @@ describe('two private journals', () => {
     const catalog = '/api/v1/countries'
     expect((await request('', catalog)).statusCode).toBe(401)
     const rows = (await request(a, catalog)).json()
-    expect(rows).toHaveLength(240)
+    expect(rows).toHaveLength(239)
+    const codes = rows.map((row: { code: string }) => row.code)
+    expect(codes).toEqual(expect.arrayContaining(['FIN', 'FRO', 'GRL', 'HKG', 'MAC']))
+    expect(codes).not.toContain('ALD')
     expect(rows).toContainEqual({ code: 'POL', name: 'Poland', continent: 'Europe' })
     const url = marks + '/POL'
     const change = (cookie: string, version: string, years?: number[]) =>
@@ -273,6 +276,23 @@ describe('two private journals', () => {
     ).toBe(204)
     expect((await request(a, marks)).json()).toHaveLength(1)
   })
+  it('allows editing a pair of merged maximum-length legacy plan notes', async () => {
+    const url = '/api/v1/country-plans/FIN'
+    const note = 'a'.repeat(5000) + '\n\n' + 'b'.repeat(5000)
+    const saved = (await request(a, url, 'PUT', { note })).json()
+    expect(saved.note).toBe(note)
+    const edited = note + '!'
+    const updated = (
+      await request(a, url, 'PUT', { note: edited }, undefined, saved.version)
+    ).json()
+    expect(updated.note).toBe(edited)
+    const tooLong = { note: 'x'.repeat(12_001) }
+    expect((await request(a, url, 'PUT', tooLong, undefined, updated.version)).statusCode).toBe(400)
+    expect(
+      (await request(a, url, 'DELETE', undefined, undefined, updated.version)).statusCode,
+    ).toBe(204)
+  })
+
   it('searches places, retries creates safely and completes plans atomically', async () => {
     const plans = '/api/v1/country-plans'
     const plan = plans + '/ITA'

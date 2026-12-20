@@ -2,7 +2,7 @@ import type { Country } from '../domain/model'
 import { tr, language, countryName, quantity } from '../i18n'
 import { streets, type StreetMode } from './streets'
 import { journeyFrame } from '../domain/journeys'
-import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -11,6 +11,7 @@ import { paintMarks, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
 import { islandBounds, islandCenter, mountIsland } from './island'
+import { placeHint } from './hint'
 import { capabilities } from '../domain/signature'
 import { routeCamera } from '../domain/camera'
 import type { Camera, Coordinates, Photo, Trip, PrototypeTheme } from '../domain/model'
@@ -107,6 +108,7 @@ export function World({
   const [map, setMap] = useState<WorldMap>()
   const [error, setError] = useState(false)
   const [hint, setHint] = useState<Hint>()
+  const label = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
@@ -415,14 +417,13 @@ export function World({
         visited || photo || point?.properties.journey || callbacks.current.mark
           ? 'pointer'
           : 'zoom-in'
-      const { clientWidth: w, clientHeight: h } = map.getContainer()
       setHint({
         name:
           photo?.place.name ??
           point?.properties.name ??
           countryName(country?.properties as Country | undefined),
-        x: Math.max(6, Math.min(w - 265, x + 280 > w ? x - 265 : x + 15)),
-        y: Math.max(5, Math.min(y + 12, h - (photo ? 305 : 56))),
+        x,
+        y,
         photo,
         trip,
       })
@@ -440,6 +441,19 @@ export function World({
       map.off('click', click)
     }
   }, [map, scene, reduced, language()])
+  useLayoutEffect(() => {
+    const el = label.current
+    if (!el || !hint || !map) return
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    // Measured before paint, since names and photo cards differ widely in size.
+    const { x, y } = placeHint(
+      hint,
+      { width: el.offsetWidth, height: el.offsetHeight },
+      { width, height },
+    )
+    el.style.left = x + 'px'
+    el.style.top = y + 'px'
+  }, [map, hint])
   useImperativeHandle(
     ref,
     () => ({
@@ -522,19 +536,22 @@ export function World({
     [map, flat, reduced],
   )
   return (
-    <div className="earth">
-      <div className="world" ref={node} />
-      <div className="sphere" />
-      <div className="annotations" ref={annotations} />
-      {error ? (
-        <div className="map-status">{tr('atlas.unavailable')}</div>
-      ) : !map ? (
-        <div className="map-status" role="status">
-          {tr('home.drawingTheWorld')}
-        </div>
-      ) : null}
+    <>
+      <div className="earth">
+        <div className="world" ref={node} />
+        <div className="sphere" />
+        <div className="annotations" ref={annotations} />
+        {error ? (
+          <div className="map-status">{tr('atlas.unavailable')}</div>
+        ) : !map ? (
+          <div className="map-status" role="status">
+            {tr('home.drawingTheWorld')}
+          </div>
+        ) : null}
+      </div>
+      {/* Outside .earth, whose oval mask on the start page would cut the label off. */}
       {hint && (
-        <aside key={hint.name} className="hint" style={{ left: hint.x, top: hint.y }}>
+        <aside key={hint.name} ref={label} className="hint">
           {hint.photo && <img src={photoUrl(hint.trip?.cover ?? hint.photo)} alt="" />}
           <strong>{hint.name}</strong>
           {hint.trip && (
@@ -549,6 +566,6 @@ export function World({
           )}
         </aside>
       )}
-    </div>
+    </>
   )
 }

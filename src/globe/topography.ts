@@ -22,7 +22,7 @@ addProtocol(elevation.sharedDemProtocolId, (request, controller) =>
 addProtocol(elevation.contourProtocolId, (request, controller) =>
   elevation.contourProtocolV4({ url: request.url }, controller),
 )
-const archive = new PMTiles(location.origin + '/geo/topography-v1.pmtiles')
+const archive = new PMTiles(location.origin + '/geo/topography-v2.pmtiles')
 addProtocol('atlas-vector', async ({ url }, controller) => {
   const [z, x, y] = url.slice('atlas-vector://'.length).split('/').map(Number)
   const tile = await archive.getZxy(z, x, y, controller.signal)

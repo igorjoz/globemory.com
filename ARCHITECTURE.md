@@ -51,7 +51,7 @@ The private API uses `GET /api/v1/country-marks`, `PUT` or `DELETE /api/v1/count
 
 ## Stage 3 · Countries and territories
 
-The private atlas loads the authenticated `GET /api/v1/countries` catalog alongside the journal. Both country geometries use the same 240 codes. The panel owns the active selection and passes colors and a pick handler to the existing start globe. The renderer draws a separate wash above the relief. Country selection replaces click-to-zoom only while marking. All controls remain available through the list after WebGL failure.
+The private atlas loads the authenticated `GET /api/v1/countries` catalog alongside the journal. Both country geometries use the same 239 codes. The [design decisions](DESIGN_DECISIONS.md#countries-and-territories) record which territories count separately. The panel owns the active selection and passes colors and a pick handler to the existing start globe. The renderer draws a separate wash above the relief. Country selection replaces click-to-zoom only while marking. All controls remain available through the list after WebGL failure.
 
 A mark has a country, sorted distinct `years` and a UUID `version`. New writes use `PUT /api/v1/country-marks/:code` with `{"years":[]}` or `{"years":[2019,2024]}`. Valid years are integers from 1 through the current UTC year. An empty array keeps the country visited. Creation omits the precondition. Updates and deletes send the latest quoted version in `If-Match`. A stale version or duplicate creation yields 412. A successful PUT returns the new version and ETag. DELETE returns 204. The legacy scalar `year` mirrors the latest year and is absent on undated responses. Legacy writes with `{}` or `{"year":2024}` and unversioned deletes cannot overwrite a multi-year mark.
 

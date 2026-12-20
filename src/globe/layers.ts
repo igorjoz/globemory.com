@@ -1,3 +1,4 @@
+import { countriesUrl } from './boundaryUrls'
 import { capabilities } from '../domain/signature'
 import { cartography } from './cartography'
 import type {
@@ -60,7 +61,7 @@ export function style(): StyleSpecification {
     version: 8,
     projection: { type: 'globe' },
     sources: {
-      countries: { type: 'geojson', data: '/geo/countries.json', maxzoom: 7, tolerance: 0.45 },
+      countries: { type: 'geojson', data: countriesUrl, maxzoom: 7, tolerance: 0.45 },
       detail: { type: 'geojson', data: empty },
       lights: { type: 'geojson', data: empty },
       grid: { type: 'geojson', data: grid() },
