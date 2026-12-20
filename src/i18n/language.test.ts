@@ -21,7 +21,9 @@ it('honours supported languages in order and explicit choices on product routes'
   expect(preference('it')).toBe('auto')
   expect(resolve('/atlas', 'en', 'pl')).toBe('en')
   expect(resolve('/demo', 'auto', 'pl')).toBe('pl')
-  for (const route of ['/design-lab', '/modern-atlas', '/signature-atlas'])
+  for (const route of ['/no-such-place', '/no/such/place'])
+    expect(resolve(route, 'auto', 'pl')).toBe('pl')
+  for (const route of ['/design-lab', '/design-lab/loading/', '/modern-atlas', '/signature-atlas'])
     expect(resolve(route, 'pl', 'pl')).toBe('en')
 })
 it('keeps both dictionaries and interpolation variables in sync', () => {

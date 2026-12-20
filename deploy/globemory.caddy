@@ -1,13 +1,17 @@
-globemory.com {
-	root * /var/www/globemory/current
-	encode zstd gzip
-
+(globemory_security) {
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
 		-Server
 	}
+}
+
+globemory.com {
+	root * /var/www/globemory/current
+	encode zstd gzip
+
+	import globemory_security
 
 	reverse_proxy /api/* 127.0.0.1:3100
 
@@ -20,6 +24,20 @@ globemory.com {
 	@media path /photos/* /geo/*
 	header @media Cache-Control "public, max-age=3600"
 	file_server
+
+	# Unknown addresses open the app's own 404 page. Missing files keep a plain 404.
+	handle_errors 404 {
+		import globemory_security
+		@page {
+			not path /assets/*
+			not path_regexp \.[^/]+$
+		}
+		handle @page {
+			rewrite * /index.html
+			header Cache-Control "no-cache"
+			file_server
+		}
+	}
 }
 
 www.globemory.com {

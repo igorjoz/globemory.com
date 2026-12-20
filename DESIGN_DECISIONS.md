@@ -8,6 +8,10 @@ Living Cartography uses the same SVG compass, paper and contours in the initial 
 
 Session and journal requests inside the atlas use a compact status so the globe stays available. Map rendering keeps its own local fallback. Only `/design-lab/loading` simulates delays. Select Continuous to inspect [all three phone previews](docs/screenshots/loading/phones.jpg), or choose a duration and replay to see the transition to a static atlas.
 
+## Page not found
+
+An unknown address leads to [terra incognita](docs/screenshots/not-found/1440x900.jpg). The globe flies to 40.4° S, 40.4° W in the empty South Atlantic, where an island shaped like 404 is drawn coast first, then land and contours. The way home and the demo stay the main actions. Discovering the island is optional. A click on the map or the text button moves closer and stamps today's date. Nothing is stored. The [night view](docs/screenshots/not-found/1440x900-night.jpg) uses the blue hour palette. Reduced motion shows the finished island at once.
+
 ## Signature Atlas
 
 The globe fills the left side of the spread. Warm paper, green ink and a single tilted print carry the journal on the right. Caveat marks the handwritten place caption. The trip title and story use Fraunces and Inter. The large print expands into the photograph before the narrative appears. The camera stays in place under the story.

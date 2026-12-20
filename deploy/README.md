@@ -2,6 +2,8 @@
 
 Caddy serves the SPA from `/var/www/globemory/current`. The main Caddyfile imports `/etc/caddy/globemory.caddy`. Only `/api/*` goes to Fastify on 127.0.0.1:3100. PostgreSQL uses the internal Compose network and the persistent `globemory_data` volume. The public domain hosts closed testing.
 
+Known routes are listed twice in [globemory.caddy](globemory.caddy), in `@routes` and `@entry`. Add new application routes to both and to `scripts/verify-release.mjs`. Any other address without a file extension returns the app with status 404, which shows its own page. Missing files keep an empty 404. This needs Caddy 2.8 or newer.
+
 ## Private configuration
 
 Keep both files in `/etc/globemory` with mode 0600 and access for the deploy user. Never put them in the web root, a Docker build context or Git. Use separate random values from `openssl rand -hex 32` for `POSTGRES_PASSWORD`, `RUNTIME_PASSWORD` and `BETTER_AUTH_SECRET` in `api.env`. Keep them stable between releases. Set `RELEASE` to a unique image tag per release and record the previous tag.

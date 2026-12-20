@@ -1,7 +1,7 @@
 import { polishDemo } from './data/demo.pl'
 import { language, tr, label, countryName, quantity } from './i18n'
 import { lazy, Suspense, useState, useMemo, useRef } from 'react'
-import { Navigate, useParams, Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   Search,
   ArrowLeft,
@@ -86,14 +86,17 @@ type Panel =
   | 'Search'
   | 'Atlas settings'
   | 'Place photos'
-export default function Explorer({ demo = false }: { demo?: boolean }) {
-  const { theme } = useParams()
+export default function Explorer({
+  demo = false,
+  theme = 'signature-atlas',
+}: {
+  demo?: boolean
+  theme?: PrototypeTheme
+}) {
   const { result, retry } = useJournal(demoJournal.listTrips)
-  const variant = demo ? 'signature-atlas' : themes.find((t) => t === theme)
-  if (!variant) return <Navigate to="/" replace />
   if (!result) return <JournalStatus />
   if (result.status === 'error' || !result.data.length) return <JournalStatus retry={retry} />
-  return <Experience initial={result.data} theme={variant} demo={demo} />
+  return <Experience initial={result.data} theme={theme} demo={demo} />
 }
 function Experience({
   initial,
