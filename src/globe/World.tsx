@@ -1,13 +1,13 @@
 import type { Country } from '../domain/model'
 import { tr, language, countryName, quantity } from '../i18n'
-import { streets, type StreetMode } from './streets'
+import { returnToAtlas, streets, type StreetMode } from './streets'
 import { journeyFrame } from '../domain/journeys'
 import { useEffect, useLayoutEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useReducedMotion } from 'motion/react'
-import { paintMarks, style, updateScene, type Scene } from './layers'
+import { paintMarks, pinNames, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
 import { islandBounds, islandCenter, mountIsland } from './island'
@@ -34,6 +34,7 @@ export interface Island {
 interface Props {
   island?: Island
   streetMode?: StreetMode
+  restoreMode?: (mode: StreetMode) => void
   locate?: { position: Coordinates }
   scene: Scene
   flat: boolean
@@ -91,6 +92,7 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo, uncharted = false
 export function World({
   ref,
   streetMode,
+  restoreMode,
   locate,
   countryColors,
   scene,
@@ -274,12 +276,33 @@ export function World({
     const { center, zoom } = routeCamera([...islandBounds], clientWidth, clientHeight)
     map.flyTo({ center, zoom: Math.min(3.6, zoom), duration: reduced ? 0 : 1100 })
   }, [map, visits, reduced])
-  const stopNames = JSON.stringify(scene.focused?.stops.map((s) => s.place.name) ?? [])
-  useEffect(() => {
+  const stopNames = JSON.stringify(pinNames(scene))
+  const [visibleMode, setVisibleMode] = useState(streetMode)
+  const streetLayers = useRef<ReturnType<typeof streets>>(undefined)
+  useLayoutEffect(() => {
+    if (!map || !visibleMode) return
+    const layers = streets(map, visibleMode, scene.dark, JSON.parse(stopNames))
+    streetLayers.current = layers
+    return () => {
+      layers?.dispose()
+      streetLayers.current = undefined
+    }
+  }, [map, visibleMode, scene.dark, stopNames, language()])
+  useLayoutEffect(() => {
     if (!map) return
+    const layers = streetLayers.current
+    if (streetMode === 'atlas' && layers && !reduced) {
+      return returnToAtlas(
+        map,
+        layers,
+        () => setVisibleMode('atlas'),
+        () => restoreMode?.(visibleMode ?? 'auto'),
+      )
+    }
     map.setMaxZoom(streetMode && streetMode !== 'atlas' ? 17 : 10)
-    if (streetMode) return streets(map, streetMode, scene.dark, JSON.parse(stopNames))
-  }, [map, streetMode, scene.dark, stopNames, language()])
+    if (streetMode === visibleMode) layers?.fade(false)
+    else setVisibleMode(streetMode)
+  }, [map, streetMode, visibleMode, restoreMode, reduced, scene.dark, stopNames, language()])
   useEffect(() => {
     if (!map) return
     const previous = framedTrip.current
@@ -335,8 +358,8 @@ export function World({
     const photos = new Map(
       scene.trips.flatMap((t) => t.entries.map((e) => [e.photo.id, e.photo] as const)),
     )
-    let hoverId: number | undefined
-    function hover(id: number, value: boolean) {
+    let hoverId: string | undefined
+    function hover(id: string, value: boolean) {
       map?.setFeatureState({ source: 'countries', id }, { hover: value })
       if (map?.getSource('geography'))
         map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { hover: value })
@@ -406,10 +429,10 @@ export function World({
         }
         return
       }
-      if (hoverId !== country?.id) {
+      if (hoverId !== country?.properties.code) {
         reset()
         if (country) {
-          hoverId = Number(country.id)
+          hoverId = String(country.properties.code)
           hover(hoverId, true)
         }
       }

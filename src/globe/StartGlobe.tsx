@@ -91,6 +91,7 @@ export default function StartGlobe({
     <>
       <World
         streetMode={streets ? mode : undefined}
+        restoreMode={setMode}
         locate={locate}
         countryColors={countryColors}
         mark={mark}
@@ -159,7 +160,7 @@ export default function StartGlobe({
         </>
       )}
       <a className="terrain-credit" href="/licenses/terrain.md" target="_blank" rel="noreferrer">
-        Mapzen · Natural Earth
+        Mapzen · Natural Earth · GeoNames
       </a>
       <div className="drag-note" aria-hidden="true">
         {tr('atlas.dragToExplore')}{' '}

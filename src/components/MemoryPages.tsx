@@ -75,21 +75,35 @@ export function Story({
 }: ViewerActions & { trip: UserTrip; close: () => void; open?: () => void }) {
   const [selected, select] = useState<string>()
   const date = journeyDate(trip)
+  const single =
+    trip.stops.length === 1 && trip.stops[0].photoIds.length === 1 ? trip.stops[0] : undefined
+  const cover = single?.photoIds[0] ?? trip.coverPhotoId
+  const title = journeyName(trip)
   return (
-    <Dialog title={tr('atlas.openStory')} className="memory-story" close={close}>
+    <Dialog
+      title={tr('atlas.openStory')}
+      className={single ? 'memory-story single-memory' : 'memory-story'}
+      close={close}
+    >
       <article>
         <header>
-          {trip.coverPhotoId && (
-            <button onClick={() => select(trip.coverPhotoId)}>
-              <img
-                alt={journeyName(trip)}
-                src={'/api/v1/photos/' + trip.coverPhotoId + '/display'}
-              />
+          {cover && (
+            <button onClick={() => select(cover)}>
+              <img alt={title} src={'/api/v1/photos/' + cover + '/display'} />
             </button>
           )}
           <div>
             <small>{date ? formatDate(date) : tr('memories.undated')}</small>
-            <h1>{journeyName(trip)}</h1>
+            <h1>{title}</h1>
+            {single && (
+              <>
+                <div className="memory-place">
+                  {title.trim() !== single.place.name.trim() && single.place.name + ' · '}
+                  {countryName(single.place.country)}
+                </div>
+                {single.note && <p>{single.note}</p>}
+              </>
+            )}
             {open && (
               <button className="text-action" onClick={open}>
                 {tr('atlas.viewJourney')} <ChevronRight size={17} />
@@ -97,30 +111,31 @@ export function Story({
             )}
           </div>
         </header>
-        {trip.stops.map((stop, i) => (
-          <section key={stop.id}>
-            <small>
-              {String(i + 1).padStart(2, '0')} / {countryName(stop.place.country)}
-            </small>
-            <h2>{stop.place.name}</h2>
-            {stop.note && <p>{stop.note}</p>}
-            <div>
-              {stop.photoIds.map((id, j) => (
-                <button
-                  key={id}
-                  onClick={() => select(id)}
-                  aria-label={tr('photo.openAt', { name: stop.place.name, index: j + 1 })}
-                >
-                  <img
-                    loading="lazy"
-                    alt={stop.place.name}
-                    src={'/api/v1/photos/' + id + '/thumbnail'}
-                  />
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
+        {!single &&
+          trip.stops.map((stop, i) => (
+            <section key={stop.id}>
+              <small>
+                {String(i + 1).padStart(2, '0')} / {countryName(stop.place.country)}
+              </small>
+              <h2>{stop.place.name}</h2>
+              {stop.note && <p>{stop.note}</p>}
+              <div>
+                {stop.photoIds.map((id, j) => (
+                  <button
+                    key={id}
+                    onClick={() => select(id)}
+                    aria-label={tr('photo.openAt', { name: stop.place.name, index: j + 1 })}
+                  >
+                    <img
+                      loading="lazy"
+                      alt={stop.place.name}
+                      src={'/api/v1/photos/' + id + '/thumbnail'}
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
       </article>
       {selected && (
         <PrivateViewer

@@ -2,6 +2,11 @@ import type { Map as WorldMap, LayerSpecification, ExpressionSpecification } fro
 import { language } from '../i18n'
 export type StreetMode = 'auto' | 'atlas' | 'street'
 
+function regionalLabels(map: WorldMap, end: number) {
+  map.setLayerZoomRange('cities', 5, end)
+  if (map.getLayer('towns')) map.setLayerZoomRange('towns', 7, Math.max(7, end))
+}
+
 // Keep the atlas underneath the optional street tiles, including when a tile fails.
 export function streets(map: WorldMap, mode: StreetMode, dark: boolean, stops: string[]) {
   if (mode === 'atlas') return
@@ -133,20 +138,92 @@ export function streets(map: WorldMap, mode: StreetMode, dark: boolean, stops: s
     maxzoom: 14,
   })
   for (const layer of layers) map.addLayer(layer, 'paths')
-  map.setLayerZoomRange('cities', 5, start)
+  regionalLabels(map, start)
+  let fallback = false
+  let fading = false
+  function failed(event: unknown) {
+    if (
+      !fallback &&
+      event &&
+      typeof event === 'object' &&
+      'sourceId' in event &&
+      event.sourceId === id
+    ) {
+      fallback = true
+      regionalLabels(map, 24)
+    }
+  }
+  map.on('error', failed)
   const host = map.getContainer()
   const update = () => host.toggleAttribute('data-streets', map.getZoom() >= start)
   update()
   map.on('zoom', update)
-  const retry = () => map.refreshTiles(id)
+  const retry = () => {
+    fallback = false
+    if (!fading) regionalLabels(map, start)
+    map.refreshTiles(id)
+  }
   window.addEventListener('online', retry)
-  return () => {
+  function fade(out: boolean) {
+    if (fading === out) return
+    fading = out
+    regionalLabels(map, out || fallback ? 24 : start)
+    for (const layer of layers) {
+      const key =
+        layer.type === 'symbol'
+          ? 'text-opacity'
+          : layer.type === 'fill'
+            ? 'fill-opacity'
+            : 'line-opacity'
+      map.setPaintProperty(layer.id, `${key}-transition` as const, { duration: fadeDuration })
+      map.setPaintProperty(layer.id, key, out ? 0 : layer.type === 'symbol' ? 1 : opacity)
+    }
+  }
+  function dispose() {
+    map.off('error', failed)
     map.off('zoom', update)
     window.removeEventListener('online', retry)
     host.removeAttribute('data-streets')
     if (!map.getSource(id)) return
     for (const layer of layers) if (map.getLayer(layer.id)) map.removeLayer(layer.id)
     map.removeSource(id)
-    map.setLayerZoomRange('cities', 5, 24)
+    regionalLabels(map, 24)
+  }
+  return { fade, dispose }
+}
+
+const fadeDuration = 220
+
+// Don't clamp the camera until the street view has zoomed out to the atlas limit.
+export function returnToAtlas(
+  map: WorldMap,
+  layers: NonNullable<ReturnType<typeof streets>>,
+  done: () => void,
+  interrupted: () => void,
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let moving = false
+  function finish() {
+    moving = false
+    // A drag or another camera action can end the flight early. Keep that view.
+    if (map.getZoom() > 10.001) {
+      interrupted()
+      return
+    }
+    map.setMaxZoom(10)
+    layers.fade(true)
+    timer = setTimeout(done, fadeDuration)
+  }
+  const delta = map.getZoom() - 10
+  if (delta > 0) {
+    map.stop()
+    moving = true
+    map.once('moveend', finish)
+    map.easeTo({ zoom: 10, duration: Math.min(900, Math.max(400, 320 + delta * 100)) })
+  } else finish()
+  return () => {
+    map.off('moveend', finish)
+    if (moving) map.stop()
+    clearTimeout(timer)
   }
 }

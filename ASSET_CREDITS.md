@@ -96,3 +96,7 @@ HEIC previews use [libheif-js 1.23.7](https://github.com/catdad-experiments/libh
 ## Street map
 
 Vector tiles from [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is available under the Open Database License (ODbL).
+
+### Atlas settlement labels
+
+The regional labels in `public/geo/settlements-v1.pmtiles` are derived from the [cities500 extract](https://download.geonames.org/export/dump/cities500.zip) © [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Globemory filters settlements, removes duplicates near existing Natural Earth labels, assigns zoom levels and converts coordinates to vector tiles.

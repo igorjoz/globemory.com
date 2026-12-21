@@ -852,3 +852,63 @@ test('mobile atlas keeps map and journal independent when street tiles fail', as
   expect(outside).toEqual([])
   expect(errors).toEqual([])
 })
+
+test('Atlas zooms out before hiding the street map and loads regional labels', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1100, height: 760 })
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && !msg.text().includes('Failed to load resource'))
+      errors.push(msg.text())
+  })
+  await page.route('**/map/tiles/**', (route) =>
+    route.fulfill({ status: 200, body: Buffer.alloc(0) }),
+  )
+  await page.route('**/terrain/**', (route) => route.fulfill({ status: 502, json: {} }))
+  const saved = await page.request.post('/api/v1/trips', {
+    headers: { origin },
+    data: {
+      stops: [
+        { name: 'Grudziądz', countryCode: 'POL', position: [18.75, 53.59] },
+        { name: 'Walk', countryCode: 'POL', position: [18.77, 53.59] },
+      ],
+    },
+  })
+  expect(saved.ok()).toBe(true)
+  let receivedLabels = false
+  page.on('response', (res) => {
+    if (res.url().endsWith('/geo/settlements-v1.pmtiles') && res.status() === 206)
+      receivedLabels = true
+  })
+  await page.goto('/atlas')
+  await page.locator('.country-trip button').click()
+  const globe = page.locator('.world')
+  await expect(globe).toHaveAttribute('data-streets', '')
+  await page.locator('.stop-location').first().click()
+  await expect(page.locator('.selected-stop')).toBeVisible()
+  await button(page, 'Map layers').click()
+  // The second badge moves towards the centered stop as the camera zooms out.
+  const samples = await page
+    .locator('.journey-number')
+    .nth(1)
+    .evaluateHandle((host) => {
+      const values = new Set<string>()
+      const observer = new MutationObserver(() => values.add((host as HTMLElement).style.transform))
+      observer.observe(host, { attributes: true, attributeFilter: ['style'] })
+      return { values, observer }
+    })
+  await button(page, 'Atlas').click()
+  await expect(globe).not.toHaveAttribute('data-streets', '')
+  const count = await samples.evaluate(({ values, observer }) => {
+    observer.disconnect()
+    return values.size
+  })
+  await expect.poll(() => receivedLabels).toBe(true)
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: testInfo.outputPath('grudziadz.png') })
+  expect(errors).toEqual([])
+  expect(count).toBeGreaterThan(1)
+})

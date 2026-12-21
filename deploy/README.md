@@ -151,3 +151,7 @@ SELECT name, country_code FROM places WHERE id = 3041732; -- Mariehamn, FIN
 ```
 
 For rollback restore the previous frontend and API image, but do not run the previous image's `migrate` command. It would add `ALD` back to the catalog. To restore separate Åland visits use the backup.
+
+### Regional atlas labels
+
+Serve `/geo/settlements-v1.pmtiles` with the same HTTP byte range support as the topography archive. The built file ships with the frontend. To refresh it, save the [GeoNames cities500 extract](https://download.geonames.org/export/dump/cities500.zip) as `.cache/places/cities500.zip`, install the project Node dependencies and run `python3 scripts/build-settlements.py` with Python pmtiles 3.8.2. Bump the archive version in the script and client when publishing a new dataset. Check the lower Vistula valley at zooms 7–10 in Atlas mode.
