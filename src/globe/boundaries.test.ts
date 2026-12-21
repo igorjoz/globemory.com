@@ -18,11 +18,11 @@ function inside([x, y]: Position, ring: Position[]) {
 const archive = new PMTiles(
   new FileSource(new File([readFileSync('public/geo/topography-v2.pmtiles')], 'topography')),
 )
-async function detailed(x: number, y: number, layer: string) {
+async function detailed(x: number, y: number, layer: string, source = archive) {
   const z = 7
   const col = Math.floor(((180 + x) / 360) * 2 ** z)
   const row = Math.floor(((1 - Math.asinh(Math.tan((y * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z)
-  const tile = await archive.getZxy(z, col, row)
+  const tile = await source.getZxy(z, col, row)
   const data = new VectorTile(new PbfReader(new Uint8Array(tile!.data))).layers[layer]
   return Array.from({ length: data.length }, (_, i) => data.feature(i).toGeoJSON(col, row, z))
 }
@@ -76,4 +76,16 @@ describe.each(['countries', 'coasts', 'topography'])('%s boundaries', (file) => 
     expect(matches[0].bbox![2]).toBeGreaterThanOrEqual(x)
     expect(matches[0].bbox![3]).toBeGreaterThanOrEqual(y)
   })
+})
+
+it('adds smaller towns along the lower Vistula without duplicating base labels', async () => {
+  const source = new PMTiles(
+    new FileSource(new File([readFileSync('public/geo/settlements-v1.pmtiles')], 'settlements')),
+  )
+  const points = await detailed(18.7, 53.7, 'settlements', source)
+  const levels = new Map(points.map(({ properties }) => [properties?.name, properties?.start]))
+  expect(levels.get('Kwidzyn')).toBe(7)
+  expect(levels.get('Nowe')).toBe(9)
+  expect(levels.get('Warlubie')).toBe(9)
+  expect(levels.has('Grudziądz')).toBe(false)
 })
