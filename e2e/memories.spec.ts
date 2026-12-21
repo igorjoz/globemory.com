@@ -209,3 +209,48 @@ test('Polish undated memory without photos on a narrow phone', async ({ page }) 
   await expect(page.locator('.memory-player h2')).toHaveText('Łódź')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
+
+test('one photo at one stop appears once with its note and opens the viewer', async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  const saved = await page.request.post('/api/v1/trips', {
+    headers: { origin },
+    data: {
+      startDate: '2026-12-17',
+      stops: [
+        { countryCode: 'POL', name: 'Gdańsk', position: [18.65, 54.35], note: 'Evening walk' },
+      ],
+    },
+  })
+  expect(saved.ok()).toBe(true)
+  await page.goto('/atlas')
+  await page.locator('.country-trip button').click()
+  await page.locator('.stop-photos input[type=file]').last().setInputFiles('public/photos/1.webp')
+  await expect(page.locator('.stop-photos img')).toHaveCount(1)
+  await button(page, 'Your travels').click()
+  await page.locator('.memory-daily').click()
+  const story = page.locator('.memory-story')
+  await expect(story.locator('img')).toHaveCount(1)
+  await expect(story.locator('h1')).toHaveText('Gdańsk')
+  await expect(story.locator('section')).toHaveCount(0)
+  await expect(story.locator('.memory-place')).toHaveText('Poland')
+  await expect(story.locator('p')).toHaveText('Evening walk')
+  await story.locator('img').evaluate((img: HTMLImageElement) => img.decode())
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(story.locator('.text-action')).toBeInViewport()
+    expect(await story.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    await page.screenshot({ path: testInfo.outputPath('single-' + width + '.png') })
+  }
+  await story.locator('header img').click()
+  await expect(story.locator('.viewer-stage img')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await story.locator('.text-action').click()
+  await expect(page.locator('.journey-detail h1')).toHaveText('Gdańsk')
+})
