@@ -223,3 +223,50 @@ test('failed sign-in offers registration and duplicate sign-up offers recovery',
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/atlas$/)
 })
+
+test('deleting an account requires the password, signs out and frees the address', async ({
+  page,
+}) => {
+  const address = 'deleted@example.test'
+  const secret = 'delete-me-2026'
+  const signUp = () =>
+    page.request.post('/api/auth/sign-up/email', {
+      headers,
+      data: { email: address, password: secret },
+    })
+  expect((await signUp()).status()).toBe(200)
+  await page.goto(await link(address))
+  await expect(page.getByText(/Your email is confirmed/)).toBeVisible()
+  await page.getByLabel('Email address').fill(address)
+  await page.getByLabel('Password', { exact: true }).fill(secret)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/atlas$/)
+  expect(
+    (await page.request.put('/api/v1/country-marks/ITA', { headers, data: {} })).status(),
+  ).toBe(200)
+  await page.getByRole('button', { name: 'My account' }).click()
+  await page.getByRole('button', { name: 'Delete account' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Delete your account permanently?' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await page.getByRole('button', { name: 'Delete account' }).click()
+  const confirm = page.getByLabel('Password', { exact: true })
+  await confirm.fill('wrong-password')
+  await page.getByRole('button', { name: 'Delete account and photos' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Incorrect password. Please try again.')
+  expect((await page.request.get('/api/v1/country-marks')).status()).toBe(200)
+  await confirm.fill(secret)
+  await page.getByRole('button', { name: 'Delete account and photos' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByText('Your account and all its data have been deleted.')).toBeVisible()
+  expect((await page.request.get('/api/v1/country-marks')).status()).toBe(401)
+  await page.goto('/atlas')
+  await expect(page).toHaveURL(/\/login$/)
+  await page.getByLabel('Email address').fill(address)
+  await page.getByLabel('Password', { exact: true }).fill(secret)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toContainText('Check your email and password.')
+  expect((await signUp()).status()).toBe(200)
+})

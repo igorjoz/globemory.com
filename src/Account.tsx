@@ -3,7 +3,7 @@ import { LanguagePicker } from './i18n/Language'
 import { tr, type Message } from './i18n'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, MailCheck, UserRound, Eye, EyeOff, CircleCheck } from 'lucide-react'
+import { ArrowRight, MailCheck, UserRound, Eye, EyeOff, CircleCheck, Trash2 } from 'lucide-react'
 import { api, ApiError, session, type Viewer } from './data/userJournal'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
@@ -29,10 +29,64 @@ function notify() {
   }
 }
 
+function DeleteAccount({ cancel }: { cancel: () => void }) {
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<Message | ''>('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api('auth/delete-account', {
+        password: new FormData(event.currentTarget).get('password'),
+      })
+      notify()
+      navigate('/login', { replace: true, state: { notice: 'auth.accountDeleted' } })
+    } catch (err) {
+      setBusy(false)
+      if (err instanceof ApiError && err.status === 401) {
+        notify()
+        navigate('/login', { replace: true })
+      } else if (err instanceof ApiError && err.status === 429) setError('auth.rateLimited')
+      else if (err instanceof ApiError && err.status === 400) setError('auth.incorrectPassword')
+      else setError('auth.couldntDeleteAccount')
+    }
+  }
+  return (
+    <form
+      className="account-delete"
+      onInput={clearValidation}
+      onInvalid={localizeValidation}
+      onSubmit={submit}
+    >
+      <span className="mono">{tr('auth.deleteAccount')}</span>
+      <h2>{tr('auth.deleteAccountTitle')}</h2>
+      <p>{tr('auth.deleteAccountWarning')}</p>
+      <p>
+        {tr('auth.deleteAccountFinal')} {tr('auth.confirmWithPassword')}
+      </p>
+      <PasswordField name="password" label={tr('auth.password')} login />
+      {error && <p role="alert">{tr(error)}</p>}
+      <div className="account-delete-actions">
+        <button type="submit" className="start-primary" disabled={busy}>
+          <Trash2 size={16} />
+          {busy ? tr('auth.pleaseWait') : tr('auth.deleteAccountPermanently')}
+        </button>
+        <button type="button" disabled={busy} onClick={cancel}>
+          {tr('plans.cancel')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 export function AccountMenu({ viewer, compact }: { viewer: Viewer; compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const navigate = useNavigate()
   async function logout() {
     setBusy(true)
@@ -57,19 +111,40 @@ export function AccountMenu({ viewer, compact }: { viewer: Viewer; compact?: boo
         <span>{tr('auth.account')}</span>
       </button>
       {open && (
-        <Dialog title={tr('auth.myAccount')} className="start-preview" close={() => setOpen(false)}>
-          <span className="mono">{tr('auth.myAccount')}</span>
-          <h2 className="account-email">{viewer.email}</h2>
-          {compact && (
-            <Link className="text-action" to="/demo">
-              {tr('home.exploreDemo')}
-            </Link>
+        <Dialog
+          title={tr('auth.myAccount')}
+          className="start-preview account-dialog"
+          close={() => {
+            setOpen(false)
+            setDeleting(false)
+          }}
+        >
+          {deleting ? (
+            <DeleteAccount cancel={() => setDeleting(false)} />
+          ) : (
+            <>
+              <span className="mono">{tr('auth.myAccount')}</span>
+              <h2 className="account-email">{viewer.email}</h2>
+              {compact && (
+                <Link className="text-action" to="/demo">
+                  {tr('home.exploreDemo')}
+                </Link>
+              )}
+              <LanguagePicker />
+              {failed && <p role="alert">{tr('auth.couldntSignOutPleaseTryAgain')}</p>}
+              <button type="button" disabled={busy} className="start-primary" onClick={logout}>
+                {tr('auth.signOut')}
+              </button>
+              <button
+                type="button"
+                className="account-delete-link"
+                onClick={() => setDeleting(true)}
+              >
+                <Trash2 size={15} />
+                {tr('auth.deleteAccount')}
+              </button>
+            </>
           )}
-          <LanguagePicker />
-          {failed && <p role="alert">{tr('auth.couldntSignOutPleaseTryAgain')}</p>}
-          <button type="button" disabled={busy} className="start-primary" onClick={logout}>
-            {tr('auth.signOut')}
-          </button>
         </Dialog>
       )}
     </>
