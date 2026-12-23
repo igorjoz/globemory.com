@@ -32,7 +32,7 @@ countries['ISR'] = alternate['ISR']
 countries['SYR'] = countries['SYR'].union(golan)
 for parent, parts in {
     'SOM': ['SOL'], 'CYP': ['CYN', 'CNM', 'ESB', 'WSB'], 'CUB': ['USG'],
-    'KAZ': ['KAB'], 'GBR': ['GIB'], 'USA': ['UMI'], 'AUS': ['CSI'], 'FRA': ['CLP']
+    'KAZ': ['KAB'], 'GBR': ['GIB'], 'FIN': ['ALD'], 'USA': ['UMI'], 'AUS': ['CSI'], 'FRA': ['CLP']
 }.items():
     countries[parent] = union_all([countries[c] for c in [parent, *parts]])
 

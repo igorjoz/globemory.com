@@ -1,5 +1,5 @@
 {
-  "id": "9c3ea1f3-73d3-46d1-91ac-de77caad52d3",
+  "id": "e1c7abca-e75b-4891-b0bc-030b160ae252",
   "prevId": "a5ebc344-2ec0-47b7-a4f2-f7a054a451cf",
   "version": "7",
   "dialect": "postgresql",
@@ -101,35 +101,35 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "account_user_id_user_id_fk": {
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "account_provider_id_account_id_unique": {
           "name": "account_provider_id_account_id_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "provider_id",
             "account_id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -209,28 +209,28 @@
         "visited_countries_user_id_user_id_fk": {
           "name": "visited_countries_user_id_user_id_fk",
           "tableFrom": "visited_countries",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "visited_countries_country_code_countries_code_fk": {
           "name": "visited_countries_country_code_countries_code_fk",
           "tableFrom": "visited_countries",
-          "tableTo": "countries",
           "columnsFrom": [
             "country_code"
           ],
+          "tableTo": "countries",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -382,9 +382,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "photos_status_created_at_index": {
           "name": "photos_status_created_at_index",
@@ -403,65 +403,65 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "photos_user_id_user_id_fk": {
           "name": "photos_user_id_user_id_fk",
           "tableFrom": "photos",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "photos_user_id_stop_id_trip_stops_user_id_id_fk": {
           "name": "photos_user_id_stop_id_trip_stops_user_id_id_fk",
           "tableFrom": "photos",
-          "tableTo": "trip_stops",
           "columnsFrom": [
             "user_id",
             "stop_id"
           ],
+          "tableTo": "trip_stops",
           "columnsTo": [
             "user_id",
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "photos_object_key_unique": {
           "name": "photos_object_key_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "object_key"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "photos_user_id_request_key_unique": {
           "name": "photos_user_id_request_key_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "request_key"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "photos_stop_id_digest_unique": {
           "name": "photos_stop_id_digest_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "stop_id",
             "digest"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -477,13 +477,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "aliases": {
-          "name": "aliases",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'"
         },
         "place_id": {
           "name": "place_id",
@@ -505,24 +498,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "place_names_place_id_places_id_fk": {
           "name": "place_names_place_id_places_id_fk",
           "tableFrom": "place_names",
-          "tableTo": "places",
           "columnsFrom": [
             "place_id"
           ],
+          "tableTo": "places",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -534,116 +527,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.place_sources": {
-      "name": "place_sources",
-      "schema": "",
-      "columns": {
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "place_id": {
-          "name": "place_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.place_tokens": {
-      "name": "place_tokens",
-      "schema": "",
-      "columns": {
-        "token": {
-          "name": "token",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "place_id": {
-          "name": "place_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "token_prefix": {
-          "name": "token_prefix",
-          "columns": [
-            {
-              "expression": "token",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last",
-              "opclass": "text_pattern_ops"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "place_tokens_token_place_id_pk": {
-          "name": "place_tokens_token_place_id_pk",
-          "columns": [
-            "token",
-            "place_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.place_words": {
-      "name": "place_words",
-      "schema": "",
-      "columns": {
-        "word": {
-          "name": "word",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "word_similarity": {
-          "name": "word_similarity",
-          "columns": [
-            {
-              "expression": "\"word\" gist_trgm_ops",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "gist",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -694,27 +577,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'settlement'"
-        },
-        "city": {
-          "name": "city",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "context": {
-          "name": "context",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
         }
       },
       "indexes": {
@@ -723,30 +585,30 @@
           "columns": [
             {
               "expression": "point(\"longitude\", \"latitude\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "gist",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "places_country_code_countries_code_fk": {
           "name": "places_country_code_countries_code_fk",
           "tableFrom": "places",
-          "tableTo": "countries",
           "columnsFrom": [
             "country_code"
           ],
+          "tableTo": "countries",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -797,28 +659,28 @@
         "country_plans_user_id_user_id_fk": {
           "name": "country_plans_user_id_user_id_fk",
           "tableFrom": "country_plans",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "country_plans_country_code_countries_code_fk": {
           "name": "country_plans_country_code_countries_code_fk",
           "tableFrom": "country_plans",
-          "tableTo": "countries",
           "columnsFrom": [
             "country_code"
           ],
+          "tableTo": "countries",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -902,34 +764,34 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "session_user_id_user_id_fk": {
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "token"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -958,12 +820,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
-        },
-        "place_id": {
-          "name": "place_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "geoname_id": {
           "name": "geoname_id",
@@ -1013,62 +869,62 @@
         "trip_stops_user_id_user_id_fk": {
           "name": "trip_stops_user_id_user_id_fk",
           "tableFrom": "trip_stops",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "trip_stops_country_code_countries_code_fk": {
           "name": "trip_stops_country_code_countries_code_fk",
           "tableFrom": "trip_stops",
-          "tableTo": "countries",
           "columnsFrom": [
             "country_code"
           ],
+          "tableTo": "countries",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
         },
         "trip_stops_user_id_trip_id_trips_user_id_id_fk": {
           "name": "trip_stops_user_id_trip_id_trips_user_id_id_fk",
           "tableFrom": "trip_stops",
-          "tableTo": "trips",
           "columnsFrom": [
             "user_id",
             "trip_id"
           ],
+          "tableTo": "trips",
           "columnsTo": [
             "user_id",
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "trip_stops_user_id_id_unique": {
           "name": "trip_stops_user_id_id_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "trip_stops_trip_id_ordinal_unique": {
           "name": "trip_stops_trip_id_ordinal_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "trip_id",
             "ordinal"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -1172,43 +1028,43 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "trips_user_id_user_id_fk": {
           "name": "trips_user_id_user_id_fk",
           "tableFrom": "trips",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "trips_user_id_id_unique": {
           "name": "trips_user_id_id_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "trips_user_id_request_key_unique": {
           "name": "trips_user_id_request_key_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "request_key"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -1276,10 +1132,10 @@
       "uniqueConstraints": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "email"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -1341,9 +1197,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -1356,10 +1212,10 @@
   },
   "enums": {},
   "schemas": {},
+  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

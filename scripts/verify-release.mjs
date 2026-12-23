@@ -45,7 +45,16 @@ const www = await fetch('https://www.' + host + '/demo?source=www', {
 })
 assert.equal(www.status, 301)
 assert.equal(www.headers.get('location'), 'https://' + host + '/demo?source=www')
-assert.equal((await get('/assets/nonexistent.js')).status, 404)
+for (const path of ['/no-such-place', '/no/such/place']) {
+  const response = await get(path)
+  assert.equal(response.status, 404, path)
+  assert.match(response.headers.get('cache-control') ?? '', /no-cache/, path)
+  assert.equal(response.headers.get('x-frame-options'), 'DENY', path)
+  assert.ok(index.equals(Buffer.from(await response.arrayBuffer())), path)
+}
+const missing = await get('/assets/nonexistent.js')
+assert.equal(missing.status, 404)
+assert.equal((await missing.text()).includes('<html'), false)
 
 const health = await get('/api/health')
 assert.equal(health.status, 200)

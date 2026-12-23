@@ -8,7 +8,8 @@ import { tr, countryName, language } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StreetMode } from './streets'
 import { Layers, LocateFixed, Minus, Plus } from 'lucide-react'
-import { World, type Controls } from './World'
+import { World, type Controls, type Island } from './World'
+import { IslandSketch } from './IslandSketch'
 import type { AtlasMap } from '../components/PersonalAtlas'
 import type { Scene } from './layers'
 
@@ -44,10 +45,12 @@ export default function StartGlobe({
   journeys,
   focused,
   chooseJourney,
+  island,
 }: {
   landing?: LandingVariant
   demoPhase?: number
   dark: boolean
+  island?: Island
 } & Partial<AtlasMap>) {
   const local = useRef<Controls>(null)
   const ref = controls ?? local
@@ -139,16 +142,20 @@ export default function StartGlobe({
   if (failed)
     return (
       <div className="start-fallback">
-        <img
-          src={
-            landing
-              ? language() === 'pl'
-                ? '/sample-globe-pl.jpg'
-                : '/sample-globe.jpg'
-              : '/globe.jpg'
-          }
-          alt={tr(landing ? 'home.sample' : 'home.worldGlobe')}
-        />
+        {island ? (
+          <IslandSketch label={tr('lost.island')} discover={island.discover} />
+        ) : (
+          <img
+            src={
+              landing
+                ? language() === 'pl'
+                  ? '/sample-globe-pl.jpg'
+                  : '/sample-globe.jpg'
+                : '/globe.jpg'
+            }
+            alt={tr(landing ? 'home.sample' : 'home.worldGlobe')}
+          />
+        )}
         <span role="status">{tr('atlas.interactiveMapUnavailableOnThisDevice')}</span>
       </div>
     )
@@ -173,6 +180,7 @@ export default function StartGlobe({
         mark={exploring ? previewCountry : mark}
         country={exploring ? previewCountry : visitCountry}
         chooseJourney={pinRequest ? undefined : exploring ? previewJourney : chooseJourney}
+        island={island}
         ref={ref}
         scene={scene}
         flat={false}

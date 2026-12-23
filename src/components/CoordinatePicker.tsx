@@ -1,3 +1,4 @@
+import { countriesUrl } from '../globe/boundaryUrls'
 import { useEffect, useState } from 'react'
 import { tr } from '../i18n'
 
@@ -25,7 +26,7 @@ export function CoordinatePicker({
   const [shape, set] = useState<Shape>()
   useEffect(() => {
     let current = true
-    boundaries ??= fetch('/geo/countries.json').then((r) => r.json())
+    boundaries ??= fetch(countriesUrl).then((r) => r.json())
     boundaries
       .then((data) => {
         if (current) set(data.features.find((s) => s.properties.code === code))

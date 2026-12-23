@@ -93,7 +93,7 @@ with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, text=True) as db:
         assert len((audit / "archive-tables").read_text().splitlines()) == 7
         sp.run(["sha256sum", "-c", str(backup) + ".sha256"], check=True)
         before = json.loads((audit / "before.json").read_text())
-        assert before["scope"] == before["top1"] == before["located"] == 240
+        assert before["scope"] == before["top1"] == before["located"] == 239
         api()
         execute(
             Path("scripts/c3-cutover.sql").read_text()

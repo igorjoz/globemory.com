@@ -11,6 +11,7 @@ import { useReducedMotion } from 'motion/react'
 import { paintMarks, pinNames, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
+import { islandBounds, islandCenter, mountIsland } from './island'
 import { placeHint } from './hint'
 import { capabilities } from '../domain/signature'
 import { routeCamera } from '../domain/camera'
@@ -26,8 +27,14 @@ export interface Controls {
   frame: (points: Coordinates[]) => void
   read: () => Camera | undefined
 }
+/** The uncharted island on the 404 page. Each visit flies closer to it. */
+export interface Island {
+  visits: number
+  discover: () => void
+}
 interface Props {
   pinRequest?: PinRequest
+  island?: Island
   streetMode?: StreetMode
   restoreMode?: (mode: StreetMode) => void
   locate?: { position: Coordinates }
@@ -57,7 +64,7 @@ function frameJourney(map: WorldMap, points: Coordinates[]) {
     camera.zoom = Math.min(map.getMaxZoom(), 11)
   return camera
 }
-function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
+function overview(map: WorldMap, flat: boolean, photo?: Photo, uncharted = false): Camera {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
   const target = Math.min(
     w * 0.45,
@@ -71,11 +78,13 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
   // Perspective at MapLibre’s default field of view, in CSS pixels.
   const d = h * 1.5
   const radius = target * (target / d + Math.sqrt(1 + (target / d) ** 2))
+  const lat = uncharted ? islandCenter[1] : 36
   const zoom = Math.log2(
     flat
       ? Math.min(w, h * 1.65) / 512
-      : (radius * Math.cos((36 * Math.PI) / 180) * 2 * Math.PI) / 512,
+      : (radius * Math.cos((lat * Math.PI) / 180) * 2 * Math.PI) / 512,
   )
+  if (uncharted) return { center: islandCenter, zoom: zoom + 0.75 }
   return {
     center: flat
       ? [0, 10]
@@ -99,6 +108,7 @@ export function World({
   mark,
   interrupt,
   ready,
+  island,
 }: Props) {
   const annotations = useRef<HTMLDivElement>(null)
   const node = useRef<HTMLDivElement>(null)
@@ -113,6 +123,7 @@ export function World({
   const openingPhoto = useRef(scene.theme === 'signature-atlas' ? scene.pin : undefined)
   const home = useRef(true)
   const framing = useRef(false)
+  const uncharted = useRef(false)
   const framedTrip = useRef<Scene['focused']>(undefined)
 
   const callbacks = useRef({
@@ -123,10 +134,20 @@ export function World({
     countryColors,
     mark,
     interrupt,
+    discover: island?.discover,
   })
   useEffect(() => {
-    callbacks.current = { choose, chooseJourney, failed, country, countryColors, mark, interrupt }
-  }, [choose, chooseJourney, failed, country, countryColors, mark, interrupt])
+    callbacks.current = {
+      choose,
+      chooseJourney,
+      failed,
+      country,
+      countryColors,
+      mark,
+      interrupt,
+      discover: island?.discover,
+    }
+  }, [choose, chooseJourney, failed, country, countryColors, mark, interrupt, island?.discover])
   useEffect(() => {
     const container = node.current!
     let world: WorldMap
@@ -193,9 +214,14 @@ export function World({
     map.setProjection({ type: flat ? 'mercator' : 'globe' })
     const container = map.getContainer()
     let expanded = false
+    let size = ''
     const resize = () => {
       // A detached map can receive one last observer notification.
       if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
+      // The observer also reports the initial size, which must not cut a flight short.
+      const next = container.clientWidth + 'x' + container.clientHeight
+      if (next === size) return
+      size = next
       map.resize()
       if (container.closest('.picking-pin')) return
       const exploring = !!container
@@ -205,7 +231,7 @@ export function World({
       expanded = exploring
       // Only the untouched overview scales with its container during exploration.
       if (transition && !home.current) return
-      if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
+      if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current, uncharted.current))
       else if (framing.current && framedTrip.current)
         map.jumpTo(frameJourney(map, journeyFrame(framedTrip.current)))
     }
@@ -236,6 +262,37 @@ export function World({
       observer.disconnect()
     }
   }, [map, flat])
+  const lost = !!island
+  const isle = useRef<ReturnType<typeof mountIsland>>(undefined)
+  useEffect(() => {
+    if (!map || lost === uncharted.current) return
+    uncharted.current = lost
+    home.current = true
+    map.flyTo({
+      ...overview(map, flat, openingPhoto.current, lost),
+      duration: reduced ? 0 : 2400,
+    })
+  }, [map, lost, flat, reduced])
+  useEffect(() => {
+    if (!map || !lost) return
+    const drawing = mountIsland(map, !!reduced, () => callbacks.current.discover?.())
+    isle.current = drawing
+    return () => {
+      isle.current = undefined
+      drawing.remove()
+    }
+  }, [map, lost, reduced])
+  useEffect(() => {
+    if (map && lost) isle.current?.paint(scene.dark)
+  }, [map, lost, reduced, scene.dark])
+  const visits = island?.visits
+  useEffect(() => {
+    if (!map || !visits) return
+    home.current = false
+    const { clientWidth, clientHeight } = map.getContainer()
+    const { center, zoom } = routeCamera([...islandBounds], clientWidth, clientHeight)
+    map.flyTo({ center, zoom: Math.min(3.6, zoom), duration: reduced ? 0 : 1100 })
+  }, [map, visits, reduced])
   const stopNames = JSON.stringify(pinNames(scene))
   const [visibleMode, setVisibleMode] = useState(streetMode)
   const streetLayers = useRef<ReturnType<typeof streets>>(undefined)
@@ -491,7 +548,10 @@ export function World({
         framing.current = false
         home.current = true
         if (map)
-          map.easeTo({ ...overview(map, flat, openingPhoto.current), duration: reduced ? 0 : 900 })
+          map.easeTo({
+            ...overview(map, flat, openingPhoto.current, uncharted.current),
+            duration: reduced ? 0 : 900,
+          })
       },
       read() {
         return map ? { center: map.getCenter().toArray(), zoom: map.getZoom() } : undefined

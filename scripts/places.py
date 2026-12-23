@@ -116,7 +116,7 @@ if sample == "PL":
         regions[f"PL.{number}"] = name
 countries = {r[0]: r[1] for r in rows("countryInfo.txt")}
 countries.update(
-    AX="ALD",
+    AX="FIN",
     BQ="NLD",
     BV="NOR",
     CC="AUS",

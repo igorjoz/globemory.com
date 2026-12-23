@@ -1,4 +1,5 @@
 import { atlasLand, mutedVisit } from '../domain/mapLegend'
+import { countriesUrl } from './boundaryUrls'
 import { capabilities } from '../domain/signature'
 import { cartography } from './cartography'
 import type {
@@ -69,7 +70,7 @@ export function style(): StyleSpecification {
     sources: {
       countries: {
         type: 'geojson',
-        data: '/geo/countries.json',
+        data: countriesUrl,
         promoteId: 'code',
         maxzoom: 7,
         tolerance: 0.45,

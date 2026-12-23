@@ -16,7 +16,7 @@ function inside([x, y]: Position, ring: Position[]) {
 }
 
 const archive = new PMTiles(
-  new FileSource(new File([readFileSync('public/geo/topography-v1.pmtiles')], 'topography')),
+  new FileSource(new File([readFileSync('public/geo/topography-v2.pmtiles')], 'topography')),
 )
 async function detailed(x: number, y: number, layer: string, source = archive) {
   const z = 7
@@ -55,6 +55,10 @@ describe.each(['countries', 'coasts', 'topography'])('%s boundaries', (file) => 
     ['Sukhumi', 41.02, 43.02, 'GEO'],
     ['Tiraspol', 29.63, 46.84, 'MDA'],
     ['Pristina', 21.16, 42.66, 'KOS'],
+    ['Åland', 19.88, 60.16, 'FIN'],
+    ['Helsinki', 24.94, 60.2, 'FIN'],
+    ['Greenland', -42, 72, 'GRL'],
+    ['Hong Kong', 114.1, 22.42, 'HKG'],
   ] as const)('assigns %s to exactly one territory', async (_, x, y, code) => {
     const features =
       file === 'topography' ? ((await detailed(x, y, 'land')) as typeof map.features) : map.features

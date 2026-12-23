@@ -5,7 +5,7 @@ import { searchPlaces, reversePlaces } from './catalog.js'
 import { and, isNull, eq, inArray, sql, getTableColumns } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import type { UserTrip } from '../src/domain/journal.js'
+import { planNoteLimit, type UserTrip } from '../src/domain/journal.js'
 import { countries, marks, trips, stops, photos, plans, places } from './schema.js'
 import type { Database } from './db.js'
 
@@ -306,7 +306,7 @@ export function journalRoutes(
   )
   app.put('/country-plans/:code', async (req, reply) => {
     const { code: key } = z.object({ code }).parse(req.params)
-    const { note } = z.strictObject({ note: z.string().trim().max(5000) }).parse(req.body)
+    const { note } = z.strictObject({ note: z.string().trim().max(planNoteLimit) }).parse(req.body)
     const version = matchVersion(req)
     const [country] = await db.select().from(countries).where(eq(countries.code, key))
     if (!country) throw invalid()

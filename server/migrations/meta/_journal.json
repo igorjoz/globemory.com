@@ -61,15 +61,29 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1797797951813,
-      "tag": "0008_place_catalog",
+      "when": 1797788691362,
+      "tag": "0008_aland_to_finland",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "7",
+      "when": 1797797951813,
+      "tag": "0009_place_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
       "when": 1797798147788,
-      "tag": "0009_alias_index",
+      "tag": "0010_alias_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797798147789,
+      "tag": "0011_reconcile_aland",
       "breakpoints": true
     }
   ]

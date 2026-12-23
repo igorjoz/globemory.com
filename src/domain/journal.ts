@@ -10,6 +10,9 @@ export interface VisitedCountry {
   version: string
 }
 
+// Leave room to edit two legacy 5,000-character notes joined by migration 0008.
+export const planNoteLimit = 12_000
+
 export interface CountryPlan {
   code: string
   note: string

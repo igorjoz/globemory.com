@@ -19,7 +19,7 @@ class Ownership:
             # Small skerries absent from generalized polygons. Use island and
             # locality coordinates in all three neighbouring national dumps.
             labels, xy = [], []
-            for area,code in (("AX","ALD"),("FI","FIN"),("SE","SWE")):
+            for area,code in (("AX","FIN"),("FI","FIN"),("SE","SWE")):
                 path = cache / "regions" / area / "geo.zip"
                 self.files.append(path)
                 with ZipFile(path) as z:

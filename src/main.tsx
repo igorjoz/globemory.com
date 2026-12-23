@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { JournalStatus } from './components/JournalStatus'
 import '@fontsource-variable/inter'
@@ -11,6 +11,7 @@ import '@fontsource/ibm-plex-mono/latin-ext-400.css'
 import { LanguageProvider } from './i18n/Language'
 import { useTranslation } from 'react-i18next'
 import { language, setLanguage } from './i18n'
+import { themes } from './domain/model'
 import './styles/base.css'
 
 const Explorer = lazy(() => import('./Explorer'))
@@ -34,8 +35,10 @@ function AppRoutes() {
         <Route path="/design-lab/refinement" element={<RefinementLab />} />
         <Route path="/design-lab/loading" element={<LoadingLab />} />
         <Route path="/design-lab" element={<Lab />} />
-        <Route path="/:theme" element={<Explorer />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {themes.map((theme) => (
+          <Route key={theme} path={'/' + theme} element={<Explorer theme={theme} />} />
+        ))}
+        <Route path="*" element={<Start lost />} />
       </Routes>
     </Suspense>
   )

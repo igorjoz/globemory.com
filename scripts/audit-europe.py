@@ -13,7 +13,7 @@ america = "--americas" in sys.argv
 batch = 'remaining' if remaining else 'asia-oceania' if ao else 'americas' if america else 'europe'
 out = cache / ('rem-audit' if remaining else 'ao-audit' if ao else 'american-audit' if america else 'audit')
 iso3 = {r.split("\t")[0]: r.split("\t")[1] for r in (cache/"countryInfo.txt").read_text().splitlines() if r and not r.startswith("#")}
-iso3.update(AX="ALD", XK="KOS")
+iso3.update(AX="FIN", XK="KOS")
 scope = json.loads(Path("scripts/"+batch+".json").read_text())
 assert len(scope)==(63 if remaining else 76 if ao else 56 if america else 49)
 if remaining:

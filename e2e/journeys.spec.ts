@@ -153,7 +153,9 @@ test('plans, manual coordinates, repeated visits and multi-country journeys with
   await page.getByLabel('Find a destination').fill('Japan')
   const japan = page.locator('.plan-list button').filter({ hasText: 'Japan' })
   await japan.click()
-  await page.getByLabel('Trip ideas').fill('Walk the Nakasendo trail')
+  const ideas =
+    'Walk the Nakasendo trail'.padEnd(5000, '.') + '\n\n' + 'Hike '.repeat(1000).trim() + '!'
+  await page.getByLabel('Trip ideas').fill(ideas)
   await button(page, 'Save plan').click()
   await expect(japan).toContainText('Walk the Nakasendo trail')
   await button(page, 'Visited').click()
@@ -188,7 +190,7 @@ test('plans, manual coordinates, repeated visits and multi-country journeys with
   await button(page, 'Want to visit').click()
   await button(page, 'Completed').click()
   await japan.click()
-  await expect(page.getByLabel('Trip ideas')).toHaveValue('Walk the Nakasendo trail')
+  await expect(page.getByLabel('Trip ideas')).toHaveValue(ideas)
   await button(page, 'Reopen plan').click()
   await expect(japan).toContainText('Planned')
   await japan.click()
