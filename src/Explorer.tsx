@@ -1,3 +1,7 @@
+import { MapLegend } from './components/MapLegend'
+import { ExploreControls } from './components/ExploreControls'
+import { useAtlasImmersion } from './hooks/useAtlasImmersion'
+import { photoUrl } from './domain/history'
 import { polishDemo } from './data/demo.pl'
 import { language, tr, label, countryName, quantity } from './i18n'
 import { lazy, Suspense, useState, useMemo, useRef } from 'react'
@@ -230,6 +234,25 @@ function Experience({
       finished,
     ],
   )
+  const canExplore = signature && !failed && !reading && !replay
+  const immersion = useAtlasImmersion(canExplore)
+  function previewPhoto(t: Trip, p: Photo) {
+    immersion.show({
+      title: p.place.name,
+      detail: t.title,
+      image: photoUrl(p),
+      open: () => choose(t, p),
+    })
+  }
+  function previewCountry(code: string) {
+    const entry = active.flatMap((t) => t.entries).find((e) => e.place.country.code === code)
+    if (entry)
+      immersion.show({
+        title: countryName(entry.place.country),
+        image: photoUrl(entry.photo),
+        open: () => nav.openCountry(code),
+      })
+  }
   const stats = useMemo(() => statistics(active), [active])
   const filtering = Object.values(filters).some(Boolean)
   const timeline: TimelineProps = {
@@ -478,13 +501,29 @@ function Experience({
             ref={map}
             scene={scene}
             flat={flat}
-            choose={choose}
+            choose={immersion.exploring ? previewPhoto : choose}
             interrupt={pause}
             country={
-              features.countryNavigation && !reading && !replay ? nav.openCountry : undefined
+              immersion.exploring
+                ? previewCountry
+                : features.countryNavigation && !reading && !replay
+                  ? nav.openCountry
+                  : undefined
             }
             failed={() => setFailed(true)}
           />
+          {canExplore && <ExploreControls state={immersion} />}
+          {signature && !failed && !reading && <MapLegend scene={scene} />}
+          {immersion.exploring && (
+            <a
+              className="terrain-credit"
+              href="/licenses/terrain.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mapzen · Natural Earth · GeoNames
+            </a>
+          )}
           {!failed && (
             <>
               {atlas && (
@@ -515,7 +554,7 @@ function Experience({
                 <button
                   title={tr('atlas.worldView')}
                   aria-label={tr('atlas.worldView')}
-                  onClick={world}
+                  onClick={immersion.exploring ? () => map.current?.reset() : world}
                 >
                   <LocateFixed />
                 </button>

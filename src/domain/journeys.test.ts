@@ -90,3 +90,11 @@ it('frames the whole route independently of the cover', () => {
   journey.stops[1].photoIds = []
   expect(journeyFrame(journey)).toEqual([como.place.position, [1, 2]])
 })
+
+it('counts two aliases of an OSM place once and preserves its ID when editing', () => {
+  const park = { ...como, geonameId: undefined, placeId: -42 }
+  expect(stopInput(park).placeId).toBe(-42)
+  expect(
+    countPlaces([{ stops: [park, { ...park, place: { ...park.place, name: 'Alias' } }, como] }]),
+  ).toBe(2)
+})

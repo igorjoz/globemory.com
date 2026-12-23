@@ -1,8 +1,9 @@
+import { catalogId } from '../domain/journal'
 import { formatDate } from '../domain/history'
 import { useEffect, useState, useRef } from 'react'
 import { ArrowUp, ArrowDown, Star, Check } from 'lucide-react'
 import { Dialog } from './Dialog'
-import { PlacePicker } from './JourneyEditor'
+import { PlacePicker, kindLabel } from './JourneyEditor'
 import { Preview, type Upload } from './PhotoUploads'
 import type { Country } from '../domain/model'
 import type { UserTrip, StopInput } from '../domain/journal'
@@ -279,8 +280,8 @@ export function PhotoImport({ files, catalog, close, saved, busy, openExisting }
       const last = merged.stops.at(-1)
       if (
         last &&
-        s.place?.geonameId &&
-        s.place.geonameId === last.place?.geonameId &&
+        catalogId(s.place) &&
+        catalogId(s.place) === catalogId(last.place) &&
         !s.review &&
         !last.review
       ) {
@@ -719,9 +720,15 @@ export function PhotoImport({ files, catalog, close, saved, busy, openExisting }
                   (showSearch ? (
                     <>
                       <div className="import-row">
-                        {s.photos[0]?.matches.map((m) => (
-                          <button key={m.geonameId} onClick={() => choose(s, m)}>
-                            {m.name} · {m.countryCode}
+                        {Array.from(
+                          new Map(
+                            s.photos
+                              .filter((p) => !p.skip)
+                              .flatMap((p) => p.matches.map((m) => [catalogId(m), m] as const)),
+                          ).values(),
+                        ).map((m) => (
+                          <button key={catalogId(m)} onClick={() => choose(s, m)}>
+                            {m.name} · {kindLabel(m.kind)} · {m.countryCode}
                           </button>
                         ))}
                       </div>

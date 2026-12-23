@@ -2,11 +2,13 @@ import { tr } from '../i18n'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 export function Dialog({
+  suspended,
   title,
   children,
   close,
   className = '',
 }: {
+  suspended?: boolean
   title: string
   children: ReactNode
   close: () => void
@@ -15,9 +17,10 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = ref.current!
+    if (suspended) return
     dialog.showModal()
     return () => dialog.close()
-  }, [])
+  }, [suspended])
   return (
     <dialog
       aria-label={title}

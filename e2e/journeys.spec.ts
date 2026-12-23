@@ -850,3 +850,134 @@ test('mobile atlas keeps map and journal independent when street tiles fail', as
   expect(outside).toEqual([])
   expect(errors).toEqual([])
 })
+
+for (const width of [1440, 390])
+  test('Venezuela parks and a custom pin ' + width, async ({ page }) => {
+    test.setTimeout(180000)
+    page.setDefaultTimeout(30000)
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.goto('/atlas')
+    await page
+      .getByRole('button', { name: /Add a journey/ })
+      .first()
+      .click()
+    await page.getByLabel('Journey name').fill('Venezuela')
+    await pick(page, 'Caniama', 'Parque Nacional Canaima')
+    await button(page, 'Add another place').click()
+    await page.getByLabel('Find a place').fill('Parque del Este Caracas')
+    await expect(page.locator('.place-results button')).toHaveCount(1)
+    await capture(page, 'place-search')
+    await page.locator('.place-results button').click()
+    await button(page, 'Add another place').click()
+    await page.getByLabel('Find a place').fill('My lookout')
+    await expect(page.locator('.place-picker [role=status]')).toBeVisible()
+    await button(page, 'Choose on the map').click()
+    await expect(page.locator('.pin-controls')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByLabel('Find a place')).toHaveValue('My lookout')
+    await button(page, 'Choose on the map').click()
+    await capture(page, 'place-pin')
+    await page.locator('.pin-controls .pill').click()
+    await expect(page.getByLabel('Place name')).toHaveValue('My lookout')
+    await page.locator('.place-picker select').selectOption('VEN')
+    await page.getByLabel('Latitude').fill('10.5')
+    await page.getByLabel('Longitude').fill('-66.85')
+    await button(page, 'Choose on the map').click()
+    await expect(page.locator('.pin-controls small')).toContainText('10.5, -66.85')
+    await page.mouse.click(width / 2 + 40, 400)
+    await expect(page.locator('.pin-controls small')).not.toHaveText('10.5, -66.85')
+    await page.locator('.pin-controls .pill').click()
+    await button(page, 'Add place').click()
+    await button(page, 'Save journey').click()
+    await expect(page.locator('.journey-detail strong')).toHaveCount(3)
+    await page.reload()
+    const [trip] = await (await page.request.get('/api/v1/trips')).json()
+    expect(trip.title).toBe('Venezuela')
+    expect(trip.stops.map((s: { placeId?: number }) => s.placeId)).toEqual([
+      3647119,
+      -21,
+      undefined,
+    ])
+    expect(trip.stops[2].place.name).toBe('My lookout')
+    expect(trip.stops[2].place.position[0]).toBeCloseTo(-66.85, 1)
+    await page.locator('.country-trip button').first().click()
+    if (width === 390) await page.locator('.journal-grip').click()
+    await button(page, 'Edit journey').click()
+    await button(page, 'Change My lookout').click()
+    await button(page, 'Choose on the map').click()
+    await expect(page.locator('.pin-controls small')).toContainText(
+      String(trip.stops[2].place.position[0]),
+    )
+    await page.mouse.click(width / 2 - 60, 400)
+    await expect(page.locator('.pin-controls small')).not.toContainText(
+      String(trip.stops[2].place.position[0]),
+    )
+    await page.locator('.pin-controls .pill').click()
+    await button(page, 'Use this place').click()
+    await button(page, 'Save journey').click()
+    await expect(page.locator('.journey-detail strong')).toHaveCount(3)
+    const [edited] = await (await page.request.get('/api/v1/trips')).json()
+    expect(edited.stops[2].id).toBe(trip.stops[2].id)
+    expect(edited.stops[2].place.position).not.toEqual(trip.stops[2].place.position)
+    expect(edited.stops.slice(0, 2)).toEqual(trip.stops.slice(0, 2))
+  })
+
+test('Atlas zooms out before hiding the street map and loads regional labels', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1100, height: 760 })
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && !msg.text().includes('Failed to load resource'))
+      errors.push(msg.text())
+  })
+  await page.route('**/map/tiles/**', (route) =>
+    route.fulfill({ status: 200, body: Buffer.alloc(0) }),
+  )
+  await page.route('**/terrain/**', (route) => route.fulfill({ status: 502, json: {} }))
+  const saved = await page.request.post('/api/v1/trips', {
+    headers: { origin },
+    data: {
+      stops: [
+        { name: 'Grudziądz', countryCode: 'POL', position: [18.75, 53.59] },
+        { name: 'Walk', countryCode: 'POL', position: [18.77, 53.59] },
+      ],
+    },
+  })
+  expect(saved.ok()).toBe(true)
+  let receivedLabels = false
+  page.on('response', (res) => {
+    if (res.url().endsWith('/geo/settlements-v1.pmtiles') && res.status() === 206)
+      receivedLabels = true
+  })
+  await page.goto('/atlas')
+  await page.locator('.country-trip button').click()
+  const globe = page.locator('.world')
+  await expect(globe).toHaveAttribute('data-streets', '')
+  await page.locator('.stop-location').first().click()
+  await expect(page.locator('.selected-stop')).toBeVisible()
+  await button(page, 'Map layers').click()
+  // The second badge moves towards the centered stop as the camera zooms out.
+  const samples = await page
+    .locator('.journey-number')
+    .nth(1)
+    .evaluateHandle((host) => {
+      const values = new Set<string>()
+      const observer = new MutationObserver(() => values.add((host as HTMLElement).style.transform))
+      observer.observe(host, { attributes: true, attributeFilter: ['style'] })
+      return { values, observer }
+    })
+  await button(page, 'Atlas').click()
+  await expect(globe).not.toHaveAttribute('data-streets', '')
+  const count = await samples.evaluate(({ values, observer }) => {
+    observer.disconnect()
+    return values.size
+  })
+  await expect.poll(() => receivedLabels).toBe(true)
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: testInfo.outputPath('grudziadz.png') })
+  expect(errors).toEqual([])
+  expect(count).toBeGreaterThan(1)
+})

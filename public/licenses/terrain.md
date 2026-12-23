@@ -200,3 +200,7 @@ Attribution statement:
 Attribution statement:
 
 > © Commonwealth of Australia (Geoscience Australia) 2017.
+
+## Regional settlement names
+
+[GeoNames cities500](https://download.geonames.org/export/dump/cities500.zip) © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names and coordinates have been filtered, ranked and tiled for Globemory.

@@ -155,7 +155,11 @@ for (const route of ['home', 'atlas', 'demo']) {
       await expect.poll(() => sphere.evaluate((el) => el.clientWidth)).toBeGreaterThan(size)
       await page.getByRole('button', { name: 'World view' }).click()
       await expect.poll(() => sphere.evaluate((el) => el.clientWidth)).toBe(size)
-      await expect(page.locator('.annotation.print')).toHaveCount(0)
+      if (route === 'atlas') await expect(page.locator('.annotation.print')).toHaveCount(0)
+      else {
+        expect(await page.locator('.annotation.print').count()).toBeLessThanOrEqual(3)
+        await expect(page.locator('.landing-demo')).toBeVisible()
+      }
     }
     expect(issues).toEqual([])
   })

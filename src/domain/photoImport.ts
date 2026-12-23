@@ -1,3 +1,4 @@
+import { catalogId } from './journal'
 import type { PlaceMatch, StopInput, UserTrip } from './journal'
 import { stopInput } from './journeys'
 
@@ -45,8 +46,8 @@ export type Inventory = {
   storageLimit: number
 }
 
-export function asStop({ name, geonameId, countryCode, position }: StopInput): StopInput {
-  return { name, geonameId, countryCode, position }
+export function asStop({ name, placeId, geonameId, countryCode, position }: StopInput): StopInput {
+  return { name, placeId, geonameId, countryCode, position }
 }
 export function localTime(value: unknown) {
   if (typeof value !== 'string') return
@@ -94,8 +95,8 @@ export function attach(draft: ImportTrip, target?: UserTrip): ImportTrip {
       (s) =>
         s.place?.id &&
         group.place &&
-        ((group.place.geonameId && s.place.geonameId === group.place.geonameId) ||
-          (!s.place.geonameId &&
+        ((catalogId(group.place) && catalogId(s.place) === catalogId(group.place)) ||
+          (!catalogId(s.place) &&
             s.place.countryCode === group.place.countryCode &&
             s.place.name === group.place.name &&
             s.place.position.every((v, i) => v === group.place!.position[i]))),
@@ -130,20 +131,21 @@ export function propose(photos: ImportPhoto[], trips: UserTrip[]) {
     const stops = groups.at(-1)!
     // GeoNames includes districts. Prefer a nearby city centre when it clearly
     // dominates the nearest settlement, retaining all alternatives for review.
-    const nearest = p.matches[0]
+    const settlements = p.matches.filter((m) => !m.kind || m.kind === 'settlement')
+    const nearest = settlements[0]
     const match =
-      p.matches.find(
+      settlements.find(
         (m) =>
           m.countryCode === nearest.countryCode &&
           m.km <= 1.5 &&
           m.population >= Math.max(50000, nearest.population * 10),
       ) ?? nearest
     const review =
-      !!match && (match.km > 10 || p.matches.some((m) => m.countryCode !== match.countryCode))
+      !!match && (match.km > 10 || settlements.some((m) => m.countryCode !== match.countryCode))
     const prev = stops.at(-1)
     if (
       prev &&
-      prev.place?.geonameId === match?.geonameId &&
+      catalogId(prev.place) === catalogId(match) &&
       prev.review === review &&
       (match || prev.photos[0].status === p.status)
     )
@@ -193,7 +195,7 @@ export function nearbySuggestion(stops: ImportStop[], group: ImportStop) {
                 !p.skip &&
                 p.status === 'resolved' &&
                 p.time &&
-                p.matches.some((m) => m.geonameId === s.place?.geonameId),
+                p.matches.some((m) => catalogId(m) === catalogId(s.place)),
             )
             .map((p) => ({ time: p.time!, stop: s }))
         : [],
@@ -209,11 +211,11 @@ export function nearbySuggestion(stops: ImportStop[], group: ImportStop) {
     )
     const left = day.findLast((a) => a.time <= time),
       right = day.find((a) => a.time >= time)
-    if (left && right && left.stop.place?.geonameId !== right.stop.place?.geonameId) return
+    if (left && right && catalogId(left.stop.place) !== catalogId(right.stop.place)) return
     const candidate = close[0]?.stop ?? (left && right ? left.stop : undefined)
     if (
       !candidate ||
-      close.some((a) => a.stop.place?.geonameId !== candidate.place?.geonameId) ||
+      close.some((a) => catalogId(a.stop.place) !== catalogId(candidate.place)) ||
       (result && result !== candidate)
     )
       return
@@ -233,7 +235,7 @@ export function replacePhoto(
   const rest = group.photos.filter((p) => p !== old)
   const existing = d.stops.filter(
     (s) =>
-      proposed.place?.geonameId && s.place?.geonameId === proposed.place.geonameId && !s.review,
+      catalogId(proposed.place) && catalogId(s.place) === catalogId(proposed.place) && !s.review,
   )
   const destination = existing.length === 1 && !proposed.review ? existing[0] : undefined
   const stops = d.stops.flatMap((s) => {

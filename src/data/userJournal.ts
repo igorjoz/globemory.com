@@ -20,11 +20,14 @@ export async function api<T>(
   method = body ? 'POST' : 'GET',
   version?: string,
   requestKey?: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch('/api/' + path, {
     method,
     cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+      : AbortSignal.timeout(15000),
     body: body && JSON.stringify(body),
     headers: {
       ...(path.startsWith('auth/') && { 'Accept-Language': language() }),
@@ -53,8 +56,15 @@ export const userJournal: UserJournalRepository = {
     api('v1/trips/' + trip.id + '/cover', { photoId }, 'PUT', trip.version),
   movePhoto: (trip, id, stopId) => api('v1/photos/' + id, { stopId }, 'PATCH', trip.version),
   removePhoto: (trip, id) => api('v1/photos/' + id, undefined, 'DELETE', trip.version),
-  searchPlaces: (q, country) =>
-    api('v1/places?' + new URLSearchParams({ q, ...(country && { country }) })),
+  searchPlaces: (q, country, signal) =>
+    api(
+      'v1/places?' + new URLSearchParams({ q, lang: language(), ...(country && { country }) }),
+      undefined,
+      'GET',
+      undefined,
+      undefined,
+      signal,
+    ),
   createTrip: (input, key) => api('v1/trips', input, 'POST', undefined, key),
   updateTrip: (trip, input, removedStopIds) =>
     api('v1/trips/' + trip.id, { ...input, removedStopIds }, 'PUT', trip.version),

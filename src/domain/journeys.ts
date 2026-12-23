@@ -10,9 +10,10 @@ export function journeyDate(trip: UserTrip) {
 }
 
 export function stopInput(stop: UserTrip['stops'][number]): StopInput {
-  const { id, geonameId, place, note } = stop
+  const { id, placeId, geonameId, place, note } = stop
   return {
     id,
+    placeId,
     geonameId,
     name: place.name,
     countryCode: place.country.code,
@@ -26,14 +27,15 @@ export function countPlaces<T extends Pick<UserTrip, 'stops'>>(trips: T[]) {
   const snapshots = new Set<string>()
   const manual = new Set<string>()
   for (const trip of trips)
-    for (const { place, geonameId } of trip.stops) {
+    for (const { place, placeId, geonameId } of trip.stops) {
       const key = JSON.stringify([
         place.country.code,
         normalized(place.name),
         ...place.position.map((v) => v.toFixed(4)),
       ])
-      if (geonameId) {
-        catalog.add(geonameId)
+      const keyId = placeId ?? geonameId
+      if (keyId) {
+        catalog.add(keyId)
         snapshots.add(key)
       } else manual.add(key)
     }

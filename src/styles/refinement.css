@@ -1,0 +1,424 @@
+/* The journal owns the viewport. The welcome and account pages retain document scrolling. */
+@media (min-width: 901px), (min-width: 681px) and (orientation: landscape) {
+  .journal-layout:not(.mobile-journal, .picking-pin) {
+    --header: clamp(58px, 9dvh, 108px);
+    --margin: clamp(18px, 3.2vw, 88px);
+    --column: clamp(390px, 38vw, 680px);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: var(--header) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-layout[data-layout='a'] {
+    --column: clamp(390px, 42vw, 720px);
+  }
+  .journal-layout[data-layout='b'] {
+    --column: clamp(360px, 33vw, 600px);
+  }
+  .journal-layout[data-layout='c']:has(.statistics-panel, .memory-browser, .marking) {
+    --column: clamp(400px, 42vw, 760px);
+  }
+  .journal-layout:not(.mobile-journal, .picking-pin) .start-header {
+    width: 100%;
+    max-width: 2320px;
+    margin: 0 auto;
+  }
+  .journal-layout:not(.mobile-journal, .picking-pin) .start-spread {
+    width: 100%;
+    max-width: 2320px;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 0 var(--margin) clamp(12px, 3dvh, 48px) 2vw;
+    grid-template-columns: minmax(0, 1fr) min(51%, var(--column));
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 54px);
+  }
+  .journal-layout:not(.mobile-journal, .picking-pin) .start-spread .start-map {
+    height: 100%;
+    min-height: 0;
+  }
+  .journal-layout:not(.mobile-journal, .picking-pin) .start-copy {
+    grid-column: 2;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 clamp(8px, 1vw, 22px) 8px 4px;
+    scroll-padding-block: 62px 12px;
+    scrollbar-gutter: stable;
+  }
+  .journal-layout:not(.mobile-journal) .country-panel {
+    width: 100%;
+    margin: 0;
+  }
+  .journal-layout:not(.mobile-journal) .country-panel .atlas-owner {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--paper);
+  }
+  .journal-layout:not(.mobile-journal) .country-title h1 {
+    font-size: clamp(32px, min(4vw, 6.2dvh), 66px);
+  }
+  .journal-layout:not(.mobile-journal)
+    .country-panel
+    :is(.country-list, .journey-detail .journey-stops, .plan-list, .year-chips) {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .journal-layout .drag-note {
+    bottom: 3%;
+  }
+  .journal-layout .start-map {
+    overscroll-behavior: contain;
+  }
+  .explorer.signature-atlas.atlas-v2 {
+    --panel: clamp(390px, 36vw, 740px);
+  }
+}
+.journal-layout :is(.journal-body, .start-copy) .travel-stats {
+  max-height: none;
+  overflow: visible;
+}
+.signature-atlas :is(.start-copy, .journal-body, .atlas-sheet, .key-details) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent;
+}
+.signature-atlas
+  :is(.start-copy, .journal-body, .atlas-sheet, .key-details):is(:hover, :focus-within) {
+  scrollbar-color: color-mix(in srgb, var(--ink) 58%, transparent) transparent;
+}
+.signature-atlas :is(.start-copy, .journal-body, .atlas-sheet)::-webkit-scrollbar {
+  width: 7px;
+}
+.signature-atlas :is(.start-copy, .journal-body, .atlas-sheet)::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 6px;
+}
+.signature-atlas :is(.start-copy, .journal-body, .atlas-sheet)::-webkit-scrollbar-thumb:hover {
+  background: var(--ink);
+}
+.signature-atlas .atlas-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  font: 550 13px var(--sans);
+  box-shadow: 0 3px 12px #2536290e;
+}
+.signature-atlas .atlas-chip:is(:hover, [aria-expanded='true']) {
+  color: var(--paper);
+  background: var(--ink);
+}
+.map-key,
+.explore-actions {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+.map-key {
+  bottom: max(4%, 32px);
+  right: 3%;
+}
+.explore-actions {
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+}
+.map-key .key-strip {
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.map-key i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.map-key[data-variant='a'] .key-strip {
+  gap: 4px;
+}
+.map-key[data-variant='a'] .key-strip i {
+  border-radius: 50%;
+}
+.map-key[data-variant='b'] .key-strip {
+  display: none;
+}
+.key-details,
+.explore-card {
+  position: absolute;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 40px #19372921;
+  font: 14px/1.45 var(--sans);
+  text-align: left;
+}
+.key-details {
+  bottom: calc(100% + 6px);
+  right: 0;
+  width: min(254px, 85vw);
+  overflow: auto;
+  max-height: min(56dvh, 380px);
+  overscroll-behavior: contain;
+}
+.key-details div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+.key-details i {
+  width: 15px;
+  height: 12px;
+  border-radius: 3px;
+}
+.explore-card {
+  z-index: 5;
+  bottom: max(68px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  max-width: 92vw;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+}
+.explore-card img {
+  width: 74px;
+  height: 78px;
+  object-fit: cover;
+  border: 4px solid var(--paper);
+  transform: rotate(-3deg);
+}
+.explore-card strong {
+  font: 500 21px var(--serif);
+  display: block;
+  max-width: 45vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.explore-card small {
+  display: block;
+  max-width: 45vw;
+  overflow-wrap: anywhere;
+}
+.explore-card button {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.explore-card > button {
+  display: grid;
+  place-items: center;
+  align-self: start;
+}
+.signature-atlas:has(.explore-toggle[aria-pressed='true']) {
+  & > header,
+  & > footer,
+  & .start-copy,
+  & .stage > :not(.map-frame),
+  & :is(.drag-note, .summary, .map-toggle) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  & .start-spread .start-map,
+  & .stage .map-frame {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    z-index: 12;
+    mask: none;
+    visibility: visible;
+    background-color: var(--paper);
+  }
+  & .earth {
+    mask: none;
+  }
+  & .map-buttons,
+  & .start-zoom {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  & .start-zoom button {
+    display: grid;
+  }
+  & .terrain-credit {
+    display: block;
+    position: absolute;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    right: 8px;
+    font-size: 10px;
+    background: var(--paper);
+    text-decoration: underline;
+  }
+  & .map-key {
+    bottom: max(52px, calc(env(safe-area-inset-bottom) + 32px));
+    right: 12px;
+    top: auto;
+  }
+  & .key-details {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .map-key .atlas-chip span {
+    display: none;
+  }
+  .map-key {
+    top: 10px;
+    left: 62px;
+    bottom: auto;
+    right: auto;
+  }
+  .explore-actions {
+    left: 10px;
+    top: 10px;
+  }
+  .map-key .key-details {
+    left: -52px;
+    right: auto;
+    top: 50px;
+    bottom: auto;
+    max-height: min(36dvh, 240px);
+  }
+  .signature-atlas:has(.explore-toggle[aria-pressed='true']) .map-key {
+    left: auto;
+  }
+  .signature-atlas:has(.explore-toggle[aria-pressed='true']) .key-details {
+    left: auto;
+    right: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .key-details,
+  .explore-card,
+  .explore-toggle[aria-pressed='true'] {
+    animation: atlas-appear 0.2s ease-out;
+  }
+  @keyframes atlas-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.landing-demo {
+  position: absolute;
+  bottom: 2%;
+  right: 2%;
+  z-index: 2;
+}
+.landing-demo .atlas-chip {
+  background: var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .start-map:has(.landing-demo) .annotation.print:nth-last-child(1 of .print) {
+    animation: atlas-appear 0.6s ease-out;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 1260px) and (orientation: landscape) {
+  .journal-layout:not(.mobile-journal) .atlas-owner .account-button span {
+    display: none;
+  }
+  .journal-layout:not(.mobile-journal) .atlas-owner .account-button {
+    padding: 0;
+    justify-content: center;
+    min-width: 44px;
+  }
+  .journal-layout:not(.mobile-journal) .country-panel .atlas-owner .atlas-modes button {
+    padding-inline: 7px;
+  }
+  .journal-layout:not(.mobile-journal) .country-panel .atlas-owner .atlas-modes {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (max-height: 490px) {
+  .journal-layout:not(.mobile-journal) .country-panel .atlas-owner {
+    position: static;
+  }
+}
+@media (max-width: 680px), (max-width: 900px) and (orientation: portrait) {
+  .signature-atlas:has(.explore-toggle[aria-pressed='true']) .start-zoom button:not(:last-child) {
+    display: grid;
+  }
+  .signature-atlas:has(.explore-toggle[aria-pressed='true']) .stage .map-buttons {
+    display: flex;
+    right: auto;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 680px), (max-height: 490px) {
+  .explore-card {
+    bottom: max(66px, calc(env(safe-area-inset-bottom) + 60px));
+    padding: 6px;
+    gap: 6px;
+    max-height: 45dvh;
+    overflow: auto;
+  }
+  .explore-card img {
+    width: 52px;
+    height: 58px;
+  }
+  .explore-card strong {
+    font-size: 17px;
+  }
+  .signature-atlas:has(.explore-card) .map-key {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: auto;
+    left: 8px;
+  }
+  .signature-atlas:has(.explore-card) .map-key .key-details {
+    left: 0;
+    right: auto;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .mobile-journal .start-map:has(.key-details) {
+    z-index: 5;
+  }
+  .mobile-journal .map-key .key-details {
+    max-height: calc(100cqh - 88px);
+  }
+}
+.sample-credits {
+  margin-top: 20px;
+  font-size: 13px;
+}
+.sample-credits summary {
+  cursor: pointer;
+}
+.sample-credits a {
+  display: block;
+  text-decoration: underline;
+  padding: 8px 0;
+}

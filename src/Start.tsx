@@ -1,3 +1,4 @@
+import credits from './data/credits.json'
 import { LanguagePicker } from './i18n/Language'
 import { tr } from './i18n'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -21,6 +22,7 @@ import './styles/signature.css'
 import './styles/start.css'
 import './styles/countries.css'
 import './styles/journeys.css'
+import './styles/refinement.css'
 
 const PersonalAtlas = lazy(() =>
   import('./components/PersonalAtlas').then((m) => ({ default: m.PersonalAtlas })),
@@ -60,6 +62,14 @@ function Guide({ close }: { close: () => void }) {
       <Link to="/demo" className="start-primary">
         {tr('home.exploreDemo')} <ArrowRight size={18} />
       </Link>
+      <details className="sample-credits">
+        <summary>{tr('home.photoCredits')}</summary>
+        {[16, 19, 38].map((id) => (
+          <a key={id} href={credits[id].source} target="_blank" rel="noreferrer">
+            {credits[id].credit}
+          </a>
+        ))}
+      </details>
       <AuthorCredit />
     </Dialog>
   )
@@ -121,9 +131,13 @@ function MyAtlas({ viewer, onMap }: { viewer: Viewer; onMap: (map?: AtlasMap) =>
 }
 
 export default function Start({
+  landing = 'a',
+  demoPhase,
   atlas = false,
   screen,
 }: {
+  landing?: 'a' | 'b' | 'c'
+  demoPhase?: number
   atlas?: boolean
   screen?: AccountScreen
 }) {
@@ -134,10 +148,13 @@ export default function Start({
   useEffect(() => setPanel(false), [atlas, screen])
   return (
     <main
+      data-layout={atlas ? 'c' : undefined}
       className={
         'start-page signature-atlas photo-atlas atlas-v2' +
+        (atlas ? ' journal-layout' : '') +
         (screen ? ' account-page' : '') +
         (atlas && map?.mobile ? ' mobile-journal' : '') +
+        (map?.pinRequest ? ' picking-pin' : '') +
         (dark ? ' night' : '')
       }
     >
@@ -146,7 +163,7 @@ export default function Start({
           {atlas ? tr('home.myAtlasGlobemory') : tr('home.globemoryYourPersonalTravelAtlas')}
         </title>
       )}
-      <header className="start-header">
+      <header inert={!!map?.pinRequest} className="start-header">
         <Link to="/" className="start-logo" aria-label={tr('home.globemoryHome')}>
           <img width="40" height="40" src="/mark.svg" alt="" />
           Globemory
@@ -188,10 +205,15 @@ export default function Start({
               </div>
             }
           >
-            <StartGlobe dark={dark} {...(atlas ? map : undefined)} />
+            <StartGlobe
+              demoPhase={demoPhase}
+              landing={!atlas && !screen ? landing : undefined}
+              dark={dark}
+              {...(atlas ? map : undefined)}
+            />
           </Suspense>
         </section>
-        <section className="start-copy">
+        <section inert={!!map?.pinRequest} className="start-copy">
           {atlas ? (
             <SessionGate atlas>
               {(viewer) => viewer && <MyAtlas key={viewer.id} viewer={viewer} onMap={setMap} />}

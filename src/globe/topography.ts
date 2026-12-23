@@ -6,6 +6,7 @@ import {
 } from 'maplibre-gl'
 import contour from 'maplibre-contour'
 import { PMTiles } from 'pmtiles'
+import { initializeDetailedMarks } from './layers'
 import { showTerrain } from './terrain'
 
 // One worker and tile cache across scenes and map remounts. This module loads on approach.
@@ -29,6 +30,13 @@ addProtocol('atlas-vector', async ({ url }, controller) => {
   return { data: tile?.data ?? new ArrayBuffer(0) }
 })
 
+const settlements = new PMTiles(location.origin + '/geo/settlements-v1.pmtiles')
+addProtocol('atlas-places', async ({ url }, controller) => {
+  const [z, x, y] = url.slice('atlas-places://'.length).split('/').map(Number)
+  const tile = await settlements.getZxy(z, x, y, controller.signal)
+  return { data: tile?.data ?? new ArrayBuffer(0) }
+})
+
 const countryLayers = ['land', 'visited', 'border', 'outline', 'hover']
 const waterLayers = ['rivers', 'lakes']
 const reliefLayers = ['shade', 'contours', 'elevations']
@@ -37,13 +45,40 @@ const failed = new WeakMap<WorldMap, Set<string>>()
 const loaded = new WeakSet<WorldMap>()
 
 function install(map: WorldMap) {
-  if (map.getLayer('visited')) map.moveLayer('visited', 'lakes')
   map.addSource(vectors, {
+    promoteId: { land: 'code' },
     type: 'vector',
     tiles: ['atlas-vector://{z}/{x}/{y}'],
     minzoom: 4,
     maxzoom: 7,
   })
+  initializeDetailedMarks(map)
+  map.addSource('settlements', {
+    type: 'vector',
+    tiles: ['atlas-places://{z}/{x}/{y}'],
+    minzoom: 7,
+    maxzoom: 7,
+  })
+  // Keep the Natural Earth labels above this optional layer for collision priority.
+  map.addLayer(
+    {
+      id: 'towns',
+      type: 'symbol',
+      source: 'settlements',
+      'source-layer': 'settlements',
+      minzoom: 7,
+      maxzoom: Math.max(7, map.getLayer('cities')?.maxzoom ?? 24),
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': ['sans-serif'],
+        'symbol-sort-key': ['-', 0, ['get', 'pop']],
+        'text-size': ['step', ['get', 'start'], 12, 8, 11, 10, 10],
+        'text-padding': 8,
+      },
+      paint: { 'text-halo-width': 1.25, 'text-opacity': 0.82 },
+    },
+    'cities',
+  )
   map.addSource('heights', {
     type: 'raster-dem',
     encoding: 'terrarium',
@@ -191,6 +226,13 @@ function selectVectors(map: WorldMap, enabled: boolean) {
 
 export function topography(map: WorldMap, dark: boolean, sheet?: string) {
   if (!map.getSource(vectors)) install(map)
+  map.setFilter('towns', [
+    'all',
+    ['>=', ['zoom'], ['get', 'start']],
+    map.getFilter('cities') as ExpressionSpecification,
+  ])
+  map.setPaintProperty('towns', 'text-color', dark ? '#ebf3fc' : '#394946')
+  map.setPaintProperty('towns', 'text-halo-color', dark ? '#142637' : '#faf9ef')
   const errors = failed.get(map) ?? new Set<string>()
   failed.set(map, errors)
   for (const name of countryLayers) {

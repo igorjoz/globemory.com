@@ -1,3 +1,4 @@
+import { atlasLand, mutedVisit } from '../domain/mapLegend'
 import { capabilities } from '../domain/signature'
 import { cartography } from './cartography'
 import type {
@@ -32,9 +33,15 @@ export interface Scene {
   pin?: Photo
   country?: string
   level?: NavigationLevel
+  landingPrints?: number
   showPhotos?: boolean
   routeDuration?: number
 }
+export function pinNames(scene: Scene) {
+  const trips = scene.focused ? [scene.focused] : (scene.journeys ?? [])
+  return [...new Set(journeyPins(trips).map(({ place }) => place.name))]
+}
+
 function grid(): FeatureCollection<LineString> {
   const lines: number[][][] = []
   for (let lon = -165; lon <= 180; lon += 15)
@@ -60,7 +67,13 @@ export function style(): StyleSpecification {
     version: 8,
     projection: { type: 'globe' },
     sources: {
-      countries: { type: 'geojson', data: '/geo/countries.json', maxzoom: 7, tolerance: 0.45 },
+      countries: {
+        type: 'geojson',
+        data: '/geo/countries.json',
+        promoteId: 'code',
+        maxzoom: 7,
+        tolerance: 0.45,
+      },
       detail: { type: 'geojson', data: empty },
       lights: { type: 'geojson', data: empty },
       grid: { type: 'geojson', data: grid() },
@@ -75,6 +88,16 @@ export function style(): StyleSpecification {
         type: 'fill',
         source: 'countries',
         paint: { 'fill-color': '#e9e6d8', 'fill-color-transition': { duration: 500 } },
+      },
+      {
+        id: 'visited',
+        source: 'countries',
+        type: 'fill',
+        paint: {
+          'fill-color': ['to-color', ['coalesce', ['feature-state', 'mark'], 'transparent']],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.78, 8, 0.14, neutralZoom, 0],
+          'fill-color-transition': { duration: 0, delay: 0 },
+        },
       },
       {
         id: 'lakes',
@@ -245,21 +268,24 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
       : modern
         ? '#bcd4d8'
         : '#bfd7dd'
-  const land = dark
-    ? cinematic
-      ? '#26475b'
-      : '#38565a'
-    : expedition
-      ? '#e1e1cd'
-      : modern
-        ? '#e9e6d8'
-        : '#f2eee0'
+  const land =
+    theme === 'signature-atlas'
+      ? atlasLand(dark)
+      : dark
+        ? cinematic
+          ? '#26475b'
+          : '#38565a'
+        : expedition
+          ? '#e1e1cd'
+          : modern
+            ? '#e9e6d8'
+            : '#f2eee0'
   const accent = dark ? '#ffc16e' : '#c55528'
   const visits = latestVisits(trips)
   const color = (date: string) => visitColor(mode, theme, yearOf(date), year)
   const pairs = [...visits].map(([code, p]) => [
     code,
-    scene.country && scene.country !== code ? (dark ? '#395456' : '#c7cebf') : color(p.date),
+    scene.country && scene.country !== code ? mutedVisit(dark) : color(p.date),
   ])
   const [first, ...rest] = pairs
   const fill: ExpressionSpecification = [
@@ -272,13 +298,14 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   ]
   map.setPaintProperty('sea', 'background-color', sea)
   map.setPaintProperty('lakes', 'fill-color', sea)
+  const labels = pinNames(scene)
   map.setFilter(
     'cities',
-    scene.focused
+    labels.length
       ? [
           'all',
           ['==', ['geometry-type'], 'Point'],
-          ['!', ['in', ['get', 'name'], ['literal', scene.focused.stops.map((s) => s.place.name)]]],
+          ['!', ['in', ['get', 'name'], ['literal', labels]]],
         ]
       : ['==', ['geometry-type'], 'Point'],
   )
@@ -430,54 +457,29 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
   }
 }
 
-// A mark changes only the wash above the relief, without recreating annotations or routes.
+const painted = new WeakMap<WorldMap, ReadonlyMap<string, string>>()
+
+// The detailed source is installed lazily, often after the initial marks.
+export function initializeDetailedMarks(map: WorldMap) {
+  painted.get(map)?.forEach((mark, id) => {
+    map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { mark })
+  })
+}
+
+// Keep the layer and its tiles stable while editing or acknowledging a save.
 export function paintMarks(map: WorldMap, colors?: ReadonlyMap<string, string>) {
-  if (!colors?.size) {
-    if (map.getLayer('fine-visited')) map.removeLayer('fine-visited')
-    if (map.getLayer('visited')) map.removeLayer('visited')
-    return
+  const previous = painted.get(map)
+  const detailed = map.getSource('geography')
+  function set(id: string, mark: string | null) {
+    map.setFeatureState({ source: 'countries', id }, { mark })
+    if (detailed) map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { mark })
   }
-  const [one, ...others] = colors
-  const fill: ExpressionSpecification = [
-    'match',
-    ['get', 'code'],
-    one[0],
-    one[1],
-    ...others.flat(),
-    'transparent',
-  ]
-  if (map.getLayer('fine-visited')) map.setPaintProperty('fine-visited', 'fill-color', fill)
-  if (map.getLayer('visited')) map.setPaintProperty('visited', 'fill-color', fill)
-  else
-    map.addLayer(
-      {
-        id: 'visited',
-        source: 'countries',
-        type: 'fill',
-        paint: {
-          'fill-color': fill,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.78, 8, 0.14, neutralZoom, 0],
-          'fill-color-transition': { duration: 120 },
-        },
-      },
-      map.getLayer('shade') ? 'shade' : 'border',
-    )
-  if (map.getLayer('fine-land') && !map.getLayer('fine-visited')) {
-    const layer = map.getLayer('visited')?.serialize()
-    if (layer?.type === 'fill') {
-      const active = map.getLayer('land')?.maxzoom === 4
-      map.addLayer(
-        {
-          ...layer,
-          id: 'fine-visited',
-          minzoom: 4,
-          source: 'geography',
-          'source-layer': 'land',
-          layout: { visibility: map.getLayoutProperty('fine-land', 'visibility') },
-        },
-        'visited',
-      )
-      map.setLayerZoomRange('visited', 0, active ? 4 : 24)
-    }
-  }
+  previous?.forEach((_, id) => {
+    if (!colors?.has(id)) set(id, null)
+  })
+  colors?.forEach((mark, id) => {
+    if (previous?.get(id) !== mark) set(id, mark)
+  })
+  if (colors) painted.set(map, colors)
+  else painted.delete(map)
 }

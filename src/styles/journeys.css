@@ -288,9 +288,6 @@
   .country-panel .summary-list {
     max-height: 24svh;
   }
-  .country-panel .country-legend {
-    margin: 4px 0 8px;
-  }
   .country-panel .country-tabs button {
     padding: 0 9px;
     font-size: 13px;
@@ -340,4 +337,93 @@
   .journey-dialog .journey-actions {
     margin-top: 0;
   }
+}
+.picking-pin .start-header,
+.picking-pin .start-copy,
+.picking-pin .annotations,
+.picking-pin .start-zoom button:last-child {
+  visibility: hidden;
+}
+.start-page.signature-atlas.picking-pin .start-spread .start-map {
+  visibility: visible;
+  max-height: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 20;
+  background: var(--surface);
+}
+.picking-pin .start-map .earth {
+  mask-image: none;
+}
+.pin-controls {
+  position: absolute;
+  z-index: 6;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  width: min(94%, 600px);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 6px 32px #1235;
+  text-align: center;
+  font: 500 14px/1.5 var(--sans);
+}
+.pin-controls small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.pin-controls button {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.picking-pin .start-map .start-zoom {
+  bottom: auto;
+  top: 15%;
+  left: 18px;
+}
+.place-picker .pin-open {
+  margin-top: 8px;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .pin-controls div {
+    order: -1;
+    width: 100%;
+  }
+}
+.start-page.picking-pin .start-spread .start-map .start-zoom {
+  display: grid;
+  z-index: 4;
+}
+.start-page.picking-pin .start-zoom button:not(:last-child) {
+  display: grid;
+}
+.picking-pin .drag-note {
+  display: none;
+}
+.pin-controls button.pill {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 24px;
+}
+.picking-pin .layer-switch {
+  display: none;
+}
+.picking-pin .start-map:has([data-streets]) .street-credit {
+  bottom: 2px;
+  right: 4px;
+}
+.picking-pin .start-map .terrain-credit {
+  bottom: auto;
+  top: 6px;
+  right: 6px;
 }

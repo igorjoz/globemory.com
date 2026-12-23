@@ -3,19 +3,11 @@ import {
   latest,
   normalizePropertyExpression,
 } from '@maplibre/maplibre-gl-style-spec'
-import type { LayerSpecification, Map as WorldMap } from 'maplibre-gl'
+import type { Map as WorldMap } from 'maplibre-gl'
 import { expect, it } from 'vitest'
-import { paintMarks, style } from './layers'
+import { initializeDetailedMarks, paintMarks, style } from './layers'
 
 const layers = style().layers
-paintMarks(
-  {
-    getLayer: (id: string) => layers.find((layer) => layer.id === id),
-    addLayer: (layer: LayerSpecification) => layers.push(layer),
-  } as unknown as WorldMap,
-  new Map([['ITA', '#ffad22']]),
-)
-
 function opacity(id: string) {
   const layer = layers.find((layer) => layer.id === id)
   if (layer?.type !== 'fill') throw new Error('Missing fill layer ' + id)
@@ -42,4 +34,31 @@ it.each([
   expect(highlight(zoom)).toBe(0)
   expect(highlight(zoom, true)).toBeCloseTo(hovered)
   expect(mark(zoom)).toBeCloseTo(marked)
+})
+
+it('changes only the selected country, including after detailed tiles load', () => {
+  const calls: string[] = []
+  let detailed = false
+  const map = {
+    getSource: () => detailed,
+    setFeatureState: (
+      { source, id }: { source: string; id: string },
+      { mark }: { mark: string | null },
+    ) => calls.push([source, id, mark].join('/')),
+  } as unknown as WorldMap
+  const first = new Map([['POL', '#ffad22']])
+  paintMarks(map, first)
+  detailed = true
+  initializeDetailedMarks(map)
+  paintMarks(map, new Map(first))
+  expect(calls).toEqual(['countries/POL/#ffad22', 'geography/POL/#ffad22'])
+  calls.length = 0
+  paintMarks(map, new Map([...first, ['ITA', '#ffad22']]))
+  paintMarks(map, first)
+  expect(calls).toEqual([
+    'countries/ITA/#ffad22',
+    'geography/ITA/#ffad22',
+    'countries/ITA/',
+    'geography/ITA/',
+  ])
 })

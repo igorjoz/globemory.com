@@ -1,13 +1,14 @@
+import { PinPicker, type PinRequest } from './PinPicker'
 import type { Country } from '../domain/model'
 import { tr, language, countryName, quantity } from '../i18n'
-import { streets, type StreetMode } from './streets'
+import { returnToAtlas, streets, type StreetMode } from './streets'
 import { journeyFrame } from '../domain/journeys'
 import { useEffect, useLayoutEffect, useRef, useState, useImperativeHandle, type Ref } from 'react'
 import { Map as WorldMap, setWorkerUrl, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useReducedMotion } from 'motion/react'
-import { paintMarks, style, updateScene, type Scene } from './layers'
+import { paintMarks, pinNames, style, updateScene, type Scene } from './layers'
 import { days, formatDate, latestVisits, photoUrl } from '../domain/history'
 import { mountAnnotations } from './annotations'
 import { placeHint } from './hint'
@@ -26,7 +27,9 @@ export interface Controls {
   read: () => Camera | undefined
 }
 interface Props {
+  pinRequest?: PinRequest
   streetMode?: StreetMode
+  restoreMode?: (mode: StreetMode) => void
   locate?: { position: Coordinates }
   scene: Scene
   flat: boolean
@@ -37,6 +40,7 @@ interface Props {
   countryColors?: ReadonlyMap<string, string>
   mark?: (code: string) => void
   country?: (code: string) => void
+  ready?: (value: boolean) => void
   interrupt?: () => void
 }
 interface Hint {
@@ -81,7 +85,9 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo): Camera {
 }
 export function World({
   ref,
+  pinRequest,
   streetMode,
+  restoreMode,
   locate,
   countryColors,
   scene,
@@ -92,10 +98,14 @@ export function World({
   country,
   mark,
   interrupt,
+  ready,
 }: Props) {
   const annotations = useRef<HTMLDivElement>(null)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<WorldMap>()
+  useEffect(() => {
+    ready?.(!!map)
+  }, [map, ready])
   const [error, setError] = useState(false)
   const [hint, setHint] = useState<Hint>()
   const label = useRef<HTMLElement>(null)
@@ -182,10 +192,19 @@ export function World({
     if (!map) return
     map.setProjection({ type: flat ? 'mercator' : 'globe' })
     const container = map.getContainer()
+    let expanded = false
     const resize = () => {
       // A detached map can receive one last observer notification.
       if (!container.isConnected || !container.clientWidth || !container.clientHeight) return
       map.resize()
+      if (container.closest('.picking-pin')) return
+      const exploring = !!container
+        .closest('main')
+        ?.querySelector('.explore-toggle[aria-pressed=true]')
+      const transition = expanded !== exploring
+      expanded = exploring
+      // Only the untouched overview scales with its container during exploration.
+      if (transition && !home.current) return
       if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current))
       else if (framing.current && framedTrip.current)
         map.jumpTo(frameJourney(map, journeyFrame(framedTrip.current)))
@@ -217,12 +236,33 @@ export function World({
       observer.disconnect()
     }
   }, [map, flat])
-  const stopNames = JSON.stringify(scene.focused?.stops.map((s) => s.place.name) ?? [])
-  useEffect(() => {
+  const stopNames = JSON.stringify(pinNames(scene))
+  const [visibleMode, setVisibleMode] = useState(streetMode)
+  const streetLayers = useRef<ReturnType<typeof streets>>(undefined)
+  useLayoutEffect(() => {
+    if (!map || !visibleMode) return
+    const layers = streets(map, visibleMode, scene.dark, JSON.parse(stopNames))
+    streetLayers.current = layers
+    return () => {
+      layers?.dispose()
+      streetLayers.current = undefined
+    }
+  }, [map, visibleMode, scene.dark, stopNames, language()])
+  useLayoutEffect(() => {
     if (!map) return
+    const layers = streetLayers.current
+    if (streetMode === 'atlas' && layers && !reduced) {
+      return returnToAtlas(
+        map,
+        layers,
+        () => setVisibleMode('atlas'),
+        () => restoreMode?.(visibleMode ?? 'auto'),
+      )
+    }
     map.setMaxZoom(streetMode && streetMode !== 'atlas' ? 17 : 10)
-    if (streetMode) return streets(map, streetMode, scene.dark, JSON.parse(stopNames))
-  }, [map, streetMode, scene.dark, stopNames, language()])
+    if (streetMode === visibleMode) layers?.fade(false)
+    else setVisibleMode(streetMode)
+  }, [map, streetMode, visibleMode, restoreMode, reduced, scene.dark, stopNames, language()])
   useEffect(() => {
     if (!map) return
     const previous = framedTrip.current
@@ -278,8 +318,8 @@ export function World({
     const photos = new Map(
       scene.trips.flatMap((t) => t.entries.map((e) => [e.photo.id, e.photo] as const)),
     )
-    let hoverId: number | undefined
-    function hover(id: number, value: boolean) {
+    let hoverId: string | undefined
+    function hover(id: string, value: boolean) {
       map?.setFeatureState({ source: 'countries', id }, { hover: value })
       if (map?.getSource('geography'))
         map.setFeatureState({ source: 'geography', sourceLayer: 'land', id }, { hover: value })
@@ -291,7 +331,8 @@ export function World({
       setHint(undefined)
     }
     function pick(event: MapMouseEvent, click = false) {
-      if (!map || map.isMoving() || (!click && matchMedia('(hover: none)').matches)) return
+      if (pinRequest || !map || map.isMoving() || (!click && matchMedia('(hover: none)').matches))
+        return
       const { x, y } = event.point
       const area = click ? 9 : 4
       const point = map.queryRenderedFeatures(
@@ -349,10 +390,10 @@ export function World({
         }
         return
       }
-      if (hoverId !== country?.id) {
+      if (hoverId !== country?.properties.code) {
         reset()
         if (country) {
-          hoverId = Number(country.id)
+          hoverId = String(country.properties.code)
           hover(hoverId, true)
         }
       }
@@ -383,7 +424,7 @@ export function World({
       map.off('mouseout', reset)
       map.off('click', click)
     }
-  }, [map, scene, reduced, language()])
+  }, [map, scene, reduced, language(), pinRequest])
   useLayoutEffect(() => {
     const el = label.current
     if (!el || !hint || !map) return
@@ -477,6 +518,7 @@ export function World({
   )
   return (
     <>
+      {map && pinRequest && <PinPicker map={map} request={pinRequest} />}
       <div className="earth">
         <div className="world" ref={node} />
         <div className="sphere" />
