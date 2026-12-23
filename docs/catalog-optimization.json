@@ -1,0 +1,482 @@
+[
+  {
+    "variant": "ref",
+    "bytes": 662757376,
+    "indexes": 362037248,
+    "afterTwoUpdates": 731553792,
+    "postBytes": 772890624,
+    "textQueries": 1049,
+    "uniqueQueries": 1010,
+    "p95Rounds": {
+      "prefix": [
+        25.088527999999997,
+        21.806906000000026,
+        34.97467100000017
+      ],
+      "typo": [
+        451.53200100000004,
+        371.95255199999974,
+        407.8467620000001
+      ],
+      "gps": [
+        1106.6878149999975,
+        715.4768689999983,
+        801.4087729999992
+      ]
+    },
+    "differences": 4,
+    "changes": 4,
+    "pass": false,
+    "prefix": 25.088527999999997,
+    "typo": 407.8467620000001,
+    "gps": 801.4087729999992,
+    "phases": [
+      {
+        "variant": "ref",
+        "phase": "build",
+        "seconds": 36.423112906,
+        "cpuSeconds": 44.119836,
+        "peakAnon": 117231616,
+        "diskDelta": 663003136,
+        "freeMin": 18067582976,
+        "wal": 753192376,
+        "temp": 346079232
+      },
+      {
+        "variant": "ref",
+        "phase": "reload",
+        "seconds": 9.808006980999998,
+        "cpuSeconds": 17.919771,
+        "peakAnon": 50012160,
+        "diskDelta": 29351936,
+        "freeMin": 15578324992,
+        "wal": 80731680,
+        "temp": 0
+      },
+      {
+        "variant": "ref",
+        "phase": "repeat",
+        "seconds": 7.959605755,
+        "cpuSeconds": 15.139688,
+        "peakAnon": 52924416,
+        "diskDelta": 24596480,
+        "freeMin": 15559237632,
+        "wal": 64773248,
+        "temp": 0
+      },
+      {
+        "variant": "ref",
+        "phase": "rollback",
+        "seconds": 3.2933860520000016,
+        "cpuSeconds": 6.160121,
+        "peakAnon": 177782784,
+        "diskDelta": 6320128,
+        "freeMin": 15558254592,
+        "wal": 35017968,
+        "temp": 0
+      },
+      {
+        "variant": "ref",
+        "phase": "restore",
+        "seconds": 7.0691721040000015,
+        "cpuSeconds": 13.288268,
+        "peakAnon": 55635968,
+        "diskDelta": 21331968,
+        "freeMin": 15542431744,
+        "wal": 77915224,
+        "temp": 0
+      }
+    ],
+    "peakAnon": 802742272,
+    "minFree": 15542431744,
+    "projectionsGiB": [
+      13.284311169783827,
+      19.92646675467574,
+      26.568622339567654
+    ]
+  },
+  {
+    "variant": "a",
+    "bytes": 581599232,
+    "indexes": 280879104,
+    "afterTwoUpdates": 627974144,
+    "postBytes": 666517504,
+    "textQueries": 1049,
+    "uniqueQueries": 1010,
+    "p95Rounds": {
+      "prefix": [
+        35.784850000000006,
+        30.38280400000008,
+        28.33866899999998
+      ],
+      "typo": [
+        497.65528300000005,
+        429.67587300000014,
+        362.1230179999993
+      ],
+      "gps": [
+        806.6539270000012,
+        735.0695960000012,
+        663.8589260000008
+      ]
+    },
+    "differences": 0,
+    "changes": 4,
+    "pass": false,
+    "prefix": 30.38280400000008,
+    "typo": 429.67587300000014,
+    "gps": 735.0695960000012,
+    "phases": [
+      {
+        "variant": "a",
+        "phase": "build",
+        "seconds": 32.026228707,
+        "cpuSeconds": 38.254058,
+        "peakAnon": 41529344,
+        "diskDelta": 581541888,
+        "freeMin": 17486004224,
+        "wal": 680085592,
+        "temp": 252428288
+      },
+      {
+        "variant": "a",
+        "phase": "reload",
+        "seconds": 8.902493476,
+        "cpuSeconds": 17.536904,
+        "peakAnon": 100548608,
+        "diskDelta": 20004864,
+        "freeMin": 15503134720,
+        "wal": 208363000,
+        "temp": 0
+      },
+      {
+        "variant": "a",
+        "phase": "repeat",
+        "seconds": 6.187811253,
+        "cpuSeconds": 12.561309,
+        "peakAnon": 286982144,
+        "diskDelta": 22466560,
+        "freeMin": 15482478592,
+        "wal": 57646648,
+        "temp": 0
+      },
+      {
+        "variant": "a",
+        "phase": "rollback",
+        "seconds": 2.3505035180000013,
+        "cpuSeconds": 4.996081,
+        "peakAnon": 181903360,
+        "diskDelta": 14295040,
+        "freeMin": 15468183552,
+        "wal": 34363768,
+        "temp": 0
+      },
+      {
+        "variant": "a",
+        "phase": "restore",
+        "seconds": 6.7188810010000015,
+        "cpuSeconds": 13.320115,
+        "peakAnon": 288739328,
+        "diskDelta": 12075008,
+        "freeMin": 15462920192,
+        "wal": 67684256,
+        "temp": 0
+      }
+    ],
+    "peakAnon": 907362304,
+    "minFree": 15462920192,
+    "projectionsGiB": [
+      11.65757704670992,
+      17.48636557006488,
+      23.31515409341984
+    ]
+  },
+  {
+    "variant": "b",
+    "bytes": 573603840,
+    "indexes": 283566080,
+    "afterTwoUpdates": 616857600,
+    "postBytes": 644366336,
+    "textQueries": 1049,
+    "uniqueQueries": 1010,
+    "p95Rounds": {
+      "prefix": [
+        23.675948999999946,
+        34.215560000000096,
+        32.82084499999996
+      ],
+      "typo": [
+        620.4914720000015,
+        350.16837699999996,
+        357.0932819999998
+      ],
+      "gps": [
+        1154.933191,
+        685.7386029999998,
+        655.5812370000003
+      ]
+    },
+    "differences": 0,
+    "changes": 4,
+    "pass": false,
+    "prefix": 32.82084499999996,
+    "typo": 357.0932819999998,
+    "gps": 685.7386029999998,
+    "phases": [
+      {
+        "variant": "b",
+        "phase": "build",
+        "seconds": 36.194433199,
+        "cpuSeconds": 74.562486,
+        "peakAnon": 139628544,
+        "diskDelta": 574361600,
+        "freeMin": 16911437824,
+        "wal": 721393400,
+        "temp": 317537328
+      },
+      {
+        "variant": "b",
+        "phase": "reload",
+        "seconds": 8.508706045,
+        "cpuSeconds": 16.160909,
+        "peakAnon": 283426816,
+        "diskDelta": 43589632,
+        "freeMin": 15400198144,
+        "wal": 186752168,
+        "temp": 16208911
+      },
+      {
+        "variant": "b",
+        "phase": "repeat",
+        "seconds": 6.853249569000002,
+        "cpuSeconds": 13.368316,
+        "peakAnon": 180895744,
+        "diskDelta": 12161024,
+        "freeMin": 15394832384,
+        "wal": 75359448,
+        "temp": 16208911
+      },
+      {
+        "variant": "b",
+        "phase": "rollback",
+        "seconds": 3.435851823000001,
+        "cpuSeconds": 6.680026,
+        "peakAnon": 174075904,
+        "diskDelta": 7938048,
+        "freeMin": 15392698368,
+        "wal": 37593856,
+        "temp": 0
+      },
+      {
+        "variant": "b",
+        "phase": "restore",
+        "seconds": 6.330928204,
+        "cpuSeconds": 14.094469,
+        "peakAnon": 72404992,
+        "diskDelta": 15544320,
+        "freeMin": 15384526848,
+        "wal": 79321992,
+        "temp": 0
+      }
+    ],
+    "peakAnon": 985866240,
+    "minFree": 15384526848,
+    "projectionsGiB": [
+      11.497317381410623,
+      17.245976072115933,
+      22.994634762821246
+    ]
+  },
+  {
+    "variant": "c",
+    "bytes": 537362432,
+    "indexes": 256540672,
+    "afterTwoUpdates": 578707456,
+    "postBytes": 616562688,
+    "textQueries": 1049,
+    "uniqueQueries": 1010,
+    "p95Rounds": {
+      "prefix": [
+        23.417577000000165,
+        24.26551600000016,
+        28.46730700000012
+      ],
+      "typo": [
+        32.10262899999975,
+        28.784881999999925,
+        47.787604999999985
+      ],
+      "gps": [
+        694.2901349999993,
+        694.0994069999997,
+        649.8243790000001
+      ]
+    },
+    "differences": 0,
+    "changes": 4,
+    "pass": false,
+    "prefix": 24.26551600000016,
+    "typo": 32.10262899999975,
+    "gps": 694.0994069999997,
+    "phases": [
+      {
+        "variant": "c",
+        "phase": "build",
+        "seconds": 40.737810572,
+        "cpuSeconds": 95.644099,
+        "peakAnon": 304799744,
+        "diskDelta": 537944064,
+        "freeMin": 16373485568,
+        "wal": 648539184,
+        "temp": 201007104
+      },
+      {
+        "variant": "c",
+        "phase": "reload",
+        "seconds": 11.256334806,
+        "cpuSeconds": 20.094493,
+        "peakAnon": 72249344,
+        "diskDelta": 43065344,
+        "freeMin": 15335612416,
+        "wal": 156983472,
+        "temp": 98765975
+      },
+      {
+        "variant": "c",
+        "phase": "repeat",
+        "seconds": 9.328769241,
+        "cpuSeconds": 17.569102,
+        "peakAnon": 205910016,
+        "diskDelta": 45662208,
+        "freeMin": 15311335424,
+        "wal": 121461768,
+        "temp": 98765975
+      },
+      {
+        "variant": "c",
+        "phase": "rollback",
+        "seconds": 5.459492459999998,
+        "cpuSeconds": 10.420184,
+        "peakAnon": 289591296,
+        "diskDelta": 6008832,
+        "freeMin": 15331389440,
+        "wal": 42137328,
+        "temp": 81213576
+      },
+      {
+        "variant": "c",
+        "phase": "restore",
+        "seconds": 8.543155548,
+        "cpuSeconds": 16.169997,
+        "peakAnon": 184225792,
+        "diskDelta": 19632128,
+        "freeMin": 15314329600,
+        "wal": 63379208,
+        "temp": 81165160
+      }
+    ],
+    "peakAnon": 903659520,
+    "minFree": 15311335424,
+    "projectionsGiB": [
+      10.770894472308072,
+      16.156341708462108,
+      21.541788944616144
+    ]
+  },
+  {
+    "variant": "d",
+    "bytes": 502685696,
+    "indexes": 246996992,
+    "afterTwoUpdates": 540246016,
+    "postBytes": 574603264,
+    "textQueries": 1049,
+    "uniqueQueries": 1010,
+    "p95Rounds": {
+      "prefix": [
+        32.9523529999999,
+        32.70111100000008,
+        29.61338599999999
+      ],
+      "typo": [
+        32.506343000000015,
+        30.90369899999996,
+        33.84600899999987
+      ],
+      "gps": [
+        790.5103450000006,
+        804.1205420000006,
+        826.1232660000005
+      ]
+    },
+    "differences": 0,
+    "changes": 4,
+    "pass": false,
+    "prefix": 32.70111100000008,
+    "typo": 32.506343000000015,
+    "gps": 804.1205420000006,
+    "phases": [
+      {
+        "variant": "d",
+        "phase": "build",
+        "seconds": 84.178404857,
+        "cpuSeconds": 291.571001,
+        "peakAnon": 923918336,
+        "diskDelta": 893435904,
+        "freeMin": 15479287808,
+        "wal": 1100655968,
+        "temp": 397139968
+      },
+      {
+        "variant": "d",
+        "phase": "reload",
+        "seconds": 9.695529465,
+        "cpuSeconds": 18.289127,
+        "peakAnon": 193368064,
+        "diskDelta": 51949568,
+        "freeMin": 15247478784,
+        "wal": 152401864,
+        "temp": 98765975
+      },
+      {
+        "variant": "d",
+        "phase": "repeat",
+        "seconds": 8.88888554,
+        "cpuSeconds": 16.756339,
+        "peakAnon": 79622144,
+        "diskDelta": 28356608,
+        "freeMin": 15253286912,
+        "wal": 44305648,
+        "temp": 98765975
+      },
+      {
+        "variant": "d",
+        "phase": "rollback",
+        "seconds": 4.772064962,
+        "cpuSeconds": 9.371843,
+        "peakAnon": 75427840,
+        "diskDelta": 7655424,
+        "freeMin": 15257001984,
+        "wal": 38853904,
+        "temp": 81213576
+      },
+      {
+        "variant": "d",
+        "phase": "restore",
+        "seconds": 8.200793059,
+        "cpuSeconds": 16.443635,
+        "peakAnon": 167301120,
+        "diskDelta": 17457152,
+        "freeMin": 15243821056,
+        "wal": 88903912,
+        "temp": 81165160
+      }
+    ],
+    "peakAnon": 923918336,
+    "minFree": 15243821056,
+    "projectionsGiB": [
+      10.075833854263069,
+      15.113750781394602,
+      20.151667708526137
+    ]
+  }
+]

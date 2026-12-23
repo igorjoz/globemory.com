@@ -1,0 +1,394 @@
+{
+  "AG": {
+    "parts": 1,
+    "sourceBytes": 3004678,
+    "selected": 168,
+    "storedBytes": 227810,
+    "reused": false
+  },
+  "AI": {
+    "parts": 1,
+    "sourceBytes": 1090586,
+    "selected": 50,
+    "storedBytes": 72016,
+    "reused": false
+  },
+  "AR": {
+    "parts": 1,
+    "sourceBytes": 439599132,
+    "selected": 35349,
+    "storedBytes": 12967685,
+    "reused": false
+  },
+  "AW": {
+    "parts": 1,
+    "sourceBytes": 4820358,
+    "selected": 211,
+    "storedBytes": 179863,
+    "reused": false
+  },
+  "BB": {
+    "parts": 1,
+    "sourceBytes": 8420403,
+    "selected": 250,
+    "storedBytes": 142994,
+    "reused": false
+  },
+  "BL": {
+    "parts": 1,
+    "sourceBytes": 1127545,
+    "selected": 95,
+    "storedBytes": 78020,
+    "reused": false
+  },
+  "BM": {
+    "parts": 1,
+    "sourceBytes": 2317573,
+    "selected": 450,
+    "storedBytes": 229301,
+    "reused": false
+  },
+  "BO": {
+    "parts": 1,
+    "sourceBytes": 176019867,
+    "selected": 9045,
+    "storedBytes": 3641962,
+    "reused": false
+  },
+  "BQ": {
+    "parts": 1,
+    "sourceBytes": 3151031,
+    "selected": 169,
+    "storedBytes": 144378,
+    "reused": false
+  },
+  "BR": {
+    "parts": 5,
+    "sourceBytes": 2127075737,
+    "selected": 84864,
+    "storedBytes": 35800302,
+    "reused": false
+  },
+  "BS": {
+    "parts": 1,
+    "sourceBytes": 14434961,
+    "selected": 918,
+    "storedBytes": 1965872,
+    "reused": false
+  },
+  "BZ": {
+    "parts": 1,
+    "sourceBytes": 18314913,
+    "selected": 1094,
+    "storedBytes": 876483,
+    "reused": false
+  },
+  "CA": {
+    "parts": 20,
+    "sourceBytes": 6533552238,
+    "selected": 162600,
+    "storedBytes": 259305242,
+    "reused": false
+  },
+  "CL": {
+    "parts": 1,
+    "sourceBytes": 354103778,
+    "selected": 24828,
+    "storedBytes": 34028892,
+    "reused": false
+  },
+  "CO": {
+    "parts": 1,
+    "sourceBytes": 336276955,
+    "selected": 20921,
+    "storedBytes": 9617561,
+    "reused": false
+  },
+  "CR": {
+    "parts": 1,
+    "sourceBytes": 39269351,
+    "selected": 5259,
+    "storedBytes": 1993779,
+    "reused": false
+  },
+  "CU": {
+    "parts": 1,
+    "sourceBytes": 63797264,
+    "selected": 4852,
+    "storedBytes": 3435866,
+    "reused": false
+  },
+  "CW": {
+    "parts": 1,
+    "sourceBytes": 6779790,
+    "selected": 458,
+    "storedBytes": 203588,
+    "reused": false
+  },
+  "DM": {
+    "parts": 1,
+    "sourceBytes": 3486153,
+    "selected": 194,
+    "storedBytes": 168397,
+    "reused": false
+  },
+  "DO": {
+    "parts": 1,
+    "sourceBytes": 34592231,
+    "selected": 1609,
+    "storedBytes": 2634569,
+    "reused": false
+  },
+  "EC": {
+    "parts": 1,
+    "sourceBytes": 126243249,
+    "selected": 8611,
+    "storedBytes": 2648089,
+    "reused": false
+  },
+  "FK": {
+    "parts": 1,
+    "sourceBytes": 5936498,
+    "selected": 1190,
+    "storedBytes": 2266948,
+    "reused": false
+  },
+  "GD": {
+    "parts": 1,
+    "sourceBytes": 3772019,
+    "selected": 180,
+    "storedBytes": 188173,
+    "reused": false
+  },
+  "GF": {
+    "parts": 1,
+    "sourceBytes": 14480776,
+    "selected": 744,
+    "storedBytes": 669077,
+    "reused": false
+  },
+  "GL": {
+    "parts": 1,
+    "sourceBytes": 26931687,
+    "selected": 10735,
+    "storedBytes": 10682559,
+    "reused": false
+  },
+  "GP": {
+    "parts": 1,
+    "sourceBytes": 24924087,
+    "selected": 1019,
+    "storedBytes": 1214937,
+    "reused": false
+  },
+  "GS": {
+    "parts": 1,
+    "sourceBytes": 1655670,
+    "selected": 506,
+    "storedBytes": 1091351,
+    "reused": false
+  },
+  "GT": {
+    "parts": 1,
+    "sourceBytes": 131477020,
+    "selected": 2922,
+    "storedBytes": 2222545,
+    "reused": false
+  },
+  "GY": {
+    "parts": 1,
+    "sourceBytes": 15792814,
+    "selected": 816,
+    "storedBytes": 531914,
+    "reused": false
+  },
+  "HN": {
+    "parts": 1,
+    "sourceBytes": 74444146,
+    "selected": 2379,
+    "storedBytes": 1397683,
+    "reused": false
+  },
+  "HT": {
+    "parts": 1,
+    "sourceBytes": 70485563,
+    "selected": 967,
+    "storedBytes": 1346478,
+    "reused": false
+  },
+  "JM": {
+    "parts": 1,
+    "sourceBytes": 38688181,
+    "selected": 1948,
+    "storedBytes": 740259,
+    "reused": false
+  },
+  "KN": {
+    "parts": 1,
+    "sourceBytes": 1720303,
+    "selected": 136,
+    "storedBytes": 123690,
+    "reused": false
+  },
+  "KY": {
+    "parts": 1,
+    "sourceBytes": 1782351,
+    "selected": 151,
+    "storedBytes": 149630,
+    "reused": false
+  },
+  "LC": {
+    "parts": 1,
+    "sourceBytes": 4785526,
+    "selected": 315,
+    "storedBytes": 182498,
+    "reused": false
+  },
+  "MF": {
+    "parts": 1,
+    "sourceBytes": 2102512,
+    "selected": 100,
+    "storedBytes": 171677,
+    "reused": false
+  },
+  "MQ": {
+    "parts": 1,
+    "sourceBytes": 20391229,
+    "selected": 618,
+    "storedBytes": 642803,
+    "reused": false
+  },
+  "MS": {
+    "parts": 1,
+    "sourceBytes": 579522,
+    "selected": 32,
+    "storedBytes": 42058,
+    "reused": false
+  },
+  "MX": {
+    "parts": 1,
+    "sourceBytes": 651771989,
+    "selected": 41568,
+    "storedBytes": 29915034,
+    "reused": false
+  },
+  "NI": {
+    "parts": 1,
+    "sourceBytes": 63244603,
+    "selected": 7397,
+    "storedBytes": 2219264,
+    "reused": false
+  },
+  "PA": {
+    "parts": 1,
+    "sourceBytes": 37185532,
+    "selected": 2684,
+    "storedBytes": 2717617,
+    "reused": false
+  },
+  "PE": {
+    "parts": 1,
+    "sourceBytes": 259796053,
+    "selected": 16422,
+    "storedBytes": 8757637,
+    "reused": false
+  },
+  "PM": {
+    "parts": 1,
+    "sourceBytes": 1553760,
+    "selected": 118,
+    "storedBytes": 121400,
+    "reused": false
+  },
+  "PR": {
+    "parts": 1,
+    "sourceBytes": 74639005,
+    "selected": 2841,
+    "storedBytes": 1205627,
+    "reused": false
+  },
+  "PY": {
+    "parts": 1,
+    "sourceBytes": 154825521,
+    "selected": 2932,
+    "storedBytes": 1599304,
+    "reused": false
+  },
+  "SR": {
+    "parts": 1,
+    "sourceBytes": 21486916,
+    "selected": 268,
+    "storedBytes": 257307,
+    "reused": false
+  },
+  "SV": {
+    "parts": 1,
+    "sourceBytes": 35303045,
+    "selected": 2925,
+    "storedBytes": 971907,
+    "reused": false
+  },
+  "SX": {
+    "parts": 1,
+    "sourceBytes": 1674009,
+    "selected": 80,
+    "storedBytes": 95630,
+    "reused": false
+  },
+  "TC": {
+    "parts": 1,
+    "sourceBytes": 1476776,
+    "selected": 112,
+    "storedBytes": 161574,
+    "reused": false
+  },
+  "TT": {
+    "parts": 1,
+    "sourceBytes": 17609865,
+    "selected": 648,
+    "storedBytes": 542385,
+    "reused": false
+  },
+  "US": {
+    "parts": 52,
+    "sourceBytes": 12135648516,
+    "selected": 478175,
+    "storedBytes": 303043053,
+    "reused": true
+  },
+  "UY": {
+    "parts": 1,
+    "sourceBytes": 57098575,
+    "selected": 2555,
+    "storedBytes": 1126454,
+    "reused": false
+  },
+  "VC": {
+    "parts": 1,
+    "sourceBytes": 3517239,
+    "selected": 194,
+    "storedBytes": 184854,
+    "reused": false
+  },
+  "VE": {
+    "parts": 1,
+    "sourceBytes": 129138970,
+    "selected": 16250,
+    "storedBytes": 9105105,
+    "reused": false
+  },
+  "VG": {
+    "parts": 1,
+    "sourceBytes": 1231742,
+    "selected": 104,
+    "storedBytes": 152987,
+    "reused": false
+  },
+  "VI": {
+    "parts": 1,
+    "sourceBytes": 3128664,
+    "selected": 493,
+    "storedBytes": 298742,
+    "reused": false
+  }
+}

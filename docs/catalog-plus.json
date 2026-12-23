@@ -1,0 +1,677 @@
+{
+  "minFree": 34325090304,
+  "fastIndexesUsed": [
+    "sparse_names_pkey",
+    "place_tokens_pkey",
+    "places_pkey",
+    "sparse_id",
+    "place_words_pkey",
+    "shortlist",
+    "word_similarity",
+    "pt"
+  ],
+  "results": [
+    {
+      "variant": "live",
+      "pass": false,
+      "performance": {
+        "prefix": {
+          "rounds": [
+            39.23111699999981,
+            29.3978689999999,
+            29.265941999999995
+          ],
+          "p95": 29.3978689999999,
+          "relative": 1,
+          "pass": true
+        },
+        "typo": {
+          "rounds": [
+            220.59325200000058,
+            235.56781,
+            232.27012000000013
+          ],
+          "p95": 232.27012000000013,
+          "relative": 1,
+          "pass": true
+        },
+        "gps": {
+          "rounds": [
+            889.266638000001,
+            737.5429029999996,
+            1231.146125000003
+          ],
+          "p95": 889.266638000001,
+          "relative": 1,
+          "pass": true
+        },
+        "mixed": {
+          "rounds": [
+            916.5312670000021,
+            583.4693310000002,
+            1087.4536469999985
+          ],
+          "p95": 916.5312670000021,
+          "relative": 1,
+          "pass": false
+        }
+      },
+      "edits": {
+        "bialowiski": {
+          "samples": 15,
+          "median": 682.4415509999999,
+          "max": 1669.9242080000004
+        },
+        "bialowiesxi": {
+          "samples": 15,
+          "median": 728.310257000001,
+          "max": 1638.827541999999
+        },
+        "bialowieskki": {
+          "samples": 15,
+          "median": 915.6505429999997,
+          "max": 1275.2412060000024
+        }
+      }
+    },
+    {
+      "variant": "plus",
+      "pass": false,
+      "performance": {
+        "prefix": {
+          "rounds": [
+            55.76158599999985,
+            29.466672000000017,
+            29.68120399999998
+          ],
+          "p95": 29.68120399999998,
+          "relative": 1.009637943484954,
+          "pass": true
+        },
+        "typo": {
+          "rounds": [
+            51.3053460000001,
+            27.728547000000162,
+            82.7244069999997
+          ],
+          "p95": 51.3053460000001,
+          "relative": 0.22088655226079046,
+          "pass": true
+        },
+        "gps": {
+          "rounds": [
+            1419.6925300000003,
+            684.2388969999993,
+            909.0752829999992
+          ],
+          "p95": 909.0752829999992,
+          "relative": 1.022275259358148,
+          "pass": true
+        },
+        "mixed": {
+          "rounds": [
+            733.8216190000021,
+            411.4707090000011,
+            475.7725999999966
+          ],
+          "p95": 475.7725999999966,
+          "relative": 0.5191013303422801,
+          "pass": false
+        }
+      },
+      "edits": {
+        "bialowieskki": {
+          "samples": 15,
+          "median": 411.4707090000011,
+          "max": 1083.6855709999982
+        },
+        "bialowiesxi": {
+          "samples": 15,
+          "median": 492.23852499999884,
+          "max": 935.9020060000003
+        },
+        "bialowiski": {
+          "samples": 15,
+          "median": 475.7725999999966,
+          "max": 1072.1439060000012
+        }
+      },
+      "differences": [
+        {
+          "q": "Canaima",
+          "lang": "pl"
+        },
+        {
+          "q": "Canaima",
+          "lang": "en",
+          "country": "CZE"
+        },
+        {
+          "q": "Lazienkz",
+          "lang": "pl"
+        },
+        {
+          "q": "Lazienkz",
+          "lang": "en",
+          "country": "CZE"
+        }
+      ],
+      "changedControls": [
+        "Canaima",
+        "Lazienkz"
+      ],
+      "afterRestoreCheck": {
+        "gpsInputs": 100,
+        "tests": [
+          "bialowiesxi",
+          "bialowieskki",
+          "bialowiski",
+          "Lazienkz",
+          "Canaima",
+          "Krakoww",
+          "Bratislava",
+          "Bratislva",
+          "Spissky hrd",
+          "Karlov must",
+          "Karkonsze",
+          "Zakopnae",
+          "Strbske plso",
+          "Tatrznski",
+          "Warszwa",
+          "Prahaa",
+          "Wielicza",
+          "Banska Bystrca",
+          "Koscie",
+          "Cesky Krumlv"
+        ],
+        "changed": [
+          "Lazienkz",
+          "Canaima",
+          "Krakoww",
+          "Prahaa",
+          "Cesky Krumlv"
+        ]
+      },
+      "layout": [
+        {
+          "relname": "exceptions",
+          "bytes": 16384,
+          "indexes": 8192
+        },
+        {
+          "relname": "osm_sources",
+          "bytes": 12517376,
+          "indexes": 5177344
+        },
+        {
+          "relname": "place_tokens",
+          "bytes": 87769088,
+          "indexes": 20439040
+        },
+        {
+          "relname": "place_words",
+          "bytes": 147243008,
+          "indexes": 104669184
+        },
+        {
+          "relname": "places",
+          "bytes": 102400000,
+          "indexes": 41598976
+        },
+        {
+          "relname": "sparse_names",
+          "bytes": 157720576,
+          "indexes": 74350592
+        }
+      ],
+      "freshBytes": 507666432,
+      "searchBytes": 507666432,
+      "afterTwoUpdatesBytes": 551387136,
+      "afterRestoreBytes": 594190336,
+      "phases": [
+        {
+          "variant": "plus",
+          "phase": "build",
+          "seconds": 37.334616308,
+          "cpuSeconds": 49.401669,
+          "peakAnon": 112095232,
+          "diskDelta": 555167744,
+          "freeMin": 35982077952,
+          "wal": 703216592,
+          "temp": 187637760
+        },
+        {
+          "variant": "plus",
+          "phase": "reload",
+          "seconds": 16.681635391999997,
+          "cpuSeconds": 21.886268,
+          "peakAnon": 111427584,
+          "diskDelta": 309911552,
+          "freeMin": 34842128384,
+          "wal": 471979904,
+          "temp": 98765975
+        },
+        {
+          "variant": "plus",
+          "phase": "repeat",
+          "seconds": 11.832506234999997,
+          "cpuSeconds": 18.401474,
+          "peakAnon": 83300352,
+          "diskDelta": 182435840,
+          "freeMin": 34663313408,
+          "wal": 355688304,
+          "temp": 98765975
+        },
+        {
+          "variant": "plus",
+          "phase": "rollback",
+          "seconds": 6.379893297999999,
+          "cpuSeconds": 10.699936,
+          "peakAnon": 45076480,
+          "diskDelta": 143933440,
+          "freeMin": 34518110208,
+          "wal": 36923296,
+          "temp": 81213576
+        },
+        {
+          "variant": "plus",
+          "phase": "restore",
+          "seconds": 13.146343249999997,
+          "cpuSeconds": 19.914925,
+          "peakAnon": 79314944,
+          "diskDelta": 87011328,
+          "freeMin": 34439352320,
+          "wal": 101145608,
+          "temp": 81165160
+        }
+      ],
+      "projectionsGiB": [
+        10.175667744121647,
+        15.263501616182468,
+        20.351335488243294
+      ]
+    },
+    {
+      "variant": "direct",
+      "pass": false,
+      "performance": {
+        "prefix": {
+          "rounds": [
+            34.32356400000003,
+            38.9264720000001,
+            44.60338300000012
+          ],
+          "p95": 38.9264720000001,
+          "relative": 1.324125636453453,
+          "pass": false
+        },
+        "typo": {
+          "rounds": [
+            36.06928999999991,
+            42.33411299999989,
+            35.681716999999935
+          ],
+          "p95": 36.06928999999991,
+          "relative": 0.15529027151662853,
+          "pass": true
+        },
+        "gps": {
+          "rounds": [
+            773.0390600000001,
+            838.0246880000004,
+            732.517488
+          ],
+          "p95": 773.0390600000001,
+          "relative": 0.8692995182396568,
+          "pass": true
+        },
+        "mixed": {
+          "rounds": [
+            447.7333529999996,
+            501.8056519999991,
+            450.7333490000001
+          ],
+          "p95": 450.7333490000001,
+          "relative": 0.49178174845615935,
+          "pass": false
+        }
+      },
+      "edits": {
+        "bialowiski": {
+          "samples": 15,
+          "median": 403.3517350000002,
+          "max": 558.4423779999997
+        },
+        "bialowieskki": {
+          "samples": 15,
+          "median": 456.833267,
+          "max": 582.0132510000003
+        },
+        "bialowiesxi": {
+          "samples": 15,
+          "median": 476.19888100000026,
+          "max": 668.3427989999982
+        }
+      },
+      "differences": [],
+      "changedControls": [],
+      "afterRestoreCheck": {
+        "gpsInputs": 100,
+        "tests": [
+          "bialowiesxi",
+          "bialowieskki",
+          "bialowiski",
+          "Lazienkz",
+          "Canaima",
+          "Krakoww",
+          "Bratislava",
+          "Bratislva",
+          "Spissky hrd",
+          "Karlov must",
+          "Karkonsze",
+          "Zakopnae",
+          "Strbske plso",
+          "Tatrznski",
+          "Warszwa",
+          "Prahaa",
+          "Wielicza",
+          "Banska Bystrca",
+          "Koscie",
+          "Cesky Krumlv"
+        ],
+        "changed": []
+      },
+      "changedAfterRebuild": [
+        "Canaima",
+        "Lazienkz"
+      ],
+      "layout": [
+        {
+          "relname": "exceptions",
+          "bytes": 16384,
+          "indexes": 8192
+        },
+        {
+          "relname": "osm_sources",
+          "bytes": 12517376,
+          "indexes": 5177344
+        },
+        {
+          "relname": "place_tokens",
+          "bytes": 104906752,
+          "indexes": 31285248
+        },
+        {
+          "relname": "place_words",
+          "bytes": 118489088,
+          "indexes": 82305024
+        },
+        {
+          "relname": "places",
+          "bytes": 102400000,
+          "indexes": 41598976
+        },
+        {
+          "relname": "sparse_names",
+          "bytes": 157720576,
+          "indexes": 74350592
+        }
+      ],
+      "freshBytes": 496050176,
+      "searchBytes": 508854272,
+      "afterTwoUpdatesBytes": 537329664,
+      "afterRestoreBytes": 576536576,
+      "phases": [
+        {
+          "variant": "direct",
+          "phase": "build",
+          "seconds": 38.238155199,
+          "cpuSeconds": 87.643385,
+          "peakAnon": 276344832,
+          "diskDelta": 566763520,
+          "freeMin": 35415302144,
+          "wal": 553353704,
+          "temp": 352946672
+        },
+        {
+          "variant": "direct",
+          "phase": "reload",
+          "seconds": 8.785575414,
+          "cpuSeconds": 16.993695,
+          "peakAnon": 231608320,
+          "diskDelta": 55828480,
+          "freeMin": 34391543808,
+          "wal": 196489600,
+          "temp": 103013424
+        },
+        {
+          "variant": "direct",
+          "phase": "repeat",
+          "seconds": 8.53908483,
+          "cpuSeconds": 20.484683,
+          "peakAnon": 260894720,
+          "diskDelta": 90832896,
+          "freeMin": 34338189312,
+          "wal": 55525848,
+          "temp": 10502144
+        },
+        {
+          "variant": "direct",
+          "phase": "rollback",
+          "seconds": 4.0043222220000025,
+          "cpuSeconds": 9.051631,
+          "peakAnon": 41799680,
+          "diskDelta": 23166976,
+          "freeMin": 34342977536,
+          "wal": 34245624,
+          "temp": 8814592
+        },
+        {
+          "variant": "direct",
+          "phase": "restore",
+          "seconds": 7.1890844619999985,
+          "cpuSeconds": 15.654188,
+          "peakAnon": 308891648,
+          "diskDelta": 29089792,
+          "freeMin": 34348081152,
+          "wal": 61252160,
+          "temp": 10502144
+        }
+      ],
+      "projectionsGiB": [
+        10.199476813249102,
+        15.299215219873654,
+        20.398953626498205
+      ]
+    },
+    {
+      "variant": "fast",
+      "pass": true,
+      "performance": {
+        "prefix": {
+          "rounds": [
+            24.33282600000007,
+            25.04434900000001,
+            23.404872999999952
+          ],
+          "p95": 24.33282600000007,
+          "relative": 0.8277071375479682,
+          "pass": true
+        },
+        "typo": {
+          "rounds": [
+            32.568310999999994,
+            37.371783999999934,
+            29.998571999999967
+          ],
+          "p95": 32.568310999999994,
+          "relative": 0.14021739429936134,
+          "pass": true
+        },
+        "gps": {
+          "rounds": [
+            721.6758250000003,
+            681.5720600000004,
+            669.182718
+          ],
+          "p95": 681.5720600000004,
+          "relative": 0.7664428540048296,
+          "pass": true
+        },
+        "mixed": {
+          "rounds": [
+            38.10533299999952,
+            44.0685940000003,
+            44.680936999999176
+          ],
+          "p95": 44.0685940000003,
+          "relative": 0.04808193193915358,
+          "pass": true
+        }
+      },
+      "edits": {
+        "bialowiski": {
+          "samples": 15,
+          "median": 31.600053999998636,
+          "max": 75.33075599999938
+        },
+        "bialowiesxi": {
+          "samples": 15,
+          "median": 25.409961999999723,
+          "max": 45.77725900000041
+        },
+        "bialowieskki": {
+          "samples": 15,
+          "median": 22.132566000000224,
+          "max": 59.98434199999974
+        }
+      },
+      "differences": [],
+      "changedControls": [],
+      "afterRestoreCheck": {
+        "gpsInputs": 100,
+        "tests": [
+          "bialowiesxi",
+          "bialowieskki",
+          "bialowiski",
+          "Lazienkz",
+          "Canaima",
+          "Krakoww",
+          "Bratislava",
+          "Bratislva",
+          "Spissky hrd",
+          "Karlov must",
+          "Karkonsze",
+          "Zakopnae",
+          "Strbske plso",
+          "Tatrznski",
+          "Warszwa",
+          "Prahaa",
+          "Wielicza",
+          "Banska Bystrca",
+          "Koscie",
+          "Cesky Krumlv"
+        ],
+        "changed": []
+      },
+      "layout": [
+        {
+          "relname": "exceptions",
+          "bytes": 16384,
+          "indexes": 8192
+        },
+        {
+          "relname": "osm_sources",
+          "bytes": 12517376,
+          "indexes": 5177344
+        },
+        {
+          "relname": "place_tokens",
+          "bytes": 104906752,
+          "indexes": 31285248
+        },
+        {
+          "relname": "place_words",
+          "bytes": 150708224,
+          "indexes": 114524160
+        },
+        {
+          "relname": "places",
+          "bytes": 102400000,
+          "indexes": 41598976
+        },
+        {
+          "relname": "sparse_names",
+          "bytes": 157720576,
+          "indexes": 74350592
+        }
+      ],
+      "freshBytes": 528269312,
+      "searchBytes": 541138944,
+      "afterTwoUpdatesBytes": 569516032,
+      "afterRestoreBytes": 601186304,
+      "phases": [
+        {
+          "variant": "fast",
+          "phase": "build",
+          "seconds": 54.207577139,
+          "cpuSeconds": 79.764656,
+          "peakAnon": 111439872,
+          "diskDelta": 819986432,
+          "freeMin": 34325090304,
+          "wal": 1002864464,
+          "temp": 548515102
+        },
+        {
+          "variant": "fast",
+          "phase": "reload",
+          "seconds": 6.661116648999999,
+          "cpuSeconds": 6.663135,
+          "peakAnon": 14516224,
+          "diskDelta": 51253248,
+          "freeMin": 34428755968,
+          "wal": 161135264,
+          "temp": 10510336
+        },
+        {
+          "variant": "fast",
+          "phase": "repeat",
+          "seconds": 6.52110338,
+          "cpuSeconds": 6.958128,
+          "peakAnon": 18300928,
+          "diskDelta": 47513600,
+          "freeMin": 34410057728,
+          "wal": 94575176,
+          "temp": 10502144
+        },
+        {
+          "variant": "fast",
+          "phase": "rollback",
+          "seconds": 3.7730379030000005,
+          "cpuSeconds": 4.005192,
+          "peakAnon": 17108992,
+          "diskDelta": 29020160,
+          "freeMin": 34409840640,
+          "wal": 54141248,
+          "temp": 8814592
+        },
+        {
+          "variant": "fast",
+          "phase": "restore",
+          "seconds": 6.850888575000001,
+          "cpuSeconds": 7.381491,
+          "peakAnon": 19197952,
+          "diskDelta": 44593152,
+          "freeMin": 34390917120,
+          "wal": 87794224,
+          "temp": 10502144
+        }
+      ],
+      "projectionsGiB": [
+        10.846590892085711,
+        16.269886338128565,
+        21.693181784171422
+      ]
+    }
+  ]
+}

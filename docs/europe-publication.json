@@ -1,0 +1,424 @@
+{
+  "MC": {
+    "iso": "MC",
+    "version": "2b3d9fbdbd3a823f",
+    "old": 12,
+    "places": 90,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SM": {
+    "iso": "SM",
+    "version": "eb91102f80039918",
+    "old": 15,
+    "places": 98,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "VA": {
+    "iso": "VA",
+    "version": "77d7e0a97d81c01e",
+    "old": 1,
+    "places": 205,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "JE": {
+    "iso": "JE",
+    "version": "615f59861e829061",
+    "old": 6,
+    "places": 478,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "LI": {
+    "iso": "LI",
+    "version": "76b82d0e9302ce4b",
+    "old": 14,
+    "places": 594,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GG": {
+    "iso": "GG",
+    "version": "6a3be6587d10ee66",
+    "old": 12,
+    "places": 636,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "AD": {
+    "iso": "AD",
+    "version": "06c4030598468665",
+    "old": 20,
+    "places": 674,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "IM": {
+    "iso": "IM",
+    "version": "051484bcbd09dbfb",
+    "old": 21,
+    "places": 715,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "FO": {
+    "iso": "FO",
+    "version": "5755dbc4430005ca",
+    "old": 35,
+    "places": 1452,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "MT": {
+    "iso": "MT",
+    "version": "70343a3369fbaf2f",
+    "old": 71,
+    "places": 1485,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "LU": {
+    "iso": "LU",
+    "version": "68dde3ece9dce68a",
+    "old": 235,
+    "places": 2766,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CY": {
+    "iso": "CY",
+    "version": "e6262dcfec3e6ab1",
+    "old": 132,
+    "places": 3697,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "MD": {
+    "iso": "MD",
+    "version": "091ebe591563bbec",
+    "old": 185,
+    "places": 4301,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "XK": {
+    "iso": "XK",
+    "version": "f27be91309c822dc",
+    "old": 77,
+    "places": 4713,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "AX": {
+    "iso": "AX",
+    "version": "dc43d2fd0f7273dc",
+    "old": 21,
+    "places": 5441,
+    "separate": 17,
+    "unassembled": {}
+  },
+  "MK": {
+    "iso": "MK",
+    "version": "63365b19bd69fa60",
+    "old": 303,
+    "places": 7791,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "IS": {
+    "iso": "IS",
+    "version": "11070f2d4d39251a",
+    "old": 50,
+    "places": 9672,
+    "separate": 19,
+    "unassembled": {}
+  },
+  "AZ": {
+    "iso": "AZ",
+    "version": "225028f30c7faa6d",
+    "old": 247,
+    "places": 10237,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "AM": {
+    "iso": "AM",
+    "version": "7fefcd34b3cd9d89",
+    "old": 625,
+    "places": 10264,
+    "separate": 0,
+    "unassembled": {}
+  },
+  "ME": {
+    "iso": "ME",
+    "version": "4637f8970be20b8c",
+    "old": 66,
+    "places": 10610,
+    "separate": 2,
+    "unassembled": {}
+  },
+  "AL": {
+    "iso": "AL",
+    "version": "64e0c68a8adc9ec9",
+    "old": 419,
+    "places": 10804,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "EE": {
+    "iso": "EE",
+    "version": "92cd3fd47f125d49",
+    "old": 218,
+    "places": 12211,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "GE": {
+    "iso": "GE",
+    "version": "b0f87e64cf092c87",
+    "old": 225,
+    "places": 12354,
+    "separate": 10,
+    "unassembled": {}
+  },
+  "LV": {
+    "iso": "LV",
+    "version": "c3e148d1375c48c2",
+    "old": 147,
+    "places": 16057,
+    "separate": 3,
+    "unassembled": {}
+  },
+  "RS": {
+    "iso": "RS",
+    "version": "147f0885fa30acef",
+    "old": 492,
+    "places": 20743,
+    "separate": 3,
+    "unassembled": {}
+  },
+  "BG": {
+    "iso": "BG",
+    "version": "da61b9312e4a3e6e",
+    "old": 334,
+    "places": 21579,
+    "separate": 3,
+    "unassembled": {}
+  },
+  "DK": {
+    "iso": "DK",
+    "version": "0bfdd1ec264cd6ab",
+    "old": 522,
+    "places": 23748,
+    "separate": 114,
+    "unassembled": {}
+  },
+  "SI": {
+    "iso": "SI",
+    "version": "25d14e0f2bc6195f",
+    "old": 602,
+    "places": 24751,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "NL": {
+    "iso": "NL",
+    "version": "69005808e9e08393",
+    "old": 2108,
+    "places": 29454,
+    "separate": 14,
+    "unassembled": {
+      "5909371": "Wadden Sea World Heritage",
+      "20208288": "Kempen~Broek"
+    }
+  },
+  "LT": {
+    "iso": "LT",
+    "version": "254e34a0d6156676",
+    "old": 164,
+    "places": 32074,
+    "separate": 1,
+    "unassembled": {}
+  },
+  "IE": {
+    "iso": "IE",
+    "version": "cd8dc5e9d4df6ad8",
+    "old": 566,
+    "places": 34706,
+    "separate": 7,
+    "unassembled": {}
+  },
+  "BA": {
+    "iso": "BA",
+    "version": "e48f39b0535111dc",
+    "old": 322,
+    "places": 34897,
+    "separate": 2,
+    "unassembled": {}
+  },
+  "BE": {
+    "iso": "BE",
+    "version": "544be4c367b0277e",
+    "old": 2256,
+    "places": 35054,
+    "separate": 10,
+    "unassembled": {}
+  },
+  "HR": {
+    "iso": "HR",
+    "version": "33a1ddd8320db250",
+    "old": 1215,
+    "places": 36688,
+    "separate": 21,
+    "unassembled": {}
+  },
+  "RO": {
+    "iso": "RO",
+    "version": "6d0277459d414f0b",
+    "old": 7149,
+    "places": 38800,
+    "separate": 3,
+    "unassembled": {}
+  },
+  "GR": {
+    "iso": "GR",
+    "version": "bfa51736d30b9797",
+    "old": 1986,
+    "places": 40274,
+    "separate": 16,
+    "unassembled": {}
+  },
+  "PT": {
+    "iso": "PT",
+    "version": "85c59d4428e39923",
+    "old": 1079,
+    "places": 43557,
+    "separate": 13,
+    "unassembled": {}
+  },
+  "BY": {
+    "iso": "BY",
+    "version": "008707d9988c8bc3",
+    "old": 317,
+    "places": 44871,
+    "separate": 2,
+    "unassembled": {}
+  },
+  "HU": {
+    "iso": "HU",
+    "version": "7c0e4e2e96980449",
+    "old": 1241,
+    "places": 46406,
+    "separate": 27,
+    "unassembled": {}
+  },
+  "UA": {
+    "iso": "UA",
+    "version": "22af29598545a000",
+    "old": 5607,
+    "places": 73308,
+    "separate": 19,
+    "unassembled": {}
+  },
+  "AT": {
+    "iso": "AT",
+    "version": "1eea456adfc24920",
+    "old": 3074,
+    "places": 78254,
+    "separate": 12,
+    "unassembled": {}
+  },
+  "TR": {
+    "iso": "TR",
+    "version": "487879e41c5563e4",
+    "old": 4350,
+    "places": 94642,
+    "separate": 12,
+    "unassembled": {}
+  },
+  "SE": {
+    "iso": "SE",
+    "version": "671464dcad8f46ad",
+    "old": 1327,
+    "places": 141807,
+    "separate": 55,
+    "unassembled": {}
+  },
+  "FI": {
+    "iso": "FI",
+    "version": "8c6176bc931b0fb4",
+    "old": 929,
+    "places": 153278,
+    "separate": 132,
+    "unassembled": {}
+  },
+  "NO": {
+    "iso": "NO",
+    "version": "4f06d13c04ab3c4f",
+    "old": 636,
+    "places": 185433,
+    "separate": 178,
+    "unassembled": {
+      "11703790": "Skåarnja naturreservat"
+    }
+  },
+  "ES": {
+    "iso": "ES",
+    "version": "91e0ca7dd0501f3b",
+    "old": 7428,
+    "places": 190214,
+    "separate": 59,
+    "unassembled": {
+      "4461166": "ZEPA Región de Murcia",
+      "6800904": "Malcata",
+      "9920031": "Zona de Proteção Especial de Montesinho/Nogueira"
+    }
+  },
+  "IT": {
+    "iso": "IT",
+    "version": "a6cdc445c42370c8",
+    "old": 11917,
+    "places": 219820,
+    "separate": 55,
+    "unassembled": {
+      "2818268": "Biosfera Val Müstair",
+      "9516330": "Sanctuaire Pelagos"
+    }
+  },
+  "FR": {
+    "iso": "FR",
+    "version": "322cd1b40e191084",
+    "old": 15530,
+    "places": 235740,
+    "separate": 93,
+    "unassembled": {
+      "1120248": "Parc naturel régional Jura vaudois",
+      "3534461": "Parc naturel marin des Estuaires picards et de la mer d'Opale",
+      "6954974": "Parc naturel de Gaume",
+      "9316377": "Parc naturel marin de l'Estuaire de la Gironde et de la Mer des Pertuis",
+      "9516330": "Sanctuaire Pelagos",
+      "10627972": "Chausey",
+      "16230398": "Natura 2000 des Grands dauphins du golfe du Lion",
+      "16848166": "Parc national de l’Entre-Sambre-et-Meuse",
+      "17766655": "Parc national de forêts",
+      "17766836": "Parc national des Cévennes",
+      "17766867": "Parc national des Écrins",
+      "17766873": "Parc national des Pyrénées",
+      "21171208": "Geoparque Sobrarbe-Pirineos"
+    }
+  },
+  "RU": {
+    "iso": "RU",
+    "version": "7ecefca39d19ac8f",
+    "old": 5325,
+    "places": 400106,
+    "separate": 343,
+    "unassembled": {
+      "3316473": "Каспий теңізіндегі Қазақстан ЕЭА",
+      "21251608": "Государственная заповедная зона в северной части Каспийского моря",
+      "21268310": "黑龙江北极村国家级自然保护区"
+    }
+  }
+}

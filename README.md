@@ -21,11 +21,10 @@ Use Node.js 22.12 or newer in the 22.x line with npm and Docker Compose. The pro
 ```sh
 npm ci
 npm run db:start
-npm run places:import
 npm run dev
 ```
 
-The first place import requires Python 3 and internet access to GeoNames. Repeat it only to rebuild the local catalog. The test database uses an offline sample.
+For local search, [prepare and import the place catalog](deploy/README.md#stage-9-place-catalog). Manual stops work on an empty catalog. The test database uses an offline sample.
 
 Open [the local site](http://127.0.0.1:5173) using the exact origin shown. Register with `alice@example.test` or `bob@example.test` and open [Mailpit](http://127.0.0.1:18025) to confirm your email. The development API listens on port 3101. PostgreSQL and Mailpit bind to loopback. The [two-device check](ARCHITECTURE.md#two-device-check) covers the journey editor.
 
@@ -45,7 +44,7 @@ Choose **Mark countries**, then tap countries on the globe or search by name or 
 
 ## Record journeys and plans
 
-Choose **Add a journey** in the atlas or open a visited country to prefer its places. Enter a name, a start date and a town or city. Select a result with its country and region or use **Enter manually** for coordinates in decimal degrees. Add optional dates, a journey type and notes at each stop. The arrows change the order. **Save journey** opens the numbered route. The connecting line illustrates the order of visits.
+Choose **Add a journey** in the atlas or open a visited country to prefer its places. Search for a town, park or attraction. Add a city or country to narrow the results. Use **Choose on the map** to position a custom pin, then confirm its name and country. **Enter manually** accepts coordinates in decimal degrees. Add optional dates, a journey type and notes at each stop. The arrows change the order. **Save journey** opens the numbered route. The connecting line illustrates the order of visits.
 
 Open **Journeys** to view, edit or delete a trip. A return to the same place counts once in the selected year or across all time. Deleting a trip preserves manual country marks.
 
@@ -53,6 +52,8 @@ Choose **Want to visit** and select a country on the globe or list. Save an opti
 
 | View | Desktop | Phone |
 | --- | --- | --- |
+| Search places | [Preview](docs/screenshots/place-search/1440x900.jpg) | [Preview](docs/screenshots/place-search/390x844.jpg) |
+| Custom pin | [Preview](docs/screenshots/place-pin/1440x900.jpg) | [Preview](docs/screenshots/place-pin/390x844.jpg) |
 | Journey editor | [Preview](docs/screenshots/journey-editor/1440x900.jpg) | [Preview](docs/screenshots/journey-editor/390x844.jpg) |
 | Route | [Preview](docs/screenshots/journey/1440x900.jpg) | [Preview](docs/screenshots/journey/390x844.jpg) |
 
@@ -62,7 +63,15 @@ Choose **Add photos** at any stop. Pick JPEG, PNG, WebP or HEIC files up to 25 M
 
 Open a thumbnail to view the large photo, swipe or use the arrow keys to browse, or change its stop or cover status. Deleting a stop or journey deletes its photos and originals. The [mobile preview](docs/screenshots/photos/390x844.png) shows a test journey. The local API stores originals and generated WebP files in `.cache/photos` by default. Keep this directory private and separate from the public demo assets. See the [deployment guide](deploy/README.md#private-journey-photos) for quotas and backups.
 
+## Explore your map
+
+Choose **Legend** to read the years behind the country colors. The legend follows the visible visits or the wish list. **Explore map** makes room for the globe in the private atlas and public demo. Select a print to preview a memory, then choose **View details** to return to the journal. Escape closes an open preview before leaving exploration. Browser full screen is optional.
+
+The home page shows a short sequence using fictional journeys. Touching the map or using its controls stops the sequence. Use the replay button to start again. Reduced motion shows the finished globe immediately.
+
 ## Design Lab
+
+[Signature Atlas refinement](http://127.0.0.1:5173/design-lab/refinement) compares three layouts and legends captured from the same fictional fixture and three live home sequences. See the [measurements and screenshots](docs/screenshots/refinement/README.md).
 
 Use the [Design Lab](http://127.0.0.1:5173/design-lab) to compare the original prototypes. These routes share one fictional collection and keep the design switcher.
 

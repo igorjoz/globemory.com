@@ -1,0 +1,327 @@
+{
+  "FJ": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "BT": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "NZ": {
+    "separate": 17,
+    "unassembled": {}
+  },
+  "TH": {
+    "separate": 12,
+    "unassembled": {}
+  },
+  "AE": {
+    "separate": 6,
+    "unassembled": {}
+  },
+  "AF": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "AS": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "AU": {
+    "separate": 187,
+    "unassembled": {
+      "8448061": "Coral Sea Marine Park",
+      "8601871": "Coral Sea National Park Zone",
+      "8601872": "Coral Sea Habitat Protection Zone",
+      "10156269": "Great Barrier Reef World Heritage Area"
+    }
+  },
+  "BD": {
+    "separate": 4,
+    "unassembled": {}
+  },
+  "BH": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "BN": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "CC": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CK": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CN": {
+    "separate": 31,
+    "unassembled": {
+      "9393386": "Karakoram Nubra Shyok WLS",
+      "9393690": "Changthang Wildlife Sanctuary",
+      "10367273": "Национальный парк «Земля леопарда»",
+      "21878902": "ခါကာဘိုရာဇီ အမျိုးသားဥယျာဉ်"
+    }
+  },
+  "CX": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "FM": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "GU": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "HK": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "ID": {
+    "separate": 115,
+    "unassembled": {}
+  },
+  "IL": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "IN": {
+    "separate": 12,
+    "unassembled": {}
+  },
+  "IO": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "IQ": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "IR": {
+    "separate": 16,
+    "unassembled": {}
+  },
+  "JO": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "JP": {
+    "separate": 60,
+    "unassembled": {}
+  },
+  "KG": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "KH": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "KI": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "KP": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "KR": {
+    "separate": 22,
+    "unassembled": {}
+  },
+  "KW": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "KZ": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "LA": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "LB": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "LK": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "MH": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "MM": {
+    "separate": 29,
+    "unassembled": {}
+  },
+  "MN": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "MO": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "MP": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "MV": {
+    "separate": 26,
+    "unassembled": {}
+  },
+  "MY": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "NC": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "NF": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "NP": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "NR": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "NU": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "OM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "PF": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "PG": {
+    "separate": 7,
+    "unassembled": {}
+  },
+  "PH": {
+    "separate": 14,
+    "unassembled": {}
+  },
+  "PK": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "PN": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "PS": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "PW": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "QA": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SA": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "SB": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "SG": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "SY": {
+    "separate": 4,
+    "unassembled": {}
+  },
+  "TF": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TJ": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TK": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TL": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TO": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TV": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TW": {
+    "separate": 6,
+    "unassembled": {}
+  },
+  "UZ": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "VN": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "VU": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "WF": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "WS": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "YE": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "UM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "XA": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "XS": {
+    "separate": 0,
+    "unassembled": {
+      "2713675": "Gangotri National Park",
+      "18897158": "د واخان ملي پارک"
+    }
+  }
+}

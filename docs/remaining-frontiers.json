@@ -1,0 +1,255 @@
+{
+  "DZ": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "AO": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "BJ": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "BW": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "BF": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "BI": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CV": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "CF": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TD": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "CG": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "CD": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "DJ": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "EG": {
+    "separate": 55,
+    "unassembled": {}
+  },
+  "GQ": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "ER": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "ET": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GA": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GH": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "GN": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GW": {
+    "separate": 12,
+    "unassembled": {}
+  },
+  "CI": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "KE": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "LS": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "LR": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "LY": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "MG": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "MW": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "ML": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "MR": {
+    "separate": 9,
+    "unassembled": {}
+  },
+  "MU": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "MA": {
+    "separate": 5,
+    "unassembled": {}
+  },
+  "MZ": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "NA": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "NE": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "NG": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "RW": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SH": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "ST": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SC": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SL": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SO": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "ZA": {
+    "separate": 10,
+    "unassembled": {}
+  },
+  "SS": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "SD": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "SZ": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "TZ": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "TG": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "TN": {
+    "separate": 9,
+    "unassembled": {}
+  },
+  "UG": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "ZM": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "ZW": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "AQ": {
+    "separate": 2,
+    "unassembled": {}
+  },
+  "HM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "RE": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "YT": {
+    "separate": 3,
+    "unassembled": {}
+  },
+  "SJ": {
+    "separate": 0,
+    "unassembled": {},
+    "inherited": 4
+  },
+  "BV": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "EH": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GM": {
+    "separate": 1,
+    "unassembled": {}
+  },
+  "SN": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "KM": {
+    "separate": 0,
+    "unassembled": {}
+  },
+  "GI": {
+    "separate": 0,
+    "unassembled": {}
+  }
+}

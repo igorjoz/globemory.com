@@ -1,0 +1,521 @@
+{
+  "date": "2026-12-23",
+  "production": {
+    "persistedBackup": false,
+    "migrated": false,
+    "streamedArchiveBytes": 1171604751,
+    "freeGiB": 6.1
+  },
+  "lab": {
+    "engine": "PostgreSQL 17",
+    "medium": "tmpfs",
+    "clusterPeakKiB": 645260,
+    "samples": 593,
+    "globalFixtureAdded": 100003,
+    "steps": [
+      {
+        "step": "baseline",
+        "counts": {
+          "places": 78799,
+          "place_names": 100271,
+          "place_tokens": 137273,
+          "place_sources": 79831,
+          "place_words": 61939,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64136,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 97089203
+      },
+      {
+        "step": "views",
+        "counts": {
+          "places": 78799,
+          "place_names": 100271,
+          "place_tokens": 137273,
+          "place_sources": 79831,
+          "place_words": 61939,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64136,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 57636531
+      },
+      {
+        "step": "Pacific",
+        "counts": {
+          "places": 78900,
+          "place_names": 100653,
+          "place_tokens": 137909,
+          "place_sources": 79943,
+          "place_words": 62172,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64394,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 59356851
+      },
+      {
+        "step": "rollback Pacific",
+        "counts": {
+          "places": 78799,
+          "place_names": 100271,
+          "place_tokens": 137273,
+          "place_sources": 79831,
+          "place_words": 61939,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64136,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 59446963
+      },
+      {
+        "step": "Americas",
+        "counts": {
+          "places": 85233,
+          "place_names": 108668,
+          "place_tokens": 153365,
+          "place_sources": 86553,
+          "place_words": 66325,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 68645,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 75765427
+      },
+      {
+        "step": "rollback Americas",
+        "counts": {
+          "places": 78799,
+          "place_names": 100271,
+          "place_tokens": 137273,
+          "place_sources": 79831,
+          "place_words": 61939,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64136,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 76084915
+      },
+      {
+        "step": "supplements",
+        "counts": {
+          "places": 84600,
+          "place_names": 110977,
+          "place_tokens": 156319,
+          "place_sources": 85973,
+          "place_words": 68738,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71113,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 101521075
+      },
+      {
+        "step": "HM",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 101406387
+      },
+      {
+        "api": {
+          "queries": 99,
+          "fallback": 15,
+          "hits": 98,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "check": "linked rollback rejected, state unchanged"
+      },
+      {
+        "step": "largest refresh",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 148068019
+      },
+      {
+        "step": "largest reversal",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 127293107
+      },
+      {
+        "step": "global rollback",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 259241651
+      },
+      {
+        "step": "restored",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 87553715
+      },
+      {
+        "api": {
+          "queries": 99,
+          "fallback": 15,
+          "hits": 98,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "step": "rollback HM",
+        "counts": {
+          "places": 84600,
+          "place_names": 110977,
+          "place_tokens": 156319,
+          "place_sources": 85973,
+          "place_words": 68738,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71113,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 86136499
+      },
+      {
+        "step": "rollback supplements",
+        "counts": {
+          "places": 78799,
+          "place_names": 100271,
+          "place_tokens": 137273,
+          "place_sources": 79831,
+          "place_words": 61939,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 64136,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 87307955
+      },
+      {
+        "step": "reimport",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 86046387
+      },
+      {
+        "check": "interrupted import rolled back"
+      },
+      {
+        "step": "refresh",
+        "counts": {
+          "places": 84683,
+          "place_names": 111143,
+          "place_tokens": 156610,
+          "place_sources": 86061,
+          "place_words": 68793,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71177,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 86652595
+      },
+      {
+        "step": "rollback refresh",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 86718131
+      },
+      {
+        "check": "legacy recovery OK"
+      },
+      {
+        "step": "legacy publisher",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 132077235
+      },
+      {
+        "step": "legacy rollback",
+        "counts": {
+          "places": 84683,
+          "place_names": 111142,
+          "place_tokens": 156608,
+          "place_sources": 86061,
+          "place_words": 68792,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 71176,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 132150963
+      },
+      {
+        "api": {
+          "queries": 99,
+          "fallback": 15,
+          "hits": 98,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "check": "original dump OK"
+      }
+    ],
+    "medianP95ms": {
+      "c3_reference": {
+        "prefix": 28.442,
+        "typo": 28.92,
+        "gps": 120.741
+      },
+      "c3_rehearsal": {
+        "prefix": 26.921,
+        "typo": 30.367,
+        "gps": 121.783
+      }
+    },
+    "measurements": {
+      "c3_reference": [
+        {
+          "round": 1,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 12.276024000000007,
+          "p95": 37.796346000000085,
+          "max": 49.866123000000016
+        },
+        {
+          "round": 1,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 19.54428599999983,
+          "p95": 41.71481700000004,
+          "max": 70.27863699999989
+        },
+        {
+          "round": 1,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 86.87489800000003,
+          "p95": 120.74145899999985,
+          "max": 143.1393640000001
+        },
+        {
+          "round": 2,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 8.655100999999377,
+          "p95": 23.859605999999985,
+          "max": 41.56988699999965
+        },
+        {
+          "round": 2,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 17.53070900000057,
+          "p95": 28.91990799999985,
+          "max": 49.755364000000554
+        },
+        {
+          "round": 2,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 83.52971199999956,
+          "p95": 125.28171100000054,
+          "max": 152.14908399999968
+        },
+        {
+          "round": 3,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 10.085989999999583,
+          "p95": 28.44198299999971,
+          "max": 54.2475459999996
+        },
+        {
+          "round": 3,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 14.633793000000878,
+          "p95": 25.73552000000018,
+          "max": 34.99441200000001
+        },
+        {
+          "round": 3,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 70.16683600000033,
+          "p95": 107.16331400000126,
+          "max": 125.13198399999965
+        }
+      ],
+      "c3_rehearsal": [
+        {
+          "round": 1,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 10.936055000000124,
+          "p95": 26.920552000000043,
+          "max": 36.52144299999986
+        },
+        {
+          "round": 1,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 16.795906000000286,
+          "p95": 35.19573799999989,
+          "max": 55.89961799999992
+        },
+        {
+          "round": 1,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 77.55911700000024,
+          "p95": 121.78326599999991,
+          "max": 133.51433700000007
+        },
+        {
+          "round": 2,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 7.503903999999238,
+          "p95": 23.610571999999593,
+          "max": 27.126161999999567
+        },
+        {
+          "round": 2,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 15.874825999999302,
+          "p95": 30.367433000000347,
+          "max": 40.3646090000002
+        },
+        {
+          "round": 2,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 80.64360099999976,
+          "p95": 130.1154720000004,
+          "max": 164.4762609999998
+        },
+        {
+          "round": 3,
+          "kind": "prefix",
+          "clients": 5,
+          "n": 100,
+          "empty": 5,
+          "p50": 10.556915000000117,
+          "p95": 31.898042000000714,
+          "max": 56.727028000000246
+        },
+        {
+          "round": 3,
+          "kind": "typo",
+          "clients": 5,
+          "n": 100,
+          "empty": 15,
+          "p50": 14.910359999999855,
+          "p95": 24.48001900000054,
+          "max": 38.96984600000178
+        },
+        {
+          "round": 3,
+          "kind": "gps",
+          "clients": 5,
+          "n": 100,
+          "empty": 0,
+          "p50": 71.51544699999977,
+          "p95": 108.23200499999984,
+          "max": 133.82167800000025
+        }
+      ]
+    }
+  }
+}

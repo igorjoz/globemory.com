@@ -2,6 +2,8 @@
 
 The travel album uses Wikimedia Commons. Each numbered image in `public/photos` is resized and transcoded to WebP. Small previews are also resized. All versions remain under the individual licenses linked below. Dates and captions in the fictional journal describe the story, not the original photographs.
 
+The Signature Atlas home sequence and the localized static previews in `public/sample-globe.jpg` and `public/sample-globe-pl.jpg` use the existing thumbnails numbered 16, 19 and 38. The previews show the resized photographs as map prints. Their authors, originals and licenses are listed below.
+
 | ID | Photograph and source | Author | License |
 |---|---|---|---|
 | 0 | [Prague (6365119737).jpg](https://commons.wikimedia.org/wiki/File:Prague_%286365119737%29.jpg) | Moyan Brenn from Italy | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
@@ -89,10 +91,14 @@ To rebuild from the repository root, install `shapely==2.2.0` and `pyproj==3.8.0
 
 ## Place search
 
-[GeoNames](https://www.geonames.org/) provides the [cities500, countryInfo and admin1CodesASCII extracts](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 2026-12-18 import maps territories to atlas codes, adds regional labels and indexes normalized alternate names. The database and the generated import file stay off the public web root.
+[GeoNames](https://www.geonames.org/) provides the [allCountries, alternateNamesV2, countryInfo and admin1CodesASCII extracts](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog import maps territories to atlas codes, adds regional labels and indexes normalized alternate names. The combined place catalog incorporates © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik regional extracts](https://download.geofabrik.de/) for Poland, Czechia and Slovakia. Offer the combined catalog under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) separately from all private journal data. The [build procedure](deploy/README.md#stage-9-place-catalog) describes the source filters, normalization and import.
 
 HEIC previews use [libheif-js 1.23.7](https://github.com/catdad-experiments/libheif-js) and [libheif](https://github.com/strukturag/libheif) in a separate worker. [License](public/licenses/libheif.txt).
 
 ## Street map
 
 Vector tiles from [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenStreetMap data is available under the Open Database License (ODbL).
+
+### Atlas settlement labels
+
+The regional labels in `public/geo/settlements-v1.pmtiles` are derived from the [cities500 extract](https://download.geonames.org/export/dump/cities500.zip) © [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Globemory filters settlements, removes duplicates near existing Natural Earth labels, assigns zoom levels and converts coordinates to vector tiles.
