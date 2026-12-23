@@ -1,0 +1,694 @@
+{
+  "IT": {
+    "code": "ITA",
+    "version": "a6cdc445c42370c8",
+    "before": 220459,
+    "places": 219820,
+    "osm": 149249,
+    "ambiguous": 55,
+    "incomplete": 2,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AT": {
+    "code": "AUT",
+    "version": "1eea456adfc24920",
+    "before": 78340,
+    "places": 78254,
+    "osm": 52397,
+    "ambiguous": 12,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "ES": {
+    "code": "ESP",
+    "version": "91e0ca7dd0501f3b",
+    "before": 190486,
+    "places": 190214,
+    "osm": 155774,
+    "ambiguous": 59,
+    "incomplete": 3,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "HR": {
+    "code": "HRV",
+    "version": "33a1ddd8320db250",
+    "before": 36914,
+    "places": 36688,
+    "osm": 23481,
+    "ambiguous": 21,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "GR": {
+    "code": "GRC",
+    "version": "bfa51736d30b9797",
+    "before": 40619,
+    "places": 40274,
+    "osm": 22398,
+    "ambiguous": 16,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "PT": {
+    "code": "PRT",
+    "version": "85c59d4428e39923",
+    "before": 43622,
+    "places": 43557,
+    "osm": 24879,
+    "ambiguous": 13,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "HU": {
+    "code": "HUN",
+    "version": "7c0e4e2e96980449",
+    "before": 46427,
+    "places": 46406,
+    "osm": 30253,
+    "ambiguous": 27,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "SI": {
+    "code": "SVN",
+    "version": "25d14e0f2bc6195f",
+    "before": 24666,
+    "places": 24751,
+    "osm": 17956,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "FR": {
+    "code": "FRA",
+    "version": "322cd1b40e191084",
+    "before": 236202,
+    "places": 235740,
+    "osm": 150752,
+    "ambiguous": 93,
+    "incomplete": 13,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AD": {
+    "code": "AND",
+    "version": "06c4030598468665",
+    "before": 667,
+    "places": 674,
+    "osm": 329,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AL": {
+    "code": "ALB",
+    "version": "64e0c68a8adc9ec9",
+    "before": 10794,
+    "places": 10804,
+    "osm": 4856,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AM": {
+    "code": "ARM",
+    "version": "7fefcd34b3cd9d89",
+    "before": 10264,
+    "places": 10264,
+    "osm": 2399,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AZ": {
+    "code": "AZE",
+    "version": "225028f30c7faa6d",
+    "before": 10234,
+    "places": 10237,
+    "osm": 3502,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "BA": {
+    "code": "BIH",
+    "version": "e48f39b0535111dc",
+    "before": 34878,
+    "places": 34897,
+    "osm": 7505,
+    "ambiguous": 2,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "BE": {
+    "code": "BEL",
+    "version": "544be4c367b0277e",
+    "before": 35165,
+    "places": 35054,
+    "osm": 22620,
+    "ambiguous": 10,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "BG": {
+    "code": "BGR",
+    "version": "da61b9312e4a3e6e",
+    "before": 21517,
+    "places": 21579,
+    "osm": 12909,
+    "ambiguous": 3,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "BY": {
+    "code": "BLR",
+    "version": "008707d9988c8bc3",
+    "before": 44880,
+    "places": 44871,
+    "osm": 18560,
+    "ambiguous": 2,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "CY": {
+    "code": "CYP",
+    "version": "e6262dcfec3e6ab1",
+    "before": 3697,
+    "places": 3697,
+    "osm": 2408,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "DK": {
+    "code": "DNK",
+    "version": "0bfdd1ec264cd6ab",
+    "before": 23943,
+    "places": 23748,
+    "osm": 16992,
+    "ambiguous": 114,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "EE": {
+    "code": "EST",
+    "version": "92cd3fd47f125d49",
+    "before": 12286,
+    "places": 12211,
+    "osm": 4848,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "FI": {
+    "code": "FIN",
+    "version": "8c6176bc931b0fb4",
+    "before": 158643,
+    "places": 153278,
+    "osm": 66414,
+    "ambiguous": 132,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "FO": {
+    "code": "FRO",
+    "version": "5755dbc4430005ca",
+    "before": 1465,
+    "places": 1452,
+    "osm": 880,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "GE": {
+    "code": "GEO",
+    "version": "b0f87e64cf092c87",
+    "before": 12360,
+    "places": 12354,
+    "osm": 5561,
+    "ambiguous": 10,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "IE": {
+    "code": "IRL",
+    "version": "cd8dc5e9d4df6ad8",
+    "before": 36720,
+    "places": 34706,
+    "osm": 20794,
+    "ambiguous": 7,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "IS": {
+    "code": "ISL",
+    "version": "11070f2d4d39251a",
+    "before": 9781,
+    "places": 9672,
+    "osm": 5876,
+    "ambiguous": 19,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "LI": {
+    "code": "LIE",
+    "version": "76b82d0e9302ce4b",
+    "before": 597,
+    "places": 594,
+    "osm": 88,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "LT": {
+    "code": "LTU",
+    "version": "254e34a0d6156676",
+    "before": 32026,
+    "places": 32074,
+    "osm": 8921,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "LU": {
+    "code": "LUX",
+    "version": "68dde3ece9dce68a",
+    "before": 2779,
+    "places": 2766,
+    "osm": 2082,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "LV": {
+    "code": "LVA",
+    "version": "c3e148d1375c48c2",
+    "before": 16129,
+    "places": 16057,
+    "osm": 6592,
+    "ambiguous": 3,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "MC": {
+    "code": "MCO",
+    "version": "2b3d9fbdbd3a823f",
+    "before": 92,
+    "places": 90,
+    "osm": 61,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "MD": {
+    "code": "MDA",
+    "version": "091ebe591563bbec",
+    "before": 4304,
+    "places": 4301,
+    "osm": 2473,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "ME": {
+    "code": "MNE",
+    "version": "4637f8970be20b8c",
+    "before": 10606,
+    "places": 10610,
+    "osm": 4702,
+    "ambiguous": 2,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "MK": {
+    "code": "MKD",
+    "version": "63365b19bd69fa60",
+    "before": 7801,
+    "places": 7791,
+    "osm": 1650,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "MT": {
+    "code": "MLT",
+    "version": "70343a3369fbaf2f",
+    "before": 1486,
+    "places": 1485,
+    "osm": 1103,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "NL": {
+    "code": "NLD",
+    "version": "69005808e9e08393",
+    "before": 29439,
+    "places": 29454,
+    "osm": 20778,
+    "ambiguous": 14,
+    "incomplete": 2,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "NO": {
+    "code": "NOR",
+    "version": "4f06d13c04ab3c4f",
+    "before": 194453,
+    "places": 185433,
+    "osm": 90144,
+    "ambiguous": 178,
+    "incomplete": 1,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "RO": {
+    "code": "ROU",
+    "version": "6d0277459d414f0b",
+    "before": 38823,
+    "places": 38800,
+    "osm": 17198,
+    "ambiguous": 3,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "RS": {
+    "code": "SRB",
+    "version": "147f0885fa30acef",
+    "before": 20762,
+    "places": 20743,
+    "osm": 8949,
+    "ambiguous": 3,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "TR": {
+    "code": "TUR",
+    "version": "487879e41c5563e4",
+    "before": 94735,
+    "places": 94642,
+    "osm": 32202,
+    "ambiguous": 12,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "UA": {
+    "code": "UKR",
+    "version": "22af29598545a000",
+    "before": 73280,
+    "places": 73308,
+    "osm": 39667,
+    "ambiguous": 19,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "RU": {
+    "code": "RUS",
+    "version": "7ecefca39d19ac8f",
+    "before": 400781,
+    "places": 400106,
+    "osm": 167384,
+    "ambiguous": 343,
+    "incomplete": 3,
+    "test": {
+      "queries": 6,
+      "matched": 5,
+      "gps": 6,
+      "ties": [
+        "озеро Моховое"
+      ]
+    }
+  },
+  "SE": {
+    "code": "SWE",
+    "version": "671464dcad8f46ad",
+    "before": 144698,
+    "places": 141807,
+    "osm": 100949,
+    "ambiguous": 55,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "VA": {
+    "code": "VAT",
+    "version": "77d7e0a97d81c01e",
+    "before": 1056,
+    "places": 205,
+    "osm": 198,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "SM": {
+    "code": "SMR",
+    "version": "eb91102f80039918",
+    "before": 872,
+    "places": 98,
+    "osm": 62,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "AX": {
+    "code": "ALD",
+    "version": "dc43d2fd0f7273dc",
+    "before": 12917,
+    "places": 5441,
+    "osm": 4708,
+    "ambiguous": 17,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 5,
+      "gps": 6,
+      "ties": [
+        "Långskär"
+      ]
+    }
+  },
+  "JE": {
+    "code": "JEY",
+    "version": "615f59861e829061",
+    "before": 704,
+    "places": 478,
+    "osm": 376,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "GG": {
+    "code": "GGY",
+    "version": "6a3be6587d10ee66",
+    "before": 811,
+    "places": 636,
+    "osm": 327,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "IM": {
+    "code": "IMN",
+    "version": "051484bcbd09dbfb",
+    "before": 715,
+    "places": 715,
+    "osm": 685,
+    "ambiguous": 0,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  },
+  "XK": {
+    "code": "KOS",
+    "version": "f27be91309c822dc",
+    "before": 4715,
+    "places": 4713,
+    "osm": 1141,
+    "ambiguous": 1,
+    "incomplete": 0,
+    "test": {
+      "queries": 6,
+      "matched": 6,
+      "gps": 6
+    }
+  }
+}

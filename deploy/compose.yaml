@@ -41,6 +41,7 @@ services:
         format: raw
     environment:
       NODE_ENV: production
+      CATALOG_C3: ${CATALOG_C3:-0}
       MOBILE_ATLAS: ${MOBILE_ATLAS:-true}
       STREET_MAP: ${STREET_MAP:-true}
       TERRAIN_CACHE: /app/terrain

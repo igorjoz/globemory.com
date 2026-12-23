@@ -109,6 +109,9 @@ export const places = pgTable(
     longitude: doublePrecision('longitude').notNull(),
     latitude: doublePrecision('latitude').notNull(),
     population: integer('population').notNull(),
+    kind: text('kind').notNull().default('settlement'),
+    city: text('city').notNull().default(''),
+    context: text('context').notNull().default(''),
   },
   (t) => [index('places_point_idx').using('gist', sql`point(${t.longitude}, ${t.latitude})`)],
 )
@@ -116,14 +119,39 @@ export const placeNames = pgTable(
   'place_names',
   {
     term: text('term').notNull(),
+    aliases: text('aliases').notNull().default('[]'),
     placeId: integer('place_id')
       .notNull()
       .references(() => places.id, { onDelete: 'cascade' }),
   },
   (t) => [
     primaryKey({ columns: [t.term, t.placeId] }),
+    index('place_alias_id').on(t.placeId),
     index('place_prefix').on(t.term.op('text_pattern_ops')),
   ],
+)
+
+export const placeSources = pgTable('place_sources', {
+  source: text('source').primaryKey(),
+  placeId: integer('place_id').notNull(),
+})
+export const placeTokens = pgTable(
+  'place_tokens',
+  {
+    token: text('token').notNull(),
+    placeId: integer('place_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.token, t.placeId] }),
+    index('token_prefix').on(t.token.op('text_pattern_ops')),
+  ],
+)
+export const placeWords = pgTable(
+  'place_words',
+  {
+    word: text('word').primaryKey(),
+  },
+  (t) => [index('word_similarity').using('gist', sql`${t.word} gist_trgm_ops`)],
 )
 
 export const plans = pgTable(
@@ -168,6 +196,7 @@ export const stops = pgTable(
     id: id(),
     userId: owner(),
     tripId: uuid('trip_id').notNull(),
+    placeId: integer('place_id'),
     geonameId: integer('geoname_id'),
     ordinal: integer('ordinal').notNull(),
     name: text('name').notNull(),

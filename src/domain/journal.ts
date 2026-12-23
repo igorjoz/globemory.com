@@ -22,6 +22,7 @@ export interface CountryPlan {
 
 export interface StopInput {
   id?: string
+  placeId?: number
   geonameId?: number
   name: string
   countryCode: string
@@ -29,7 +30,9 @@ export interface StopInput {
   note?: string
 }
 export interface PlaceMatch extends StopInput {
-  geonameId: number
+  kind?: string
+  city?: string
+  alias?: string
   region: string
 }
 export interface TripInput {
@@ -58,6 +61,7 @@ export interface UserTrip {
   type?: TravelType
   stops: {
     id: string
+    placeId?: number
     geonameId?: number
     place: Place
     note?: string
@@ -73,7 +77,7 @@ export interface UserJournalRepository extends JournalRepository<UserTrip> {
   setCover(trip: UserTrip, photoId: string): Promise<void>
   movePhoto(trip: UserTrip, id: string, stopId: string): Promise<void>
   removePhoto(trip: UserTrip, id: string): Promise<void>
-  searchPlaces(query: string, country?: string): Promise<PlaceMatch[]>
+  searchPlaces(query: string, country?: string, signal?: AbortSignal): Promise<PlaceMatch[]>
   createTrip(input: TripInput, key: string): Promise<UserTrip>
   updateTrip(trip: UserTrip, input: TripInput, removedStopIds: string[]): Promise<UserTrip>
   removeTrip(trip: UserTrip): Promise<void>
@@ -99,4 +103,8 @@ export type UserJournal = Awaited<ReturnType<typeof readUserJournal>>
 
 export function isEmptyJournal(journal: UserJournal) {
   return !journal.countries.length && !journal.trips.length && !journal.plans.length
+}
+
+export function catalogId(place?: Pick<StopInput, 'placeId' | 'geonameId'>) {
+  return place?.placeId ?? place?.geonameId
 }

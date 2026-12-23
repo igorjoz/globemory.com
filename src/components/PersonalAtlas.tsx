@@ -1,3 +1,4 @@
+import { plannedColor } from '../domain/mapLegend'
 import {
   MemoryBrowser,
   MemoryTimeline,
@@ -9,6 +10,7 @@ import {
 import { MemoryReplay, useMemoryReplay } from './MemoryReplay'
 import { useMemoryReturn } from '../hooks/useMemoryReturn'
 import { memories, ordered } from '../domain/memories'
+import type { PinRequest } from '../globe/PinPicker'
 import type { Controls } from '../globe/World'
 import { PrivateViewer } from './JourneyPhotos'
 import '../styles/memories.css'
@@ -45,7 +47,6 @@ import {
   projectVisits,
   countryView,
   findCountries,
-  unknownColor,
   type Mark,
 } from '../domain/countries'
 import { useCountryMarks } from '../hooks/useCountryMarks'
@@ -59,6 +60,12 @@ import { countPlaces, journeyDate, journeyName } from '../domain/journeys'
 const Story = lazy(() => import('./MemoryPages').then((m) => ({ default: m.Story })))
 type AtlasMode = 'visited' | 'planned' | 'statistics'
 export interface AtlasMap {
+  legendYear?: number
+  plans: boolean
+  explore: boolean
+  catalog: Country[]
+
+  pinRequest?: PinRequest
   controls: React.RefObject<Controls | null>
   restoreCamera?: Camera
   playingStop?: string
@@ -226,6 +233,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   const [journeyList, showJourneys] = useState(!!trips.length)
   const [active, setActive] = useState<string>()
   const [editor, setEditor] = useState<{ trip?: UserTrip; preferred?: string }>()
+  const [files, importFiles] = useState<File[]>()
   const [planError, setPlanError] = useState(false)
   const refreshId = useRef(0)
   async function refreshPlans() {
@@ -274,7 +282,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     if (year && !visits.years.includes(year)) setYear(undefined)
   }, [year, visits])
   const planned = useMemo(
-    () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, '#6675bd'])),
+    () => new Map(plans.filter((p) => !p.completedAt).map((p) => [p.code, plannedColor])),
     [plans],
   )
   const view = useMemo(() => {
@@ -300,6 +308,10 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     [countryCode, focused, planning, editing, statistics, view.trips],
   )
   const layout = useJournalLayout()
+  const [pinRequest, setPinRequest] = useState<PinRequest>()
+  useLayoutEffect(() => {
+    if (layout.fallback) setPinRequest(undefined)
+  }, [layout.fallback])
   const [position, setPosition] = useState(1)
   function visit(next: Page) {
     nav.push({ browse, year })
@@ -413,6 +425,19 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   }
   const editorDialog = editor && (
     <JourneyEditor
+      picking={!!pinRequest}
+      pickPin={
+        layout.fallback
+          ? undefined
+          : (request) =>
+              setPinRequest({
+                ...request,
+                finish: (position, code) => {
+                  setPinRequest(undefined)
+                  request.finish(position, code)
+                },
+              })
+      }
       catalog={catalog}
       {...editor}
       close={() => setEditor(undefined)}
@@ -467,11 +492,16 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   useLayoutEffect(() => {
     onMap({
       controls: nav.controls,
+      legendYear: view === standard ? view.year : undefined,
+      plans: planning || (showingStats && statsPage.group === 'planned'),
+      explore: !playing && !editing && !editor && !files && !pinRequest,
+      catalog,
       restoreCamera: nav.restoreCamera,
       viewer,
       mobile,
       disable: layout.disable,
-      streets: layout.streets && hasData,
+      pinRequest,
+      streets: layout.streets && (hasData || !!pinRequest),
       locate: playing ? undefined : locate,
       playingStop: player.frame?.stop.id,
       continent: showingStats ? statsPage.continent : undefined,
@@ -495,12 +525,15 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     })
   }, [
     onMap,
+    editor,
+    files,
     nav.controls,
     nav.restoreCamera,
     playing,
     replayRoute,
     player.frame?.stop.id,
     displayed,
+    standard,
     statistics,
     browsing,
     view,
@@ -513,6 +546,7 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
     mobile,
     statsPage,
     showingStats,
+    pinRequest,
     layout.streets,
     layout.disable,
     hasData,
@@ -554,7 +588,6 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
   )
   const input = useRef<HTMLInputElement>(null)
   const fileBrowser = useRef<HTMLInputElement>(null)
-  const [files, importFiles] = useState<File[]>()
   const [summary, report] = useState<{
     id: string
     places: number
@@ -1152,22 +1185,6 @@ export function PersonalAtlas({ viewer, journal, catalog, onMap }: Props) {
           <Daily trips={view.trips} story={story} />
           {actions}
           {timeline}
-          {!view.year && (
-            <div className="country-legend">
-              {!!view.years.length && (
-                <span>
-                  <i className="memory-scale" />
-                  {tr('countries.recentToOlder')}
-                </span>
-              )}
-              {view.list.some((m) => !m.years.length) && (
-                <span>
-                  <i style={{ background: unknownColor }} />
-                  {tr('countries.yearUnknown')}
-                </span>
-              )}
-            </div>
-          )}
           {!!trips.length && (
             <div className="country-tabs" role="group" aria-label={tr('countries.travelList')}>
               <button aria-pressed={!journeyList} onClick={() => showJourneys(false)}>

@@ -15,6 +15,7 @@ const routes = [
   'demo',
   'design-lab',
   'design-lab/loading',
+  'design-lab/refinement',
   'modern-atlas',
   'cinematic-earth',
   'expedition-journal',

@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-23",
+  "scope": "production",
+  "before": 9096520,
+  "added": 672441,
+  "places": 9768961,
+  "atlasRegions": 240,
+  "missingRegions": 0,
+  "orphanStops": 0,
+  "sourceMappings": 10191359,
+  "sourceIdCountrySHA256": "1ecbcb9a2142ff62bd8960461b84fee1b69c81b70c88a0d7534b1a572d64d085",
+  "publicAndC3SHA256": {
+    "place_sources": "a5b92e5fcf5a1be685213cce4005fe146ba1fbdcc66298c4bd7cc91e471d270b",
+    "place_names": "faa17a5abf453b1a5e1d3595c08be9b0413998c2b6af3e6df48c4bf4a16fac17",
+    "place_tokens": "355159de9a6c73438b4931d11f1a4b56cfa4670f52965182fa3818a4c6f0ee30"
+  },
+  "databaseBytesAfterImport": 15611303603,
+  "freeGiB": 9.41,
+  "reassignedFromAUSToIOA": {
+    "CC": 53,
+    "CX": 74
+  },
+  "regionalPackages": [
+    "NG",
+    "MA",
+    "CD",
+    "ZA",
+    "MZ",
+    "MG",
+    "AO",
+    "DZ",
+    "SD",
+    "EG",
+    "GH",
+    "ML",
+    "CM",
+    "TD",
+    "SL",
+    "ET",
+    "ZM",
+    "NE",
+    "UG",
+    "AQ",
+    "CI",
+    "SN",
+    "BF",
+    "RW",
+    "TZ",
+    "KE",
+    "MW",
+    "MR",
+    "GN",
+    "TN",
+    "BI",
+    "GW",
+    "LR",
+    "SO",
+    "CG",
+    "SS",
+    "CF",
+    "LY",
+    "NA",
+    "TG",
+    "GA",
+    "BJ",
+    "CV",
+    "ZW",
+    "ER",
+    "BW",
+    "GM",
+    "GQ",
+    "LS",
+    "DJ",
+    "MU",
+    "SZ",
+    "ST",
+    "KM",
+    "SC",
+    "SH",
+    "EH",
+    "HM"
+  ],
+  "regionalNet": 666640,
+  "supplements": {
+    "BV": 29,
+    "GI": 222,
+    "RE": 2197,
+    "SJ": 4528,
+    "YT": 520
+  },
+  "supplementNet": 5801,
+  "territorySamples": [
+    {
+      "area": "BV",
+      "code": "NOR",
+      "samples": 6,
+      "names": 6,
+      "located": 6
+    },
+    {
+      "area": "SJ",
+      "code": "NOR",
+      "samples": 6,
+      "names": 5,
+      "located": 6
+    },
+    {
+      "area": "YT",
+      "code": "FRA",
+      "samples": 6,
+      "names": 6,
+      "located": 6
+    },
+    {
+      "area": "RE",
+      "code": "FRA",
+      "samples": 6,
+      "names": 6,
+      "located": 6
+    },
+    {
+      "area": "GI",
+      "code": "GBR",
+      "samples": 6,
+      "names": 5,
+      "located": 6
+    },
+    {
+      "area": "CC",
+      "code": "IOA",
+      "samples": 6,
+      "names": 6,
+      "located": 6
+    },
+    {
+      "area": "CX",
+      "code": "IOA",
+      "samples": 6,
+      "names": 6,
+      "located": 6
+    }
+  ],
+  "outsideTop12": [
+    {
+      "area": "SJ",
+      "term": "Isvatnet",
+      "exactIds": 22
+    },
+    {
+      "area": "GI",
+      "term": "The Island",
+      "exactIds": 24
+    }
+  ],
+  "quality": [
+    {
+      "scope": 240
+    },
+    {
+      "checks": 240,
+      "hits": 240,
+      "top1": 240,
+      "missing": [],
+      "diff": []
+    },
+    {
+      "kind": "prefix",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "matched": 13,
+      "missed": [
+        "Berli",
+        "Toron",
+        "Santiag",
+        "Cair",
+        "Lago",
+        "Londo",
+        "Jakar"
+      ]
+    },
+    {
+      "kind": "typo",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "matched": 15,
+      "missed": [
+        "Beriln",
+        "Tokoy",
+        "Santigao",
+        "Lagosz",
+        "Lodnon"
+      ]
+    },
+    {
+      "kind": "aliases",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "missed": []
+    },
+    {
+      "gps": 245,
+      "located": 240,
+      "changed": 0
+    }
+  ],
+  "aliasNote": "Alias tests check nonempty responses and parity only. No expected ID was specified.",
+  "performanceUnit": "ms",
+  "gpsBatch": 100,
+  "performance": [
+    {
+      "round": 1,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 15.823090999999295,
+      "p95": 63.75375899999926,
+      "max": 107.11627599999974
+    },
+    {
+      "round": 1,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 24.154065000002447,
+      "p95": 3060.306167999999,
+      "max": 3855.823751
+    },
+    {
+      "round": 1,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 1636.5254140000034,
+      "p95": 2117.8129550000012,
+      "max": 2294.377106
+    },
+    {
+      "round": 2,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 14.13609099999303,
+      "p95": 60.18894700000237,
+      "max": 148.99974300000758
+    },
+    {
+      "round": 2,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 21.449835000006715,
+      "p95": 2451.206781999994,
+      "max": 3251.4831019999983
+    },
+    {
+      "round": 2,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 1713.8087979999837,
+      "p95": 2197.7774219999847,
+      "max": 2438.239293999999
+    },
+    {
+      "round": 3,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 14.316418000002159,
+      "p95": 59.91208999999799,
+      "max": 89.82640600000741
+    },
+    {
+      "round": 3,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 18.791125000017928,
+      "p95": 2341.8471849999914,
+      "max": 2682.235874999984
+    },
+    {
+      "round": 3,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 1719.4570510000049,
+      "p95": 2008.3039419999986,
+      "max": 2306.7152789999964
+    }
+  ]
+}

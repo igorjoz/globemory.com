@@ -1,0 +1,314 @@
+{
+  "date": "2026-12-23",
+  "version": "c3-perf-20261223",
+  "places": 9768961,
+  "unit": "ms",
+  "baselineMedianP95": {
+    "prefix": 60.19,
+    "typo": 2451.21,
+    "gps": 2117.81
+  },
+  "liveMedianP95": {
+    "prefix": 55.39,
+    "typo": 102.07,
+    "gps": 243.95
+  },
+  "oneClientP95": {
+    "first": 2641.08,
+    "repeated": 36.25
+  },
+  "quality": [
+    {
+      "scope": 240
+    },
+    {
+      "checks": 240,
+      "hits": 240,
+      "top1": 240,
+      "missing": [],
+      "diff": []
+    },
+    {
+      "kind": "prefix",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "matched": 13,
+      "missed": [
+        "Berli",
+        "Toron",
+        "Santiag",
+        "Cair",
+        "Lago",
+        "Londo",
+        "Jakar"
+      ]
+    },
+    {
+      "kind": "typo",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "matched": 15,
+      "missed": [
+        "Beriln",
+        "Tokoy",
+        "Santigao",
+        "Lagosz",
+        "Lodnon"
+      ]
+    },
+    {
+      "kind": "aliases",
+      "count": 20,
+      "empty": [],
+      "errors": [],
+      "missed": []
+    },
+    {
+      "gps": 245,
+      "located": 240,
+      "changed": 0
+    }
+  ],
+  "comparedWithPreviousC3": {
+    "queries": 35,
+    "points": 500,
+    "differences": 0
+  },
+  "firstAndRepeated": [
+    {
+      "typo": "Warszwaa",
+      "first": 177.41892700000005,
+      "repeated": 31.31626899999992
+    },
+    {
+      "typo": "Beriln",
+      "first": 64.88601500000004,
+      "repeated": 24.41892800000005
+    },
+    {
+      "typo": "Sydnye",
+      "first": 56.556011000000126,
+      "repeated": 23.744241999999986
+    },
+    {
+      "typo": "Nairboi",
+      "first": 24.484366000000136,
+      "repeated": 17.93601199999989
+    },
+    {
+      "typo": "Tokoy",
+      "first": 24.8085880000001,
+      "repeated": 6.261203000000023
+    },
+    {
+      "typo": "Bangokk",
+      "first": 28.349391000000196,
+      "repeated": 16.65632299999993
+    },
+    {
+      "typo": "Torotno",
+      "first": 43.82974100000001,
+      "repeated": 29.637508000000025
+    },
+    {
+      "typo": "Santigao",
+      "first": 95.70277199999987,
+      "repeated": 21.38250600000015
+    },
+    {
+      "typo": "Cairoo",
+      "first": 2675.320535,
+      "repeated": 36.25109499999962
+    },
+    {
+      "typo": "Melbuorne",
+      "first": 27.734087999999247,
+      "repeated": 17.34302000000025
+    },
+    {
+      "typo": "Lagosz",
+      "first": 6.3382250000004206,
+      "repeated": 4.25975600000038
+    },
+    {
+      "typo": "Buenos Airees",
+      "first": 2362.1057819999996,
+      "repeated": 221.67267400000037
+    },
+    {
+      "typo": "Lodnon",
+      "first": 37.77900899999986,
+      "repeated": 30.223758999999518
+    },
+    {
+      "typo": "Singpaore",
+      "first": 32.43712600000072,
+      "repeated": 24.94745299999977
+    },
+    {
+      "typo": "Casablacna",
+      "first": 29.628928999999516,
+      "repeated": 20.245421000000533
+    },
+    {
+      "typo": "Auckalnd",
+      "first": 28.878469999999652,
+      "repeated": 18.337500999999975
+    },
+    {
+      "typo": "Yellowsotne",
+      "first": 25.699158000000352,
+      "repeated": 17.838216000000102
+    },
+    {
+      "typo": "Kilimanajro",
+      "first": 21.67960199999925,
+      "repeated": 15.749496000000363
+    },
+    {
+      "typo": "Montrealx",
+      "first": 2641.0797150000008,
+      "repeated": 26.912129999998797
+    },
+    {
+      "typo": "Jakrata",
+      "first": 23.022742000001017,
+      "repeated": 16.03269999999975
+    }
+  ],
+  "performance": [
+    {
+      "round": 1,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 20.097093999999743,
+      "p95": 61.95935199999985,
+      "max": 127.48568599999999
+    },
+    {
+      "round": 1,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 20.212714000001142,
+      "p95": 79.51920499999869,
+      "max": 299.66934599999877
+    },
+    {
+      "round": 1,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 150.14704999999958,
+      "p95": 242.90151700000206,
+      "max": 272.1865660000003
+    },
+    {
+      "round": 2,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 12.508723999999347,
+      "p95": 51.71691600000122,
+      "max": 85.27906900000016
+    },
+    {
+      "round": 2,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 22.485086999997293,
+      "p95": 102.07170599999881,
+      "max": 385.38831299999947
+    },
+    {
+      "round": 2,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 148.60883599999943,
+      "p95": 243.95001799999955,
+      "max": 292.62469399999827
+    },
+    {
+      "round": 3,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 13.45743300000322,
+      "p95": 55.38891599999988,
+      "max": 134.99513999999908
+    },
+    {
+      "round": 3,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 23.192000999999436,
+      "p95": 117.87145800000144,
+      "max": 313.8481759999995
+    },
+    {
+      "round": 3,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 159.11984900000243,
+      "p95": 255.87218900000153,
+      "max": 322.68241999999736
+    }
+  ],
+  "databaseBytes": 15611311795,
+  "relations": {
+    "public.place_names": {
+      "totalBytes": 3498958848,
+      "indexBytes": 2060967936
+    },
+    "public.place_tokens": {
+      "totalBytes": 3029647360,
+      "indexBytes": 1723981824
+    },
+    "catalog_c3.sparse_names": {
+      "totalBytes": 2833670144,
+      "indexBytes": 1407074304
+    },
+    "public.places": {
+      "totalBytes": 2512519168,
+      "indexBytes": 1062985728
+    },
+    "public.place_words": {
+      "totalBytes": 1088471040,
+      "indexBytes": 835698688
+    },
+    "catalog_c3.place_tokens": {
+      "totalBytes": 1055809536,
+      "indexBytes": 311099392
+    },
+    "public.place_sources": {
+      "totalBytes": 989732864,
+      "indexBytes": 504774656
+    },
+    "catalog_c3.osm_sources": {
+      "totalBytes": 307093504,
+      "indexBytes": 147980288
+    },
+    "catalog_c3.exceptions": {
+      "totalBytes": 32768,
+      "indexBytes": 16384
+    }
+  },
+  "legacyBytes": 7518339072,
+  "freeGiB": 9.37
+}

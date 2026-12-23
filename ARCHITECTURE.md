@@ -2,7 +2,7 @@
 
 ## Application boundaries
 
-- `src/main.tsx` mounts React Router and Motion. Home and `/atlas` share the start view. Its actions render independently of the lazy WebGL globe. A local still of the empty globe covers initial loading and replaces the interactive map on devices without WebGL2.
+- `src/main.tsx` mounts React Router and Motion. Home and `/atlas` share the start view. Its actions render independently of the lazy WebGL globe. A local still of the empty globe covers initial loading. Without WebGL2, home uses a localized sample still while account and private views retain the neutral globe.
 - Unknown addresses keep their URL and render the start view with `lost`. The globe flies to `src/globe/island.json`, drawn by `src/globe/island.ts`, and stays mounted on the way home. `IslandSketch` draws the same geometry without WebGL2. The page shows only the path, because the query and fragment can carry tokens. Every other route, including each prototype slug, is listed in `src/main.tsx`. Caddy serves the app with status 404 for these addresses.
 - `/demo` opens Signature Atlas with the fictional collection and a link to registration that redirects active sessions to `/atlas`. The comparison interface lives at `/design-lab`. All five prototype slugs reuse one lazy explorer route. Switching designs preserves the mounted experience and WebGL canvas. Leaving it releases the map. The public demo has its own React key to reset selections when entering from a prototype.
 - `src/lab` owns the covers, preference, palettes and design comparison. The preferred theme, Living Atlas blue hour setting, Signature Atlas lighting and marker visibility use separate localStorage keys. Blocked storage leaves the in-memory controls usable.
@@ -39,6 +39,16 @@ A shared worker caches Terrarium heights for multidirectional hillshade and cont
 
 Navigation uses world, country, journey and place levels. Search can enter any of the latter three directly. The atlas remembers the prior camera, selection and country in each stack entry. Playback stores the camera separately and leaves the navigation stack intact. Filters and the timeline stay in the mounted explorer. The initial local day picks a past anniversary within a week or a deterministic daily cover. Search runs locally over the visible trips and normalizes case and accents.
 
+### Layout, exploration and the home sequence
+
+The signed-in desktop journal fits the dynamic viewport. Its right column owns vertical scrolling. Statistics and memory navigation restore offsets on the current scroll host, which changes to the sheet body on mobile. Horizontal time navigation keeps a separate offset. Forms, pin selection and the public landing page retain their own layout rules.
+
+The legend reads the same visible marks or latest demo photos as the map. The filtered history projection uses the current year for the color scale, while a single-year country projection uses its selected year. The shared age thresholds and palette also supply the labels and swatches. The wish list uses the outstanding plans only.
+
+Exploration keeps the journal and canvas mounted. Inactive controls become inert. MapLibre resizes through its existing observer. The untouched global overview fits the available space. Manually positioned and journey cameras keep their current center and zoom through the layout switch. Native full screen is a separate opt-in step.
+
+Only the public home and lab previews request the sample sequence. The animation uses four fictional journeys and up to three small covers. It starts after map readiness, pauses timing in hidden tabs and cancels automatic progression on manual input. Switching routes excludes these trips from the scene independently of cleanup. No sample records are written to the journal.
+
 ## Stage 2 · Node.js and TypeScript REST API
 
 Fastify serves same-origin JSON under `/api`. Drizzle migrations create the PostgreSQL schema. The catalog pairs the map's country codes and names with continents. Run `npm run db:generate` after schema changes, review the SQL, and run `npm run db:migrate` for development.
@@ -69,7 +79,13 @@ Plan a visit to Japan with a note. Mark Japan visited and verify the plan moves 
 
 ## Stage 4 · Journeys and places
 
-Authenticated `GET /api/v1/places?q=Milano&country=ITA` looks up prefixes in the PostgreSQL GeoNames index. It accepts a minimum of two characters and returns up to twelve distinct places. Exact matches rank first, followed by preferred country and population. The atlas never sends searches to an external provider. Catalog results include a numeric `geonameId`, region, name, three-letter country code and position in longitude, latitude order. Manual stops omit the catalog ID. A saved stop retains its own snapshot when the catalog changes. Place counts use the catalog ID and fall back to country, normalized name and coordinates rounded to four decimals for manual stops and older entries.
+Authenticated `GET /api/v1/places?q=Milano&country=ITA&lang=pl` searches the local PostgreSQL catalog. It accepts two to 200 characters and returns up to twelve distinct places. Search indexes normalized words and aliases from GeoNames and OpenStreetMap. A country preference breaks ties. If the prefix search fails, the API tries adjacent letter swaps and trigram neighbors. The city, region and country provide context. Results include kind, name, optional matched alias, city, region, countryCode and [longitude, latitude]. Display metadata stays out of trip writes.
+
+Positive `placeId` values retain the GeoNames number and optional legacy `geonameId`. Standalone OSM records use negative IDs assigned by the persistent import registry. `place_sources` tracks original identities including OSM element type. A stop stores an independent snapshot. An unchanged saved stop can survive a catalog removal, while new catalog selections must match the active record. Manual places stay private and omit both IDs. Counts fall back to normalized name, country and coordinates rounded to four decimals.
+
+The journey editor suspends its modal while a pin is active on the existing MapLibre globe. It retains draft photos and stop keys. Confirmation fills the coordinate fields. Cancellation restores the camera and leaves the draft unchanged. Without WebGL, search and manual input remain available.
+
+Authenticated `POST /api/v1/places/reverse` returns up to three settlements within 25 km and three attractions within 2 km per point. Only settlements drive automatic GPS grouping. Search and lookup stay on the application server. See [catalog operations](deploy/README.md#stage-9-place-catalog).
 
 Journey creates use a per-draft UUID in `Idempotency-Key`. A retry with the same payload and owner returns the existing journey. Different content under the same key returns 409. Trip edits and deletes require the latest quoted UUID in `If-Match`. Concurrent edits return 412 and the editor keeps the draft until the user reloads or discards it. A missing or foreign trip returns 404. Journey start dates cannot be later than today in UTC. The year filter uses the start date.
 
@@ -79,7 +95,7 @@ The personal map renders ordered stops and great-circle segments using the exist
 
 ## Private memories
 
-The signed-in atlas derives search results, albums, country chapters, the daily memory and replay frames from the current `UserTrip[]`. The prototype data stays on the demo routes. A trip can contain a single place and no dates, image or note. The journal uses the start date, falling back to the end date. Single-year mode optionally narrows to a month. History includes earlier trips through the selected month. Undated journeys have their own filter. Manual visits have year precision and stay independent of trip deletion. A favorites filter selects journeys only.
+The signed-in atlas derives search results, albums, country chapters, the daily memory and replay frames from the current `UserTrip[]`. The public examples stay on home, demo and comparison routes. A trip can contain a single place and no dates, image or note. The journal uses the start date, falling back to the end date. Single-year mode optionally narrows to a month. History includes earlier trips through the selected month. Undated journeys have their own filter. Manual visits have year precision and stay independent of trip deletion. A favorites filter selects journeys only.
 
 Migration `0007_trip_favorite` initializes existing journeys to false. Both journey reads include the boolean `favorite`. The owner sends `PUT /api/v1/trips/:id/favorite` with `{"favorite":true}` or `{"favorite":false}` and the quoted journey version in `If-Match`. The API locks the owned row, changes the flag and version, and returns the current journey and ETag. Regular journey edits leave the flag intact. Missing or foreign journeys return 404 and stale writes return 412.
 

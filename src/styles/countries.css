@@ -22,8 +22,6 @@
 .visit-years form,
 .country-back,
 .country-remove,
-.country-legend,
-.country-legend span,
 .country-tabs,
 .country-timeline {
   display: flex;
@@ -120,7 +118,6 @@
 .mark-status,
 .country-tabs span,
 .country-list small,
-.country-legend,
 .visit-years p,
 .year-chips > span {
   font-size: 13px;
@@ -219,26 +216,12 @@
   height: auto;
   max-height: 30svh;
 }
-.country-legend {
-  gap: 18px;
-  font-size: 12px;
-  margin: 10px 0 18px;
-}
-.country-legend span {
-  gap: 6px;
-}
-.country-legend i,
 .country-list i {
   display: block;
   flex: none;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-}
-.country-legend .memory-scale {
-  background: linear-gradient(to right, #226055, #b6c8ad);
-  width: 48px;
-  border-radius: 3px;
 }
 .visit-years {
   border-top: 1px solid var(--line);
@@ -355,9 +338,6 @@
   }
   .country-panel .start-choices {
     gap: 7px;
-  }
-  .country-legend {
-    margin: 6px 0 12px;
   }
   .start-spread:has(.start-fallback):has(.marking) .start-map {
     height: 17svh;

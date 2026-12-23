@@ -159,11 +159,14 @@ function candidates(scene: Scene) {
         : t.entries.find((e) => e.place.country.code === scene.country)?.photo,
     )
     .reverse()
-  const photos = scene.country
-    ? covers
-    : combined && scene.level !== 'world'
-      ? [scene.pin]
-      : [scene.pin, ...covers, ...(combined ? [] : entries.map((e) => e.photo))]
+  const photos =
+    scene.landingPrints !== undefined
+      ? covers.reverse().slice(0, scene.landingPrints)
+      : scene.country
+        ? covers
+        : combined && scene.level !== 'world'
+          ? [scene.pin]
+          : [scene.pin, ...covers, ...(combined ? [] : entries.map((e) => e.photo))]
   const seen = new Set<string>()
   const prints = photos.flatMap((photo): Annotation[] => {
     if (!photo || seen.has(photo.id)) return []
@@ -173,7 +176,10 @@ function candidates(scene: Scene) {
         kind: 'print',
         name: photo.place.name,
         position: photo.place.position,
-        min: combined && !scene.country && photo !== scene.pin ? 3 : 0,
+        min:
+          combined && !scene.country && photo !== scene.pin && scene.landingPrints === undefined
+            ? 3
+            : 0,
         max: 11,
         photo,
       },

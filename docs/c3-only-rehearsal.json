@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-23",
+  "production": {
+    "readOnly": true,
+    "places": 9768961,
+    "linkedStops": 12,
+    "orphanStops": 0,
+    "publicAndC3SHA256": {
+      "place_sources": "a5b92e5fcf5a1be685213cce4005fe146ba1fbdcc66298c4bd7cc91e471d270b",
+      "place_names": "faa17a5abf453b1a5e1d3595c08be9b0413998c2b6af3e6df48c4bf4a16fac17",
+      "place_tokens": "355159de9a6c73438b4931d11f1a4b56cfa4670f52965182fa3818a4c6f0ee30"
+    },
+    "dbBytes": 15611311795,
+    "legacyBytes": 7518339072,
+    "freeGiB": 6.08
+  },
+  "lab": {
+    "engine": "PostgreSQL 17",
+    "medium": "tmpfs",
+    "steps": [
+      {
+        "step": "baseline",
+        "counts": {
+          "places": 78718,
+          "place_names": 99713,
+          "place_tokens": 136437,
+          "place_sources": 79750,
+          "place_words": 61511,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 63575,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 96786099
+      },
+      {
+        "step": "views",
+        "counts": {
+          "places": 78718,
+          "place_names": 99713,
+          "place_tokens": 136437,
+          "place_sources": 79750,
+          "place_words": 61511,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 63575,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 57505459
+      },
+      {
+        "step": "supplements",
+        "counts": {
+          "places": 84519,
+          "place_names": 110419,
+          "place_tokens": 155483,
+          "place_sources": 85892,
+          "place_words": 68330,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70584,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 82237107
+      },
+      {
+        "step": "HM",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 82646707
+      },
+      {
+        "api": {
+          "queries": 87,
+          "fallback": 15,
+          "hits": 86,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "check": "linked rollback rejected, state unchanged"
+      },
+      {
+        "step": "restored",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 75544243
+      },
+      {
+        "api": {
+          "queries": 87,
+          "fallback": 15,
+          "hits": 86,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "step": "rollback HM",
+        "counts": {
+          "places": 84519,
+          "place_names": 110419,
+          "place_tokens": 155483,
+          "place_sources": 85892,
+          "place_words": 68330,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70584,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 74938035
+      },
+      {
+        "step": "rollback supplements",
+        "counts": {
+          "places": 78718,
+          "place_names": 99713,
+          "place_tokens": 136437,
+          "place_sources": 79750,
+          "place_words": 61511,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 63575,
+          "catalog_c3.exceptions": 0
+        },
+        "trialBytes": 75970227
+      },
+      {
+        "step": "reimport",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 74880691
+      },
+      {
+        "check": "interrupted import rolled back"
+      },
+      {
+        "step": "refresh",
+        "counts": {
+          "places": 84602,
+          "place_names": 110585,
+          "place_tokens": 155774,
+          "place_sources": 85980,
+          "place_words": 68385,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70648,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 75478707
+      },
+      {
+        "step": "rollback refresh",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 75511475
+      },
+      {
+        "check": "legacy recovery OK"
+      },
+      {
+        "step": "legacy publisher",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 120682163
+      },
+      {
+        "step": "legacy rollback",
+        "counts": {
+          "places": 84602,
+          "place_names": 110584,
+          "place_tokens": 155772,
+          "place_sources": 85980,
+          "place_words": 68384,
+          "trip_stops": 1,
+          "catalog_c3.place_tokens": 70647,
+          "catalog_c3.exceptions": 145
+        },
+        "trialBytes": 120723123
+      },
+      {
+        "api": {
+          "queries": 87,
+          "fallback": 15,
+          "hits": 86,
+          "gps": 100,
+          "changed": 0
+        }
+      },
+      {
+        "check": "original dump OK"
+      }
+    ]
+  }
+}

@@ -29,7 +29,7 @@ export function configuration(env: NodeJS.ProcessEnv) {
       .number()
       .int()
       .positive()
-      .parse(env.PHOTO_LIMIT ?? 500),
+      .parse(env.PHOTO_LIMIT ?? 200),
     tripLimit: z.coerce
       .number()
       .int()
@@ -40,7 +40,7 @@ export function configuration(env: NodeJS.ProcessEnv) {
         .number()
         .int()
         .positive()
-        .parse(env.PHOTO_STORAGE_MIB ?? 2048) *
+        .parse(env.PHOTO_STORAGE_MIB ?? 1024) *
       1024 *
       1024,
     secure,

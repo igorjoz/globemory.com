@@ -51,6 +51,13 @@ const tripInput = z
       .array(
         z.strictObject({
           id: z.uuid().optional(),
+          placeId: z
+            .number()
+            .int()
+            .min(-2147483647)
+            .max(2147483647)
+            .refine((n) => n !== 0)
+            .optional(),
           geonameId: z.number().int().positive().max(2147483647).optional(),
           name: label,
           countryCode: code,
@@ -98,6 +105,7 @@ async function readTrips(db: Query, userId: string, id?: string) {
     if (list.at(-1)?.id !== stop.id)
       list.push({
         id: stop.id,
+        placeId: stop.placeId ?? stop.geonameId ?? undefined,
         geonameId: stop.geonameId ?? undefined,
         place: { id: stop.id, name: stop.name, country, position: [stop.longitude, stop.latitude] },
         note: stop.note ?? undefined,
@@ -200,13 +208,19 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
       throw invalid()
     const belongs = and(eq(stops.userId, userId), eq(stops.tripId, tripId))
     const previous = id ? await tx.select().from(stops).where(belongs) : []
-    const catalogIds = items.flatMap((item) => (item.geonameId ? [item.geonameId] : []))
+    const catalogIds = items
+      .map((item) => item.placeId ?? item.geonameId)
+      .filter((id) => id !== undefined)
     const entries = catalogIds.length
       ? await tx.select().from(places).where(inArray(places.id, catalogIds))
       : []
     for (const item of items) {
-      if (!item.geonameId) continue
-      const old = previous.find((row) => row.id === item.id && row.geonameId === item.geonameId)
+      const placeId = item.placeId ?? item.geonameId
+      if (!placeId) continue
+      if (item.geonameId && item.geonameId !== placeId) throw invalid()
+      const old = previous.find(
+        (row) => row.id === item.id && (row.placeId ?? row.geonameId) === placeId,
+      )
       // Preserve the original snapshot when a catalog entry changes or disappears.
       if (
         old &&
@@ -216,7 +230,7 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
         old.latitude === item.position[1]
       )
         continue
-      const match = entries.find((row) => row.id === item.geonameId)
+      const match = entries.find((row) => row.id === placeId)
       if (
         !match ||
         match.code !== item.countryCode ||
@@ -248,7 +262,8 @@ async function save(db: Database, req: FastifyRequest, id?: string) {
     for (const [ordinal, item] of items.entries()) {
       const [longitude, latitude] = item.position
       const values = {
-        geonameId: item.geonameId ?? null,
+        placeId: item.placeId ?? item.geonameId ?? null,
+        geonameId: item.geonameId ?? (item.placeId && item.placeId > 0 ? item.placeId : null),
         name: item.name,
         code: item.countryCode,
         longitude,

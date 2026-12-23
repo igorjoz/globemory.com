@@ -1,0 +1,497 @@
+{
+  "date": "2026-12-23",
+  "before": 5432946,
+  "after": 9096520,
+  "netAdded": 3663574,
+  "replaced": 58874,
+  "incoming": 3722448,
+  "orphanStops": 0,
+  "allSourceIdCountryMappingsVerified": true,
+  "sourceIdCountrySHA256": "3f111f5aa8fb3d3f0b5bf7ee10f31bc29231c338e9265f87f7be490c96d0dec7",
+  "publicAndCompactSHA256": {
+    "place_sources": "0c30eab4e8ccd2e29ea8b7dbc46294df550186ea39d7e0d8d39e07a8684cb94c",
+    "place_names": "62f4b20960412132bdf54502d6de81b721c4170ae847c82d5914806c7404bcd0",
+    "place_tokens": "f76c9eb88e30ba5eba3fd8acd21129104571e5943497040403f666869bd149d1"
+  },
+  "supplements": {
+    "CC": {
+      "code": "AUS",
+      "places": 53,
+      "gps": 6,
+      "text": 6
+    },
+    "CX": {
+      "code": "AUS",
+      "places": 74,
+      "gps": 6,
+      "text": 6
+    },
+    "TK": {
+      "code": "NZL",
+      "places": 133,
+      "gps": 6,
+      "text": 6
+    },
+    "UM": {
+      "code": "USA",
+      "places": 80,
+      "gps": 6,
+      "text": 6
+    },
+    "XA": {
+      "code": "ATC",
+      "places": 8,
+      "gps": 6,
+      "text": 6
+    },
+    "XS": {
+      "code": "KAS",
+      "places": 13,
+      "gps": 6,
+      "text": 6
+    }
+  },
+  "countryReplacements": [
+    {
+      "iso": "CN",
+      "version": "a55b5118d4b8f86a",
+      "old": 16056,
+      "places": 1010457
+    },
+    {
+      "iso": "IN",
+      "version": "ba3a64060b3fae73",
+      "old": 7330,
+      "places": 601845
+    },
+    {
+      "iso": "ID",
+      "version": "befd64c554df5946",
+      "old": 9316,
+      "places": 312244
+    },
+    {
+      "iso": "JP",
+      "version": "f00b72eee0e18dfd",
+      "old": 2190,
+      "places": 210638
+    },
+    {
+      "iso": "PK",
+      "version": "78c3f1e3b3d8e2c8",
+      "old": 598,
+      "places": 165926
+    },
+    {
+      "iso": "IR",
+      "version": "ef193a82506df7ab",
+      "old": 2937,
+      "places": 165629
+    },
+    {
+      "iso": "AU",
+      "version": "27f6dbc015edc8e6",
+      "old": 4904,
+      "places": 133768
+    },
+    {
+      "iso": "KR",
+      "version": "b43fee116b0dc10f",
+      "old": 312,
+      "places": 111701
+    },
+    {
+      "iso": "TH",
+      "version": "e4d152151a78faaa",
+      "old": 1085,
+      "places": 107030
+    },
+    {
+      "iso": "NP",
+      "version": "010a4c1535137a54",
+      "old": 84,
+      "places": 93896
+    },
+    {
+      "iso": "YE",
+      "version": "b7db81d006c61c12",
+      "old": 317,
+      "places": 87002
+    },
+    {
+      "iso": "MM",
+      "version": "d0dede2261f63cba",
+      "old": 579,
+      "places": 63136
+    },
+    {
+      "iso": "PH",
+      "version": "022e834bb27642f8",
+      "old": 4585,
+      "places": 62981
+    },
+    {
+      "iso": "VN",
+      "version": "3b1202b3336e080c",
+      "old": 923,
+      "places": 53903
+    },
+    {
+      "iso": "BD",
+      "version": "c8dc5d988545ca69",
+      "old": 297,
+      "places": 52111
+    },
+    {
+      "iso": "AF",
+      "version": "d44c593c95760fec",
+      "old": 320,
+      "places": 49453
+    },
+    {
+      "iso": "KP",
+      "version": "5704a17c0f7fd46b",
+      "old": 127,
+      "places": 46597
+    },
+    {
+      "iso": "NZ",
+      "version": "383525b2af6ce2ee",
+      "old": 735,
+      "places": 40205
+    },
+    {
+      "iso": "TW",
+      "version": "9c590566b6e30128",
+      "old": 89,
+      "places": 37692
+    },
+    {
+      "iso": "MY",
+      "version": "7840618697bbbb4e",
+      "old": 742,
+      "places": 33139
+    },
+    {
+      "iso": "IQ",
+      "version": "8fe1de3cc47ea125",
+      "old": 177,
+      "places": 32208
+    },
+    {
+      "iso": "KZ",
+      "version": "b81d4179bb6bac59",
+      "old": 354,
+      "places": 26662
+    },
+    {
+      "iso": "LK",
+      "version": "0366f15d24bb72cb",
+      "old": 89,
+      "places": 21640
+    },
+    {
+      "iso": "SY",
+      "version": "5aba6c2e3780d968",
+      "old": 315,
+      "places": 18788
+    },
+    {
+      "iso": "SA",
+      "version": "27c7f8d12d8bce63",
+      "old": 161,
+      "places": 18160
+    },
+    {
+      "iso": "LA",
+      "version": "8c4bb7ec8daa4d81",
+      "old": 117,
+      "places": 17754
+    },
+    {
+      "iso": "PG",
+      "version": "dda218c2ff9dca35",
+      "old": 59,
+      "places": 16178
+    },
+    {
+      "iso": "KH",
+      "version": "e0461a8304b8fd6b",
+      "old": 344,
+      "places": 14083
+    },
+    {
+      "iso": "UZ",
+      "version": "1d7217b6fffa99eb",
+      "old": 221,
+      "places": 11271
+    },
+    {
+      "iso": "IL",
+      "version": "5998e76db3d6320e",
+      "old": 734,
+      "places": 10726
+    },
+    {
+      "iso": "OM",
+      "version": "bc3657835d244501",
+      "old": 48,
+      "places": 7997
+    },
+    {
+      "iso": "KG",
+      "version": "e63214bdc6991afd",
+      "old": 112,
+      "places": 6745
+    },
+    {
+      "iso": "LB",
+      "version": "09703e6d2ecd89cd",
+      "old": 52,
+      "places": 6729
+    },
+    {
+      "iso": "HK",
+      "version": "321ae9a85912a306",
+      "old": 325,
+      "places": 5826
+    },
+    {
+      "iso": "MN",
+      "version": "6791270eee4367f5",
+      "old": 332,
+      "places": 5735
+    },
+    {
+      "iso": "TL",
+      "version": "95fc0491cf4e741c",
+      "old": 32,
+      "places": 5510
+    },
+    {
+      "iso": "TJ",
+      "version": "b4db68679190db89",
+      "old": 103,
+      "places": 5111
+    },
+    {
+      "iso": "JO",
+      "version": "3db70a6560734e0c",
+      "old": 148,
+      "places": 4634
+    },
+    {
+      "iso": "AE",
+      "version": "75b94890281ae921",
+      "old": 107,
+      "places": 4550
+    },
+    {
+      "iso": "SB",
+      "version": "877de1e0afb7f36f",
+      "old": 23,
+      "places": 4450
+    },
+    {
+      "iso": "PS",
+      "version": "16d50fb5c4e2548d",
+      "old": 448,
+      "places": 4119
+    },
+    {
+      "iso": "FJ",
+      "version": "2c0127693def6679",
+      "old": 16,
+      "places": 4091
+    },
+    {
+      "iso": "PF",
+      "version": "19e9a050e7ad9786",
+      "old": 45,
+      "places": 3275
+    },
+    {
+      "iso": "NC",
+      "version": "867dd691a71ada8b",
+      "old": 63,
+      "places": 3172
+    },
+    {
+      "iso": "TM",
+      "version": "fcef408f676a9862",
+      "old": 182,
+      "places": 2983
+    },
+    {
+      "iso": "VU",
+      "version": "147896854e6245bb",
+      "old": 13,
+      "places": 2717
+    },
+    {
+      "iso": "SG",
+      "version": "a6552c23f820c40f",
+      "old": 121,
+      "places": 2190
+    },
+    {
+      "iso": "MV",
+      "version": "c1680b63ea0958c3",
+      "old": 34,
+      "places": 2018
+    },
+    {
+      "iso": "MH",
+      "version": "7b6bf90b209a3333",
+      "old": 26,
+      "places": 1811
+    },
+    {
+      "iso": "FM",
+      "version": "fd0202d90d56ccbe",
+      "old": 62,
+      "places": 1649
+    },
+    {
+      "iso": "TF",
+      "version": "64d64d63d22b8439",
+      "old": 1,
+      "places": 1191
+    },
+    {
+      "iso": "QA",
+      "version": "04701a674b0af489",
+      "old": 43,
+      "places": 936
+    },
+    {
+      "iso": "BT",
+      "version": "bcc4e31aa1dd76fc",
+      "old": 35,
+      "places": 896
+    },
+    {
+      "iso": "WS",
+      "version": "a0a5d073bbc43736",
+      "old": 74,
+      "places": 752
+    },
+    {
+      "iso": "TO",
+      "version": "3855d2285bf3911a",
+      "old": 47,
+      "places": 744
+    },
+    {
+      "iso": "GU",
+      "version": "66b0832660ad72ad",
+      "old": 28,
+      "places": 649
+    },
+    {
+      "iso": "PW",
+      "version": "9506d99cf38125e1",
+      "old": 29,
+      "places": 617
+    },
+    {
+      "iso": "BN",
+      "version": "8cb0f07c6cc55a0a",
+      "old": 63,
+      "places": 587
+    },
+    {
+      "iso": "KW",
+      "version": "b453c1c45bd6b8d5",
+      "old": 28,
+      "places": 544
+    },
+    {
+      "iso": "MP",
+      "version": "470482a9550a737c",
+      "old": 10,
+      "places": 473
+    },
+    {
+      "iso": "AS",
+      "version": "02d6527b02c4bb41",
+      "old": 28,
+      "places": 468
+    },
+    {
+      "iso": "KI",
+      "version": "578405379abd9a57",
+      "old": 37,
+      "places": 463
+    },
+    {
+      "iso": "CK",
+      "version": "94bf5c1883e83011",
+      "old": 2,
+      "places": 404
+    },
+    {
+      "iso": "BH",
+      "version": "5150923885f7dc24",
+      "old": 12,
+      "places": 361
+    },
+    {
+      "iso": "MO",
+      "version": "a2bcd0be98ecd539",
+      "old": 8,
+      "places": 359
+    },
+    {
+      "iso": "WF",
+      "version": "57edb07e700b460a",
+      "old": 8,
+      "places": 229
+    },
+    {
+      "iso": "NU",
+      "version": "940d0e248add1e7f",
+      "old": 1,
+      "places": 127
+    },
+    {
+      "iso": "TV",
+      "version": "cd92636099d53b03",
+      "old": 12,
+      "places": 121
+    },
+    {
+      "iso": "NF",
+      "version": "b9a1c33aa5701326",
+      "old": 1,
+      "places": 107
+    },
+    {
+      "iso": "IO",
+      "version": "d2b13a9efffdd4b7",
+      "old": 2,
+      "places": 90
+    },
+    {
+      "iso": "NR",
+      "version": "417fef39a1cd6453",
+      "old": 15,
+      "places": 55
+    },
+    {
+      "iso": "PN",
+      "version": "f655627e8396dbc0",
+      "old": 1,
+      "places": 39
+    }
+  ],
+  "geometryReview": [
+    "18897158 د واخان ملي پارک AFG POINT (73.61358914683323 37.150400000000005) True",
+    "2713675 Gangotri National Park IND POINT (79.14488557375682 31.089872) True",
+    "9393386 Karakoram Nubra Shyok WLS IND POINT (77.48704196067924 34.83099745) True",
+    "21878902 ခါကာဘိုရာဇီ အမျိုးသားဥယျာဉ် MMR POINT (97.80000834114793 28.0870981) True",
+    "10367273 Национальный парк «Земля леопарда» RUS POINT (131.45134874463963 43.2490633) True",
+    "9393690 Changthang Wildlife Sanctuary IND POINT (78.37781561677961 33.4655827) True",
+    "unresolved {8448061: 'Coral Sea Marine Park', 8601871: 'Coral Sea National Park Zone', 8601872: 'Coral Sea Habitat Protection Zone', 10156269: 'Great Barrier Reef World Heritage Area'}"
+  ]
+}

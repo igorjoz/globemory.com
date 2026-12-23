@@ -219,3 +219,20 @@ it('reports each capacity issue with an actionable target', () => {
   }
   expect(validatePhotoImport(many, room, []).map((i) => i.code)).toEqual(['fileLimit', 'stopLimit'])
 })
+
+it('keeps attractions selectable without splitting a city into automatic stops', () => {
+  const park = {
+    ...milan,
+    geonameId: undefined,
+    placeId: -42,
+    kind: 'park',
+    name: 'Park',
+    km: 0,
+    population: 0,
+  }
+  const [draft] = propose([photo('07', park, milan), photo('08', milan)], [])
+  expect(draft.stops).toHaveLength(1)
+  expect(draft.stops[0].place?.name).toBe('Milan')
+  expect(draft.stops[0].photos[0].matches).toContain(park)
+  expect(propose([photo('09', park)], [])[0].stops[0].place).toBeUndefined()
+})

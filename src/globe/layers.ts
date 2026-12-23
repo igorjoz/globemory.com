@@ -1,3 +1,4 @@
+import { atlasLand, mutedVisit } from '../domain/mapLegend'
 import { countriesUrl } from './boundaryUrls'
 import { capabilities } from '../domain/signature'
 import { cartography } from './cartography'
@@ -33,6 +34,7 @@ export interface Scene {
   pin?: Photo
   country?: string
   level?: NavigationLevel
+  landingPrints?: number
   showPhotos?: boolean
   routeDuration?: number
 }
@@ -267,21 +269,24 @@ export function updateScene(map: WorldMap, scene: Scene, animate: boolean) {
       : modern
         ? '#bcd4d8'
         : '#bfd7dd'
-  const land = dark
-    ? cinematic
-      ? '#26475b'
-      : '#38565a'
-    : expedition
-      ? '#e1e1cd'
-      : modern
-        ? '#e9e6d8'
-        : '#f2eee0'
+  const land =
+    theme === 'signature-atlas'
+      ? atlasLand(dark)
+      : dark
+        ? cinematic
+          ? '#26475b'
+          : '#38565a'
+        : expedition
+          ? '#e1e1cd'
+          : modern
+            ? '#e9e6d8'
+            : '#f2eee0'
   const accent = dark ? '#ffc16e' : '#c55528'
   const visits = latestVisits(trips)
   const color = (date: string) => visitColor(mode, theme, yearOf(date), year)
   const pairs = [...visits].map(([code, p]) => [
     code,
-    scene.country && scene.country !== code ? (dark ? '#395456' : '#c7cebf') : color(p.date),
+    scene.country && scene.country !== code ? mutedVisit(dark) : color(p.date),
   ])
   const [first, ...rest] = pairs
   const fill: ExpressionSpecification = [

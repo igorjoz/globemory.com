@@ -1,3 +1,4 @@
+import { catalogId } from '../domain/journal'
 import { api, userJournal, ApiError } from './userJournal'
 import { journeyName, stopInput } from '../domain/journeys'
 import type { ImportPhoto, Metadata, Nearby, Inventory, ImportTrip } from '../domain/photoImport'
@@ -85,7 +86,7 @@ function matches(t: UserTrip, input: TripInput) {
         b = input.stops[i]
       return (
         (!b.id || a.id === b.id) &&
-        a.geonameId === b.geonameId &&
+        catalogId(a) === catalogId(b) &&
         a.name === b.name &&
         a.countryCode === b.countryCode &&
         a.note === b.note &&
@@ -115,8 +116,10 @@ export async function saveDraft(draft: ImportTrip, requestKey: string) {
       if (error instanceof ApiError && error.status !== 412) throw error
       // A dropped connection can also interrupt the first verification read.
       // Retry the read once, never replay the write automatically.
-      const latest = await userJournal.getTrip(target.id).catch((readError) => {
+      const latest = await userJournal.getTrip(target.id).catch(async (readError) => {
         if (!(readError instanceof TypeError)) throw readError
+        // Let the browser finish cancelling the interrupted read before retrying its URL.
+        await new Promise((resolve) => setTimeout(resolve, 150))
         return userJournal.getTrip(target.id)
       })
       if (!matches(latest, input)) throw new ApiError(412, 'CONFLICT')

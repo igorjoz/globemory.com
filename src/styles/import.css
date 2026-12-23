@@ -234,7 +234,9 @@
   }
 }
 @media (max-width: 540px) and (max-height: 850px) {
-  .start-spread:has(.start-copy > .start-choices .import-open) .start-map {
+  .start-page:not(.picking-pin)
+    .start-spread:has(.start-copy > .start-choices .import-open)
+    .start-map {
     height: min(40svh, 90vw);
     min-height: 180px;
   }

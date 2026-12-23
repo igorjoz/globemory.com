@@ -27,6 +27,7 @@ export function useJournalLayout() {
   return {
     mobile: flags.mobile && phone && !fallback,
     streets: flags.streets && !fallback,
+    fallback,
     disable,
   }
 }

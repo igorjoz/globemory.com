@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-23",
+  "version": "c3-only",
+  "places": 9768961,
+  "dbBytesBefore": 15611311795,
+  "dbBytesAfter": 8093095603,
+  "removedBytes": 7518339072,
+  "localArchiveBytes": 1171604751,
+  "availableBytes": {
+    "before": 6547267584,
+    "pre-retire": 5373317120,
+    "after": 12891918336
+  },
+  "sameBeforeAndAfter": {
+    "scope": 240,
+    "top1": 240,
+    "queries": 310,
+    "gps": 245,
+    "located": 240,
+    "sha256": "5874149dc707538f8a47dc9caa93e57a15d0be2bf6d8c81a1ab8a70dcc4a2baa"
+  },
+  "viewSHA256": {
+    "place_sources": "a5b92e5fcf5a1be685213cce4005fe146ba1fbdcc66298c4bd7cc91e471d270b",
+    "place_names": "faa17a5abf453b1a5e1d3595c08be9b0413998c2b6af3e6df48c4bf4a16fac17",
+    "place_tokens": "355159de9a6c73438b4931d11f1a4b56cfa4670f52965182fa3818a4c6f0ee30"
+  },
+  "orphanStops": 0,
+  "medianP95ms": {
+    "prefix": 52.31,
+    "typo": 74.99,
+    "gps": 237.38
+  },
+  "oneClientP95ms": {
+    "first": 2485.5,
+    "repeated": 39.83
+  },
+  "warmed": [
+    {
+      "round": 1,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 17.140626999999768,
+      "p95": 52.30529600000045,
+      "max": 119.7452659999999
+    },
+    {
+      "round": 1,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 23.060991999998805,
+      "p95": 149.13868000000002,
+      "max": 374.4974860000002
+    },
+    {
+      "round": 1,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 146.74576300000263,
+      "p95": 237.37595599999986,
+      "max": 300.56555800000206
+    },
+    {
+      "round": 2,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 13.074992999998358,
+      "p95": 58.262306999997236,
+      "max": 143.1559559999987
+    },
+    {
+      "round": 2,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 19.802918999997928,
+      "p95": 74.3149169999997,
+      "max": 343.0404550000021
+    },
+    {
+      "round": 2,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 134.04827400000067,
+      "p95": 210.009739000001,
+      "max": 228.47265699999843
+    },
+    {
+      "round": 3,
+      "kind": "prefix",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 12.307711999994353,
+      "p95": 43.99902799999836,
+      "max": 119.93033299999661
+    },
+    {
+      "round": 3,
+      "kind": "typo",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 17.525187999999616,
+      "p95": 74.98582899999747,
+      "max": 315.3583809999982
+    },
+    {
+      "round": 3,
+      "kind": "gps",
+      "clients": 5,
+      "n": 100,
+      "empty": 0,
+      "p50": 139.76616300000023,
+      "p95": 239.90181199999643,
+      "max": 262.47050400000444
+    }
+  ]
+}

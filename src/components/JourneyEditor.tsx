@@ -1,9 +1,27 @@
+import { catalogId } from '../domain/journal'
+import type { PinRequest } from '../globe/PinPicker'
+import { asStop } from '../domain/photoImport'
 import { CoordinatePicker } from './CoordinatePicker'
 import { localizeValidation, clearValidation } from '../i18n/validation'
 import { numberText, tr, label, compareCountries, countryName, type Message } from '../i18n'
 import { DraftPhotos, type Selection, type Upload } from './PhotoUploads'
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, MapPin, Plus, Trash2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  MapPin,
+  Plus,
+  Trash2,
+  Trees,
+  Landmark,
+  Mountain,
+  Waves,
+  Camera,
+  Building2,
+  Castle,
+  Palmtree,
+  Binoculars,
+} from 'lucide-react'
 import type { Country, TravelType } from '../domain/model'
 import type { PlaceMatch, StopInput, TripInput, UserTrip } from '../domain/journal'
 import { stopInput } from '../domain/journeys'
@@ -19,7 +37,26 @@ const types: TravelType[] = [
   'Holiday',
 ]
 type DraftStop = StopInput & { key: string }
+const icons: Record<string, typeof MapPin> = {
+  settlement: Building2,
+  park: Trees,
+  nationalPark: Trees,
+  reserve: Trees,
+  mountain: Mountain,
+  water: Waves,
+  beach: Palmtree,
+  island: Palmtree,
+  historic: Castle,
+  museum: Landmark,
+  attraction: Camera,
+  viewpoint: Binoculars,
+  nature: Mountain,
+}
+export const kindLabel = (kind = 'settlement') =>
+  tr(('place.' + (Object.hasOwn(icons, kind) ? kind : 'settlement')) as Message)
 interface Props {
+  picking?: boolean
+  pickPin?: (request: PinRequest) => void
   catalog: Country[]
   preferred?: string
   trip?: UserTrip
@@ -31,6 +68,7 @@ interface Props {
 export function PlacePicker({
   catalog,
   preferred,
+  pickPin,
   coordinates,
   pending,
   keep,
@@ -38,7 +76,7 @@ export function PlacePicker({
   choose,
   cancel,
   dirty,
-}: Pick<Props, 'catalog' | 'preferred'> & {
+}: Pick<Props, 'catalog' | 'preferred' | 'pickPin'> & {
   pending?: (mode?: 'query' | 'manual') => void
   keep?: boolean
   coordinates?: { longitude?: number; latitude?: number }
@@ -47,8 +85,9 @@ export function PlacePicker({
   cancel?: () => void
   dirty: () => void
 }) {
-  const [manual, setManual] = useState(!!initial && !initial.geonameId)
+  const [manual, setManual] = useState(!!initial && !catalogId(initial))
   const [query, search] = useState('')
+  const [attempt, retry] = useState(0)
   const [matches, setMatches] = useState<PlaceMatch[]>()
   const [error, setError] = useState(false)
   const [name, setName] = useState(initial?.name ?? '')
@@ -63,22 +102,27 @@ export function PlacePicker({
   const term = query.trim()
   useEffect(() => {
     if (manual || term.length < 2) return
+    const controller = new AbortController()
     let current = true
     const timer = setTimeout(() => {
       userJournal
-        .searchPlaces(term, preferred)
+        .searchPlaces(term, preferred, controller.signal)
         .then((rows) => {
-          if (current) setMatches(rows)
+          if (current) {
+            setMatches(rows)
+            setError(false)
+          }
         })
         .catch(() => {
           if (current) setError(true)
         })
     }, 240)
     return () => {
+      controller.abort()
       current = false
       clearTimeout(timer)
     }
-  }, [term, preferred, manual])
+  }, [term, preferred, manual, attempt])
   function add() {
     const x = Number(lng),
       y = Number(lat)
@@ -95,6 +139,7 @@ export function PlacePicker({
       setInvalid(true)
       return
     }
+    if (catalogId(initial) && !confirm(tr('pin.detach'))) return
     choose({ name: name.trim(), countryCode: code, position: [x, y] })
   }
   return (
@@ -188,8 +233,7 @@ export function PlacePicker({
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                   e.preventDefault()
                   if (matches?.length === 1) {
-                    const { region: _, ...place } = matches[0]
-                    choose(place)
+                    choose(asStop(matches[0]))
                   }
                 }
               }}
@@ -197,31 +241,81 @@ export function PlacePicker({
           </label>
           {term.length >= 2 &&
             (error ? (
-              <p role="alert">{tr('journey.searchUnavailableTryAgainOrEnter')}</p>
+              <div role="alert">
+                {tr('journey.searchUnavailableTryAgainOrEnter')}
+                <button
+                  className="text-action"
+                  type="button"
+                  onClick={() => {
+                    setError(false)
+                    retry((n) => n + 1)
+                  }}
+                >
+                  {tr('import.retry')}
+                </button>
+              </div>
             ) : !matches ? (
               <p role="status">{tr('journey.searching')}</p>
             ) : !matches.length ? (
               <p role="status">{tr('journey.noMatchesTryAnotherNameOr')}</p>
             ) : (
               <ul className="place-results">
-                {matches.map(({ geonameId, region, ...place }) => (
-                  <li key={geonameId}>
-                    <button type="button" onClick={() => choose({ ...place, geonameId })}>
-                      <MapPin size={16} />
-                      <span>
-                        {place.name}
-                        <small>
-                          {[region, countryName(catalog.find((c) => c.code === place.countryCode))]
-                            .filter(Boolean)
-                            .join(', ')}
-                        </small>
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                {matches.map((place) => {
+                  const Icon = icons[place.kind ?? 'settlement'] ?? MapPin
+                  return (
+                    <li key={catalogId(place)}>
+                      <button type="button" onClick={() => choose(asStop(place))}>
+                        <Icon size={18} aria-hidden />
+                        <span>
+                          {place.name}
+                          {place.alias &&
+                            place.alias.toLowerCase() !== place.name.toLowerCase() &&
+                            ' (' + place.alias + ')'}
+                          <small>
+                            {[
+                              kindLabel(place.kind),
+                              place.city,
+                              place.region,
+                              countryName(catalog.find((c) => c.code === place.countryCode)),
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </small>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             ))}
         </>
+      )}
+      {pickPin && (
+        <button
+          type="button"
+          className="text-action pin-open"
+          onClick={() =>
+            pickPin({
+              initial:
+                lng && lat && Math.abs(Number(lng)) <= 180 && Math.abs(Number(lat)) <= 90
+                  ? [Number(lng), Number(lat)]
+                  : undefined,
+              finish: (point, country) => {
+                if (!point) return
+                setLng(String(point[0]))
+                setLat(String(point[1]))
+                if (country && catalog.some((c) => c.code === country)) setCode(country)
+                if (!name) setName(term)
+                setManual(true)
+                pending?.('manual')
+                dirty()
+              },
+            })
+          }
+        >
+          <MapPin size={17} />
+          {tr('pin.choose')}
+        </button>
       )}
       <div className="journey-actions">
         <button
@@ -229,6 +323,7 @@ export function PlacePicker({
           type="button"
           onClick={() => {
             pending?.(!manual ? 'manual' : term ? 'query' : undefined)
+            if (!manual && !name) setName(term)
             setManual(!manual)
           }}
         >
@@ -245,6 +340,10 @@ export function PlacePicker({
           {tr('journey.placesFrom')}{' '}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
+          </a>{' '}
+          ·{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            © OpenStreetMap contributors
           </a>
         </small>
       )}
@@ -252,7 +351,16 @@ export function PlacePicker({
   )
 }
 
-export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }: Props) {
+export function JourneyEditor({
+  picking,
+  pickPin,
+  catalog,
+  preferred,
+  trip,
+  close,
+  saved,
+  reload,
+}: Props) {
   const [title, setTitle] = useState(trip?.title ?? '')
   const [start, setStart] = useState(trip?.startDate ?? '')
   const [end, setEnd] = useState(trip?.endDate ?? '')
@@ -352,7 +460,7 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
     }
   }
   return (
-    <Dialog title={heading} close={leave} className="journey-dialog">
+    <Dialog suspended={picking} title={heading} close={leave} className="journey-dialog">
       <span className="mono">{tr('journey.myAtlas')}</span>
       <h2>{heading}</h2>
       <form
@@ -452,6 +560,12 @@ export function JourneyEditor({ catalog, preferred, trip, close, saved, reload }
                 </h4>
               )}
               <PlacePicker
+                pickPin={
+                  pickPin
+                    ? (request) =>
+                        pickPin({ ...request, initial: request.initial ?? stops.at(-1)?.position })
+                    : undefined
+                }
                 key={picker}
                 catalog={catalog}
                 initial={current}

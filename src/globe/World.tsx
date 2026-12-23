@@ -1,3 +1,4 @@
+import { PinPicker, type PinRequest } from './PinPicker'
 import type { Country } from '../domain/model'
 import { tr, language, countryName, quantity } from '../i18n'
 import { returnToAtlas, streets, type StreetMode } from './streets'
@@ -32,6 +33,7 @@ export interface Island {
   discover: () => void
 }
 interface Props {
+  pinRequest?: PinRequest
   island?: Island
   streetMode?: StreetMode
   restoreMode?: (mode: StreetMode) => void
@@ -45,6 +47,7 @@ interface Props {
   countryColors?: ReadonlyMap<string, string>
   mark?: (code: string) => void
   country?: (code: string) => void
+  ready?: (value: boolean) => void
   interrupt?: () => void
 }
 interface Hint {
@@ -91,6 +94,7 @@ function overview(map: WorldMap, flat: boolean, photo?: Photo, uncharted = false
 }
 export function World({
   ref,
+  pinRequest,
   streetMode,
   restoreMode,
   locate,
@@ -103,11 +107,15 @@ export function World({
   country,
   mark,
   interrupt,
+  ready,
   island,
 }: Props) {
   const annotations = useRef<HTMLDivElement>(null)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<WorldMap>()
+  useEffect(() => {
+    ready?.(!!map)
+  }, [map, ready])
   const [error, setError] = useState(false)
   const [hint, setHint] = useState<Hint>()
   const label = useRef<HTMLElement>(null)
@@ -205,6 +213,7 @@ export function World({
     if (!map) return
     map.setProjection({ type: flat ? 'mercator' : 'globe' })
     const container = map.getContainer()
+    let expanded = false
     let size = ''
     const resize = () => {
       // A detached map can receive one last observer notification.
@@ -214,6 +223,14 @@ export function World({
       if (next === size) return
       size = next
       map.resize()
+      if (container.closest('.picking-pin')) return
+      const exploring = !!container
+        .closest('main')
+        ?.querySelector('.explore-toggle[aria-pressed=true]')
+      const transition = expanded !== exploring
+      expanded = exploring
+      // Only the untouched overview scales with its container during exploration.
+      if (transition && !home.current) return
       if (home.current) map.jumpTo(overview(map, flat, openingPhoto.current, uncharted.current))
       else if (framing.current && framedTrip.current)
         map.jumpTo(frameJourney(map, journeyFrame(framedTrip.current)))
@@ -371,7 +388,8 @@ export function World({
       setHint(undefined)
     }
     function pick(event: MapMouseEvent, click = false) {
-      if (!map || map.isMoving() || (!click && matchMedia('(hover: none)').matches)) return
+      if (pinRequest || !map || map.isMoving() || (!click && matchMedia('(hover: none)').matches))
+        return
       const { x, y } = event.point
       const area = click ? 9 : 4
       const point = map.queryRenderedFeatures(
@@ -463,7 +481,7 @@ export function World({
       map.off('mouseout', reset)
       map.off('click', click)
     }
-  }, [map, scene, reduced, language()])
+  }, [map, scene, reduced, language(), pinRequest])
   useLayoutEffect(() => {
     const el = label.current
     if (!el || !hint || !map) return
@@ -560,6 +578,7 @@ export function World({
   )
   return (
     <>
+      {map && pinRequest && <PinPicker map={map} request={pinRequest} />}
       <div className="earth">
         <div className="world" ref={node} />
         <div className="sphere" />

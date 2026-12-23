@@ -189,16 +189,32 @@ export function TravelStatistics({
   const total = catalog.length
   const all = tr('countries.allTime')
   const container = useRef<HTMLDivElement>(null)
+  function scroller() {
+    return (
+      container.current!.closest<HTMLElement>('.journal-body,.start-copy') ?? container.current!
+    )
+  }
   useLayoutEffect(() => {
-    container.current!.scrollTop = scroll.current
-  }, [section, continent])
+    const host = scroller()
+    const frame = requestAnimationFrame(() => {
+      host.scrollTop = scroll.current
+    })
+    const remember = () => {
+      scroll.current = host.scrollTop
+    }
+    host.addEventListener('scroll', remember)
+    return () => {
+      cancelAnimationFrame(frame)
+      host.removeEventListener('scroll', remember)
+    }
+  }, [section, continent, scroll])
   function go(next: StatsPage) {
     scroll.current = 0
-    navigate({ ...next, overviewScroll: container.current!.scrollTop })
+    navigate({ ...next, overviewScroll: scroller().scrollTop })
   }
   function selectYear(value?: number) {
     year(value)
-    container.current!.scrollTop = 0
+    scroller().scrollTop = 0
   }
   const countries = (list: Country[]) =>
     list.length ? (
@@ -252,11 +268,7 @@ export function TravelStatistics({
     (t) => section !== 'photos' || t.stops.some((s) => s.photoIds.length),
   )
   return (
-    <div
-      className="travel-stats"
-      ref={container}
-      onScroll={(e) => (scroll.current = e.currentTarget.scrollTop)}
-    >
+    <div className="travel-stats" ref={container}>
       {section ? (
         <>
           <button

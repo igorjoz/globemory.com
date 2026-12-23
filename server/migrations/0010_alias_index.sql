@@ -1,0 +1,1 @@
+CREATE INDEX "place_alias_id" ON "place_names" USING btree ("place_id");

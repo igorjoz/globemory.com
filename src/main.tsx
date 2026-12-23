@@ -15,6 +15,7 @@ import { themes } from './domain/model'
 import './styles/base.css'
 
 const Explorer = lazy(() => import('./Explorer'))
+const RefinementLab = lazy(() => import('./lab/RefinementLab'))
 const LoadingLab = lazy(() => import('./lab/LoadingLab'))
 const Lab = lazy(() => import('./lab/Lab'))
 const Start = lazy(() => import('./Start'))
@@ -31,6 +32,7 @@ function AppRoutes() {
         )}
         <Route path="/atlas" element={<Start atlas />} />
         <Route path="/demo" element={<Explorer key="demo" demo />} />
+        <Route path="/design-lab/refinement" element={<RefinementLab />} />
         <Route path="/design-lab/loading" element={<LoadingLab />} />
         <Route path="/design-lab" element={<Lab />} />
         {themes.map((theme) => (

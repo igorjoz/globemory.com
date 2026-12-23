@@ -18,8 +18,9 @@
     "test:api": "tsc -p server/tsconfig.test.json && vitest run server",
     "e2e:api": "tsx server/test/start.ts",
     "check": "npm test && npm run test:api && npm run build:api && npm run build && npm run e2e",
+    "places:check": "tsx --env-file=server/local.env scripts/check-places.ts",
     "places:prepare": "python3 scripts/places.py",
-    "places:import": "npm run places:prepare && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory_dev < .cache/places/import.sql"
+    "places:import": "gzip -dc .cache/places/global/catalog.sql.gz | python3 scripts/stage-catalog.py | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory_dev && npm run places:check && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U globemory -d globemory_dev < scripts/publish-places.sql"
   },
   "repository": {
     "type": "git",

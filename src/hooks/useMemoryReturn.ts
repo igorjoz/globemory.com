@@ -7,12 +7,24 @@ function capture(position: number, camera?: Camera) {
   const panel = document.querySelector('.country-panel')
   const buttons = Array.from(panel?.querySelectorAll('button,input,select') ?? [])
   const focus = buttons.indexOf(document.activeElement!)
+  // The same view may return on the other side of the mobile breakpoint.
+  const body =
+    document.querySelector<HTMLElement>('.journal-body') ??
+    document.querySelector<HTMLElement>('.start-copy')
   const offsets = Array.from(
     document.querySelectorAll<HTMLElement>(
-      '.journal-body,.start-copy,.country-list,.journey-stops,.country-timeline,.memory-browser',
+      '.country-list,.journey-stops,.country-timeline,.atlas-modes,.memory-browser',
     ),
   ).map((el) => [el.classList[0], el.scrollLeft, el.scrollTop] as const)
-  return { position, camera, focus, offsets, x: window.scrollX, y: window.scrollY }
+  return {
+    position,
+    camera,
+    focus,
+    offsets,
+    panelTop: body?.scrollTop ?? 0,
+    x: window.scrollX,
+    y: window.scrollY,
+  }
 }
 export function useMemoryReturn<T>(position: number, setPosition: (n: number) => void) {
   const controls = useRef<Controls | null>(null)
@@ -30,6 +42,10 @@ export function useMemoryReturn<T>(position: number, setPosition: (n: number) =>
     if (!restore) return
     setPosition(restore.position)
     const id = requestAnimationFrame(() => {
+      const body =
+        document.querySelector<HTMLElement>('.journal-body') ??
+        document.querySelector<HTMLElement>('.start-copy')
+      body?.scrollTo(0, restore.panelTop)
       for (const [name, x, y] of restore.offsets) document.querySelector('.' + name)?.scrollTo(x, y)
       window.scrollTo(restore.x, restore.y)
       document
