@@ -57,6 +57,20 @@
       "when": 1797718793184,
       "tag": "0007_trip_favorite",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797797951813,
+      "tag": "0008_place_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797798147788,
+      "tag": "0009_alias_index",
+      "breakpoints": true
     }
   ]
 }

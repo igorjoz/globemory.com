@@ -1,0 +1,29 @@
+# Porównanie katalogów PostgreSQL
+
+Skrypty służą wyłącznie do pomiarów w lokalnym kontenerze `globemory-local-db-1`. Skrypty nie zmieniają kodu aplikacji ani schematu `public`. Używają Node z zależnościami projektu, Linuksa z cgroup v2, PostgreSQL 17 z pg_trgm i bazy `globemory_dev` na 127.0.0.1:15432. Dane testowe muszą odpowiadać badanemu wydaniu.
+
+1. Przygotuj lokalną kopię pięciu tabel katalogu, tabelę krajów, poprzedni stan Słowacji w `previous_svk` (873 wpisy) oraz zatwierdzone pliki `catalog.sql.gz` w `.cache/places/regions/SK` i `.cache/places/VE`. Potrzebne są dane krajów i miejsc. Dzienniki użytkowników są zbędne.
+2. Opcjonalnie zapisz wynik odczytu `checksum.sql` przez `psql -XqAt -v ON_ERROR_STOP=1` ze źródła w `.cache/places/lab/globemory.txt`. Skrypt porówna go ze stanem lokalnym. Obie instancje powinny mieć tę samą wersję PostgreSQL.
+3. Uruchom `bash scripts/catalog-lab/run.sh` z katalogu projektu. Wymagane są wolne nazwy schematów `lab_sk`, `lab_ve`, `lab_{ref,a,b,c,d}`, `lab_ve_{ref,a,b,c,d}` oraz co najmniej 14 GiB miejsca. Nie uruchamiaj równolegle importu aplikacji ani innych testów obciążeniowych.
+4. Sprawdź raport `node scripts/catalog-lab/summary.mjs`, plany EXPLAIN i pliki różnic w `.cache/places/lab`. Zestawienie remisów odtworzysz przez `psql` na kopii za pomocą `ties.sql`.
+5. Po archiwizacji wyników usuń tylko schematy tej próby przez `psql -X -v ON_ERROR_STOP=1 -d globemory_dev < scripts/catalog-lab/cleanup.sql` na lokalnym kontenerze. Skrypt wymaga kompletnego zestawu schematów i nie usuwa zewnętrznych zależności. Nowy przebieg wymaga świeżych schematów i pustego katalogu wyników.
+
+## Interpretacja
+
+- `ref` odtwarza indeksy bazy. `a` usuwa dodatkowe indeksy prefiksowe i wykorzystuje porządek C. `b` mapuje słowa na liczby. `c` trzyma uporządkowane bloki do 1024 identyfikatorów. `d` dodatkowo normalizuje kontekst i identyfikatory źródeł oraz przechowuje NULL dla pustych list aliasów. Zakłada potwierdzone powiązanie każdego dodatniego ID z GeoNames.
+- `search.mjs` pobiera tekst i parametry zapytania aplikacji. Zamienia fragmenty zapytania tylko w ramach eksperymentu. Remisy rozstrzyga według słowa w porządku C, identyfikatora oraz pozycji aliasu. Pliki `ref-diff.json` i `original-diff.json` pokazują odpowiednio wpływ stabilizacji na świeżą kopię i różnice wobec oryginalnego zapytania na lokalnych tabelach. Pliki A–D porównują wyniki ze stabilną referencją.
+- W każdej rundzie po rozgrzewce działa pięciu klientów. Każda grupa ma 100 pomiarów, a porównanie wykorzystuje medianę z trzech p95. Pomiar obejmuje kod wyszukiwania i lokalne połączenie z bazą. Ruch HTTP i renderowanie są poza zakresem. Grupa literówek mierzy przestawienia sąsiednich liter. Koszt ogólnej korekty przez trigramy widać oddzielnie w EXPLAIN dla `Lazienkz`.
+- `import.mjs` używa wczytanej słowackiej partii, powtarza zapis, wycofuje go do poprzedniego wydania, przywraca stan i sprawdza przerwanie transakcji. Sprawdza też usunięcie słowa współdzielonego i dodanie tymczasowego. Porównanie pełnych tabel po próbie obejmuje inne kraje.
+- `metrics.jsonl` zawiera różnice liczników kontenera PostgreSQL i bazy. Czas CPU to sekundy procesora, pamięć to próbki `anon`, zajętość dysku to różnica wolnego miejsca całego systemu plików. Próbki co 3 sekundy mogą ominąć krótkie skoki. WAL jest licznikiem całej instancji, a statystyki plików tymczasowych mogą pojawić się z opóźnieniem. Nie sumuj tych liczb z rozmiarem tabel jako osobnych trwałych plików.
+
+## Kolejna próba C+
+
+Uruchom `bash scripts/catalog-lab/plus-run.sh` po usunięciu schematów pierwszej próby. Zachowaj katalog wyników pierwszego przebiegu, łącznie z zapytaniami, referencją, różnicami wobec oryginału, sumami kontrolnymi i wynikami Wenezueli. Wymagany jest ten sam lokalny katalog z oryginalnym indeksem GiST. Nowy przebieg wymaga pustego katalogu `.cache/places/plus`. Gdy powstanie raport, do sprzątania użyj `cleanup.sql` z argumentem psql `-v plus=1`.
+
+Warianty `plus`, `direct` i `fast` zachowują tekstowy kontekst. Uproszczone źródła i aliasy pochodzą z wariantu D. `plus` używa słownika C. `direct` i `fast` zapisują posortowane listy miejsc pod kluczem (słowo, numer bloku). Wyszukiwanie podobnych słów przy remisie korzysta z istniejącego lokalnego indeksu GiST w public.place_words. Próby zapisu zawsze używają słownika w osobnym schemacie. `fast` dodaje GIN dla kandydatów o podobieństwie co najmniej 0,35. Próg operatora % nie może przekraczać 0,35. Oryginalny GiST rozstrzyga remis słów na pozycjach 12 i 13. Po zmianie zawartości słownika trzeba ponownie sprawdzić remisy.
+
+`live` oznacza wyłącznie odczyt lokalnych tabel deweloperskich. `plus-quality.mjs` rekonstruuje odpowiedzi oryginalnego zapytania z zapisanej referencji i różnic poprzedniego testu. `controls.mjs` porównuje dziewięć dodatkowych zapytań na bieżącej kopii, w tym przypadki po przebudowie GiST. `plus-summary.mjs` podaje osobno rozmiar świeżo zbudowanego schematu oraz szacunek z dotychczasowym lokalnym słownikiem i ewentualnym GIN. Rozmiary po aktualizacjach dotyczą kopii z własnym słownikiem.
+
+Czwarta grupa pomiarowa obejmuje 85 przestawień sąsiednich liter oraz po pięć powtórzeń trzech innych literówek na rundę. Jest to test wrażliwości na mieszankę zapytań. Proporcje nie pochodzą z ruchu użytkowników.
+
+Po przywróceniu Słowacji skrypt `post-check.mjs` porównuje z lokalnym oryginałem dodatkowe 20 wyszukiwań i odpowiedź dla trasy ze 100 punktami GPS. Zapisane wyniki podsumuj przez `node scripts/catalog-lab/plus-summary.mjs`. Skrypt wymaga trzech kompletnych rund, zgodności pięciu tabel przed i po próbie, poprawnych testów Wenezueli i użycia obu indeksów w planach C+3. Sprawdź pola `pass`, `changedControls`, `afterRestoreCheck` i wyniki poszczególnych rund. Ponowny pomiar może dać inne czasy oraz inne remisy po przebudowie GiST.

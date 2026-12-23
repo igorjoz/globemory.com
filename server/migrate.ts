@@ -14,7 +14,7 @@ try {
         END IF;
       END $$;
       GRANT USAGE ON SCHEMA public TO journal_api;
-      GRANT SELECT ON countries, places, place_names TO journal_api;
+      GRANT SELECT ON countries, places, place_names, place_sources, place_tokens, place_words TO journal_api;
       GRANT SELECT, INSERT, UPDATE, DELETE ON
         "user", account, session, verification, visited_countries, country_plans, trips, trip_stops, photos, photo_cleanup
         TO journal_api;

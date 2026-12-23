@@ -273,6 +273,47 @@ describe('two private journals', () => {
     ).toBe(204)
     expect((await request(a, marks)).json()).toHaveLength(1)
   })
+  it('preserves a private OSM stop snapshot after a catalog refresh', async () => {
+    const stop = {
+      name: 'Parque Francisco de Miranda',
+      countryCode: 'VEN',
+      position: [-66.84, 10.49],
+      placeId: -21,
+    }
+    const nearby = (
+      await request(a, '/api/v1/places/reverse', 'POST', {
+        points: [{ id: 'one', longitude: -66.84, latitude: 10.49 }],
+      })
+    ).json()
+    expect(nearby[0].matches[0]).toMatchObject({ placeId: -21, kind: 'park' })
+    expect(
+      (await request(a, trips, 'POST', { stops: [{ ...stop, geonameId: 123 }] })).statusCode,
+    ).toBe(400)
+    const saved = (await request(a, trips, 'POST', { stops: [stop] })).json()
+    const path = trips + '/' + saved.id
+    expect((await request(b, path)).statusCode).toBe(404)
+    try {
+      await db.$client.query("UPDATE places SET name='New name',longitude=1 WHERE id=-21")
+      expect((await request(a, trips, 'POST', { stops: [stop] })).statusCode).toBe(400)
+      const updated = (
+        await request(
+          a,
+          path,
+          'PUT',
+          { title: 'Venezuela', stops: [{ ...stop, id: saved.stops[0].id }] },
+          undefined,
+          saved.version,
+        )
+      ).json()
+      expect(updated.stops).toEqual(saved.stops)
+      await request(a, path, 'DELETE', undefined, undefined, updated.version)
+    } finally {
+      await db.$client.query('UPDATE places SET name=$1,longitude=$2 WHERE id=-21', [
+        stop.name,
+        stop.position[0],
+      ])
+    }
+  })
   it('searches places, retries creates safely and completes plans atomically', async () => {
     const plans = '/api/v1/country-plans'
     const plan = plans + '/ITA'
@@ -281,7 +322,22 @@ describe('two private journals', () => {
     expect((await request('', plans)).statusCode).toBe(401)
     expect((await request(a, places + 'a')).statusCode).toBe(400)
     expect((await request(a, places + 'Como&country=AUS')).json()[0].countryCode).toBe('AUS')
-    const { region, ...stop } = (await request(a, places + 'Mediolan')).json()[0]
+    for (const q of ['Canaima', 'Caniama', 'Canaima Venezuela']) {
+      expect((await request(a, places + encodeURIComponent(q))).json()[0]).toMatchObject({
+        placeId: 3647119,
+        kind: 'nationalPark',
+      })
+    }
+    const [park] = (await request(a, places + 'Parque%20del%20Este%20Caracas')).json()
+    expect(park).toMatchObject({ placeId: -21, city: 'Caracas' })
+    expect(park.geonameId).toBeUndefined()
+    const {
+      region,
+      kind: _kind,
+      city: _city,
+      alias: _alias,
+      ...stop
+    } = (await request(a, places + 'Mediolan')).json()[0]
     expect(region).toBe('Lombardy')
     expect(stop).toMatchObject({ name: 'Milan', countryCode: 'ITA', position: [9.18951, 45.46427] })
     const initial = (await request(a, plan, 'PUT', { note: 'See the lake' })).json()

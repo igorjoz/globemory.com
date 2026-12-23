@@ -12,3 +12,4 @@ server/build/
 .cache/places/
 .cache/photos*/
 /temp/
+__pycache__/
