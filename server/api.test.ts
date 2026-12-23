@@ -599,7 +599,16 @@ describe('two private journals', () => {
   it('deletes an account with its journal and photo files after confirming the password', async () => {
     const carol = 'c' + Date.now() + '@example.test'
     config.testers.add(carol)
-    const c = await register(carol)
+    const activation = async () => {
+      expect(
+        (await request('', auth + 'sign-up/email', 'POST', { email: carol, password })).statusCode,
+      ).toBe(200)
+      return (await link(carol)).split('#')[1]
+    }
+    const verify = (token: string) => request('', auth + 'verify-email', 'POST', { token })
+    const oldLink = await activation()
+    expect((await verify(oldLink)).statusCode).toBe(200)
+    const c = await login(carol)
     const other = await login(carol)
     expect((await request(c, marks + '/FRA', 'PUT', { year: 2024 })).statusCode).toBe(200)
     expect(
@@ -681,8 +690,14 @@ describe('two private journals', () => {
     expect(
       (await request('', auth + 'sign-in/email', 'POST', { email: carol, password })).statusCode,
     ).toBe(401)
-    // The address is free again: registering starts a new, empty atlas.
-    const again = await register(carol)
+    // The address is free again. A link from the deleted account must not
+    // verify the new registration, which starts with an empty atlas.
+    const newLink = await activation()
+    expect((await verify(oldLink)).json()).toEqual({ code: 'INVALID_TOKEN' })
+    expect((await db.select().from(user).where(eq(user.email, carol)))[0].emailVerified).toBe(false)
+    expect((await verify(newLink)).statusCode).toBe(200)
+    expect((await verify(oldLink)).statusCode).toBe(401)
+    const again = await login(carol)
     expect((await request(again, trips)).json()).toEqual([])
     expect((await request(again, marks)).json()).toEqual([])
   }, 40000)
