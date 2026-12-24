@@ -128,8 +128,9 @@ function Polish({ invite, captcha }: Mode) {
       <ul>
         <li>Konto, dziennik i zdjęcia: do czasu usunięcia konta.</li>
         <li>
-          Po usunięciu konta: dane znikają z bazy od razu, a pliki zdjęć w ciągu kilku minut. W
-          zaszyfrowanych kopiach zapasowych pozostają najwyżej 30 dni.
+          Po usunięciu konta: dane znikają z bazy od razu, a pliki zdjęć w ciągu kilku minut. Przed
+          większą aktualizacją możemy zapisać na serwerze techniczną kopię bazy, bez plików zdjęć.
+          Dane mogą w niej pozostać do czasu jej usunięcia.
         </li>
         <li>Sesje: do wylogowania, a najpóźniej godzinę po wygaśnięciu, czyli po 7 dniach.</li>
         <li>Linki w wiadomościach e-mail: godzinę (aktywacja) lub 30 minut (zmiana hasła).</li>
@@ -140,7 +141,8 @@ function Polish({ invite, captcha }: Mode) {
       <p>
         Połączenia są szyfrowane (HTTPS). Hasła przechowujemy wyłącznie jako skróty. Zdjęcia i wpisy
         są dostępne tylko dla zalogowanego właściciela, a oryginały zdjęć nigdy nie są publiczne.
-        Kopie zapasowe bazy i zdjęć są szyfrowane.
+        Nie wykonujemy regularnych kopii zapasowych, dlatego zachowaj oryginały zdjęć na własnych
+        urządzeniach.
       </p>
 
       <h2>6. Pliki cookie i pamięć przeglądarki</h2>
@@ -300,7 +302,8 @@ function English({ invite, captcha }: Mode) {
         <li>Account, journal and photos: until you delete your account.</li>
         <li>
           After you delete your account: data is removed from the database immediately and photo
-          files within minutes. It remains in encrypted backups for at most 30 days.
+          files within minutes. Before a major update we may save a technical copy of the database
+          on the server, without photo files. Data may remain in it until that copy is deleted.
         </li>
         <li>Sessions: until you sign out, or at most an hour after they expire after 7 days.</li>
         <li>Email links: one hour (activation) or 30 minutes (password reset).</li>
@@ -310,8 +313,8 @@ function English({ invite, captcha }: Mode) {
       <h2>5. How we protect data</h2>
       <p>
         Connections are encrypted (HTTPS). Passwords are stored only as hashes. Photos and entries
-        are available only to their signed-in owner, and original photos are never public. Database
-        and photo backups are encrypted.
+        are available only to their signed-in owner, and original photos are never public. We don’t
+        make regular backups, so keep your original photos on your own devices.
       </p>
 
       <h2>6. Cookies and browser storage</h2>

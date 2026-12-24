@@ -15,7 +15,7 @@ function Polish() {
       <p className="privacy-date">Obowiązuje od 24 grudnia 2026 r.</p>
       <p className="privacy-lead">
         Regulamin określa zasady korzystania z Globemory, prywatnego atlasu podróży dostępnego pod
-        adresem globemory.com. Korzystanie z serwisu jest bezpłatne.
+        adresem globemory.com. To hobbystyczny projekt, a korzystanie z niego jest bezpłatne.
       </p>
 
       <h2>1. Usługodawca</h2>
@@ -54,8 +54,8 @@ function Polish() {
         <li>Adres e-mail, na który można odebrać link aktywacyjny.</li>
         <li>
           Zdjęcia w formatach JPEG, PNG, WebP lub HEIC, do 25 MB każde. Na jednym koncie można
-          zapisać do 200 zdjęć o łącznym rozmiarze oryginałów do 1 GiB, a w jednej podróży do 100
-          zdjęć.
+          zapisać do 200 zdjęć o łącznym rozmiarze oryginałów do 400 MB, a w jednej podróży do 100
+          zdjęć. To górne limity, a nie gwarantowana przestrzeń. Możemy je zmienić.
         </li>
       </ul>
 
@@ -86,10 +86,9 @@ function Polish() {
       </ul>
       <p>
         Twoje zdjęcia, notatki i inne treści pozostają Twoje. Udzielasz nam niewyłącznej,
-        nieodpłatnej licencji wyłącznie w zakresie potrzebnym do ich przechowywania, tworzenia kopii
-        zapasowych oraz przygotowania pomniejszonych wersji do wyświetlania na Twoim koncie.
-        Licencja wygasa po usunięciu treści lub konta, z zastrzeżeniem okresu przechowywania kopii
-        zapasowych opisanego w Polityce prywatności.
+        nieodpłatnej licencji wyłącznie w zakresie potrzebnym do ich przechowywania oraz
+        przygotowania pomniejszonych wersji do wyświetlania na Twoim koncie. Licencja wygasa po
+        usunięciu treści lub konta.
       </p>
 
       <h2>6. Zgłaszanie nielegalnych treści</h2>
@@ -102,12 +101,27 @@ function Polish() {
         informację o możliwości odwołania.
       </p>
 
-      <h2>7. Dostępność serwisu</h2>
+      <h2>7. Dostępność serwisu i przechowywanie danych</h2>
       <p>
-        Globemory jest stale rozwijane. Mogą zdarzyć się przerwy, na przykład podczas aktualizacji
-        lub awarii. Wykonujemy kopie zapasowe, ale zalecamy przechowywanie oryginałów zdjęć także na
-        własnych urządzeniach. Nie wyłączamy ani nie ograniczamy odpowiedzialności w zakresie, w
-        jakim przepisy prawa na to nie pozwalają, w szczególności wobec konsumentów.
+        Globemory to hobbystyczny projekt. Dołożymy wszelkich starań, aby działało nieprzerwanie, a
+        Twoje dane były bezpieczne, ale nie gwarantujemy:
+      </p>
+      <ul>
+        <li>ciągłości działania, bo mogą zdarzyć się przerwy, awarie i błędy,</li>
+        <li>dalszego prowadzenia serwisu,</li>
+        <li>dostępności miejsca na zdjęcia w ramach limitów z punktu 3,</li>
+        <li>zachowania oryginałów zdjęć ani innych zapisanych treści.</li>
+      </ul>
+      <p>
+        <strong>
+          Nie wykonujemy regularnych kopii zapasowych. Zachowaj oryginały zdjęć na własnych
+          urządzeniach.
+        </strong>{' '}
+        Globemory nie zastępuje kopii zapasowej.
+      </p>
+      <p>
+        Nie wyłączamy ani nie ograniczamy odpowiedzialności w zakresie, w jakim przepisy prawa na to
+        nie pozwalają, w szczególności wobec konsumentów.
       </p>
 
       <h2>8. Rozwiązanie umowy</h2>
@@ -157,7 +171,7 @@ function English() {
       <p className="privacy-date">Effective 24 December 2026</p>
       <p className="privacy-lead">
         These terms set out how you can use Globemory, a private travel atlas available at
-        globemory.com. Using the service is free of charge.
+        globemory.com. It is a hobby project and free to use.
       </p>
 
       <h2>1. Service provider</h2>
@@ -196,7 +210,8 @@ function English() {
         <li>An email address that can receive the activation link.</li>
         <li>
           Photos in JPEG, PNG, WebP or HEIC format, up to 25 MB each. An account can hold up to 200
-          photos with originals totalling up to 1 GiB, and a journey up to 100 photos.
+          photos with originals totalling up to 400 MB, and a journey up to 100 photos. These are
+          upper limits, not guaranteed storage, and we may change them.
         </li>
       </ul>
 
@@ -227,9 +242,8 @@ function English() {
       </ul>
       <p>
         Your photos, notes and other content remain yours. You grant us a non-exclusive, free
-        licence only as far as needed to store them, back them up and prepare smaller versions to
-        display in your account. The licence ends when you delete the content or your account,
-        subject to the backup retention period described in the Privacy policy.
+        licence only as far as needed to store them and prepare smaller versions to display in your
+        account. The licence ends when you delete the content or your account.
       </p>
 
       <h2>6. Reporting illegal content</h2>
@@ -241,12 +255,26 @@ function English() {
         reasons and explain how to appeal.
       </p>
 
-      <h2>7. Availability</h2>
+      <h2>7. Availability and data storage</h2>
       <p>
-        Globemory is under active development. Interruptions may occur, for example during updates
-        or outages. We make backups, but we recommend also keeping your original photos on your own
-        devices. We don’t exclude or limit liability where the law doesn’t allow it, in particular
-        towards consumers.
+        Globemory is a hobby project. We will make every effort to keep it running and your data
+        safe, but we don’t guarantee:
+      </p>
+      <ul>
+        <li>uninterrupted service, as interruptions, outages and errors may occur,</li>
+        <li>that the service will continue to operate,</li>
+        <li>that photo storage up to the limits in section 3 will be available,</li>
+        <li>that original photos or other saved content will be preserved.</li>
+      </ul>
+      <p>
+        <strong>
+          We don’t make regular backups. Keep your original photos on your own devices.
+        </strong>{' '}
+        Globemory is not a substitute for a backup.
+      </p>
+      <p>
+        We don’t exclude or limit liability where the law doesn’t allow it, in particular towards
+        consumers.
       </p>
 
       <h2>8. Ending the agreement</h2>

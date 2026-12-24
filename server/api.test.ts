@@ -505,6 +505,17 @@ describe('two private journals', () => {
       stopId: entry.stops[0].id,
     })
     expect(info.usage[0].bytes).toBeGreaterThan(0)
+    expect(info.storageLimit).toBe(400 * 1024 * 1024)
+    {
+      const extra = await image.clone().resize(90).png().toBuffer()
+      const used = info.usage.reduce((n: number, row: { bytes: number }) => n + row.bytes, 0)
+      config.storageLimit = used + extra.length - 1
+      try {
+        expect((await upload(extra)).statusCode).toBe(413)
+      } finally {
+        config.storageLimit = info.storageLimit
+      }
+    }
     expect((await request(b, check, 'POST', { digests })).json().duplicates).toEqual([])
     const reverse = '/api/v1/places/reverse'
     const point = { id: 'a', latitude: 45.46427, longitude: 9.18951 }

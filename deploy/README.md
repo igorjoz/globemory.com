@@ -205,7 +205,7 @@ docker run --rm --network none --read-only --tmpfs /tmp \
   /sample.heic /tmp/display.webp /tmp/thumbnail.webp
 ```
 
-Check available memory with a full-size phone picture and check disk capacity before enabling testers. Allow for up to 1 GiB of originals per account plus WebP versions, in-flight writes, terrain and database growth. The API reads `PHOTO_LIMIT` (200 per account), `TRIP_PHOTO_LIMIT` (100), and `PHOTO_STORAGE_MIB` (1024) from its environment. Restrict the tester list to fit available resources. Monitor free space, API error rates, processing times and queue age.
+Check available memory with a full-size phone picture and check disk capacity before enabling testers. Allow for up to 400 MiB of originals per account plus WebP versions, in-flight writes, terrain and database growth. The API reads `PHOTO_LIMIT` (200 per account), `TRIP_PHOTO_LIMIT` (100), and `PHOTO_STORAGE_MIB` (400) from its environment. Restrict the tester list to fit available resources. Monitor free space, API error rates, processing times and queue age.
 
 ```sql
 SELECT status, count(*), min(created_at) FROM photos GROUP BY status;
