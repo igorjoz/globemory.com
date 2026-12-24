@@ -54,7 +54,7 @@ export function configuration(env: NodeJS.ProcessEnv) {
         .number()
         .int()
         .positive()
-        .parse(env.PHOTO_STORAGE_MIB ?? 1024) *
+        .parse(env.PHOTO_STORAGE_MIB ?? 400) *
       1024 *
       1024,
     secure,

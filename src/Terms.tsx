@@ -54,8 +54,8 @@ function Polish() {
         <li>Adres e-mail, na który można odebrać link aktywacyjny.</li>
         <li>
           Zdjęcia w formatach JPEG, PNG, WebP lub HEIC, do 25 MB każde. Na jednym koncie można
-          zapisać do 200 zdjęć o łącznym rozmiarze oryginałów do 1 GiB, a w jednej podróży do 100
-          zdjęć.
+          zapisać do 200 zdjęć o łącznym rozmiarze oryginałów do 400 MB, a w jednej podróży do 100
+          zdjęć. To górne limity, a nie gwarantowana przestrzeń. Możemy je zmienić.
         </li>
       </ul>
 
@@ -109,6 +109,7 @@ function Polish() {
       <ul>
         <li>ciągłości działania, bo mogą zdarzyć się przerwy, awarie i błędy,</li>
         <li>dalszego prowadzenia serwisu,</li>
+        <li>dostępności miejsca na zdjęcia w ramach limitów z punktu 3,</li>
         <li>zachowania oryginałów zdjęć ani innych zapisanych treści.</li>
       </ul>
       <p>
@@ -209,7 +210,8 @@ function English() {
         <li>An email address that can receive the activation link.</li>
         <li>
           Photos in JPEG, PNG, WebP or HEIC format, up to 25 MB each. An account can hold up to 200
-          photos with originals totalling up to 1 GiB, and a journey up to 100 photos.
+          photos with originals totalling up to 400 MB, and a journey up to 100 photos. These are
+          upper limits, not guaranteed storage, and we may change them.
         </li>
       </ul>
 
@@ -261,6 +263,7 @@ function English() {
       <ul>
         <li>uninterrupted service, as interruptions, outages and errors may occur,</li>
         <li>that the service will continue to operate,</li>
+        <li>that photo storage up to the limits in section 3 will be available,</li>
         <li>that original photos or other saved content will be preserved.</li>
       </ul>
       <p>
