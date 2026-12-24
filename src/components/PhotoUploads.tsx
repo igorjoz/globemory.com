@@ -288,7 +288,9 @@ export function usePhotoUploads(trips: UserTrip[], publish: (trip: UserTrip) => 
                   ? 'upload.cannotDecodePhoto'
                   : status === 404
                     ? 'upload.placeRemoved'
-                    : 'upload.uploadFailed',
+                    : status === 507
+                      ? 'upload.serverFull'
+                      : 'upload.uploadFailed',
           })
         } finally {
           active.current.delete(task.key)

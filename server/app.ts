@@ -44,6 +44,7 @@ export async function createApp(config: Config) {
       413: 'PHOTO_LIMIT',
       415: 'INVALID_PHOTO',
       429: 'RATE_LIMIT',
+      507: 'STORAGE_FULL',
     }
     reply.code(status).send({ code: codes[status] ?? 'REQUEST_FAILED' })
   })

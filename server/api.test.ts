@@ -507,6 +507,20 @@ describe('two private journals', () => {
     expect(info.usage[0].bytes).toBeGreaterThan(0)
     expect(info.storageLimit).toBe(400 * 1024 * 1024)
     {
+      const extra = await image.clone().resize(80).png().toBuffer()
+      const reserve = config.minFreeDisk
+      config.minFreeDisk = Number.MAX_SAFE_INTEGER
+      try {
+        const refused = await upload(extra)
+        expect(refused.statusCode).toBe(507)
+        expect(refused.json()).toEqual({ code: 'STORAGE_FULL' })
+        expect((await request(a, trips)).statusCode).toBe(200)
+      } finally {
+        config.minFreeDisk = reserve
+      }
+      expect((await request(a, check, 'POST', { digests })).json().usage).toEqual(info.usage)
+    }
+    {
       const extra = await image.clone().resize(90).png().toBuffer()
       const used = info.usage.reduce((n: number, row: { bytes: number }) => n + row.bytes, 0)
       config.storageLimit = used + extra.length - 1
@@ -810,6 +824,44 @@ describe('open registration', () => {
       expect((await target.inject({ url: trips, headers: { cookie } })).statusCode).toBe(200)
       // The invite-only service still refuses the same account.
       expect((await request(cookie, trips)).statusCode).toBe(401)
+    } finally {
+      await target.close()
+    }
+  })
+  it('refuses new accounts when the disk is nearly full, but keeps sign-in working', async () => {
+    const existing = 'space' + stamp + '@example.test'
+    const before = await open()
+    try {
+      expect((await signUp(before, existing)).statusCode).toBe(200)
+      const token = (await link(existing)).split('#')[1]
+      const verified = await before.inject({
+        method: 'POST',
+        url: auth + 'verify-email',
+        headers: { origin: config.origin },
+        payload: { token },
+      })
+      expect(verified.statusCode).toBe(200)
+    } finally {
+      await before.close()
+    }
+    const target = await createApp({
+      ...config,
+      open: true,
+      minFreeDisk: Number.MAX_SAFE_INTEGER,
+    })
+    try {
+      const email = 'full' + stamp + '@example.test'
+      const refused = await signUp(target, email, { turnstile: undefined })
+      expect(refused.statusCode).toBe(507)
+      expect(refused.json()).toEqual({ code: 'STORAGE_FULL' })
+      expect(await db.select().from(user).where(eq(user.email, email))).toEqual([])
+      const signedIn = await target.inject({
+        method: 'POST',
+        url: auth + 'sign-in/email',
+        headers: { origin: config.origin },
+        payload: { email: existing, password },
+      })
+      expect(signedIn.statusCode).toBe(200)
     } finally {
       await target.close()
     }

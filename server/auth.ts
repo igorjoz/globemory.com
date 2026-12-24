@@ -8,6 +8,7 @@ import { and, count, eq, gt, lt, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Database } from './db.js'
 import type { Config } from './config.js'
+import { diskFull } from './disk.js'
 import { account, user, session, verification } from './schema.js'
 
 const email = z.string().trim().toLowerCase().pipe(z.email())
@@ -163,9 +164,13 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
     registration: config.open ? 'open' : 'invite',
     turnstile: config.turnstile?.site ?? null,
   }))
-  // Open registration only: a sign-up must pass Turnstile and stay within the
-  // per-address and service-wide daily limits and the mailbox quota.
+  // Every sign-up needs free disk space and, when configured, Turnstile. Open
+  // registration adds per-address and daily limits and the mailbox quota.
   async function admit(req: FastifyRequest, body: z.infer<typeof registration>) {
+    if (await diskFull(config)) {
+      app.log.error({ operation: 'sign-up' }, 'Free disk space below the reserve')
+      return 'STORAGE_FULL'
+    }
     if (config.turnstile) {
       const check = config.turnstile.verify ?? verifyTurnstile.bind(null, config.turnstile.secret)
       if (!body.turnstile || !(await check(body.turnstile, req.ip))) return 'CAPTCHA_FAILED'
@@ -232,7 +237,9 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
         if (signUp) {
           const refused = await admit(req, body as z.infer<typeof registration>)
           if (refused)
-            return reply.code(refused === 'CAPTCHA_FAILED' ? 400 : 429).send({ code: refused })
+            return reply
+              .code(refused === 'CAPTCHA_FAILED' ? 400 : refused === 'STORAGE_FULL' ? 507 : 429)
+              .send({ code: refused })
         }
         const verify = path === 'verify-email'
         const url = new URL('/api/auth/' + path, origin)

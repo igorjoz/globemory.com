@@ -1,6 +1,6 @@
 # Serving Globemory
 
-Caddy serves the SPA from `/var/www/globemory/current`. The main Caddyfile imports `/etc/caddy/globemory.caddy`. Only `/api/*` goes to Fastify on 127.0.0.1:3100. PostgreSQL uses the internal Compose network and the persistent `globemory_data` volume. The public domain hosts closed testing.
+Caddy serves the SPA from `/var/www/globemory/current`. The main Caddyfile imports `/etc/caddy/globemory.caddy`. Only `/api/*` goes to Fastify on 127.0.0.1:3100. PostgreSQL uses the internal Compose network and the persistent `globemory_data` volume. The public domain accepts open registration.
 
 Known routes are listed twice in [globemory.caddy](globemory.caddy), in `@routes` and `@entry`. Add new application routes to both and to `scripts/verify-release.mjs`. Any other address without a file extension returns the app with status 404, which shows its own page. Missing files keep an empty 404. This needs Caddy 2.8 or newer.
 
@@ -66,7 +66,7 @@ curl --fail http://127.0.0.1:3100/api/health
 3. Record the current symlink target. Create a fresh UTC timestamp directory under `/var/www/globemory/releases`. Copy the contents of `dist` and `ASSET_CREDITS.md` there. Retain the previous hashed chunks under `assets` so open tabs can load deferred modules.
 4. Back up the installed site snippet and install [globemory.caddy](globemory.caddy). Run `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` before `sudo systemctl reload caddy`. Restore the backup if validation or reload fails.
 5. Create a temporary symlink beside `current` pointing to the release. Replace `current` atomically using `mv -Tf`. Leave the old release in place.
-6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, sign-in screen and closed registration. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
+6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, the sign-in screen and that `GET /api/auth/config` reports the intended registration mode. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
 7. Monitor `globemory_compose ps` and `globemory_compose logs --tail 100 api` for health, request failures and SMTP errors. Keep request bodies, token URLs and cookies out of logs.
 
 ### Stage 3 migration
@@ -205,7 +205,7 @@ docker run --rm --network none --read-only --tmpfs /tmp \
   /sample.heic /tmp/display.webp /tmp/thumbnail.webp
 ```
 
-Check available memory with a full-size phone picture and check disk capacity before enabling testers. Allow for up to 400 MiB of originals per account plus WebP versions, in-flight writes, terrain and database growth. The API reads `PHOTO_LIMIT` (200 per account), `TRIP_PHOTO_LIMIT` (100), and `PHOTO_STORAGE_MIB` (400) from its environment. Restrict the tester list to fit available resources. Monitor free space, API error rates, processing times and queue age.
+Check available memory with a full-size phone picture and check disk capacity before enabling testers. Allow for up to 400 MiB of originals per account plus WebP versions, in-flight writes, terrain and database growth. The API reads `PHOTO_LIMIT` (200 per account), `TRIP_PHOTO_LIMIT` (100), and `PHOTO_STORAGE_MIB` (400) from its environment. Below 8 GiB of free disk space the API refuses new accounts and photo uploads with 507 `STORAGE_FULL`, in invite mode too. Sign-in, saved photos and journal edits keep working. `MIN_FREE_DISK_MIB` (8192) changes the threshold. Each refusal is logged as an error. Monitor free space, API error rates, processing times and queue age.
 
 ```sql
 SELECT status, count(*), min(created_at) FROM photos GROUP BY status;

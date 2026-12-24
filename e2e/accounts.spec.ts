@@ -336,6 +336,9 @@ test('open registration requires the terms and explains daily limits', async ({ 
   reply = { status: 429, json: { code: 'SIGNUP_LIMIT' } }
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('alert')).toContainText('Too many accounts were created')
+  reply = { status: 507, json: { code: 'STORAGE_FULL' } }
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('alert')).toContainText('the server is low on space')
   await expect(page.getByRole('link', { name: 'Terms of service' })).toHaveAttribute(
     'href',
     '/terms',

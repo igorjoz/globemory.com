@@ -57,6 +57,8 @@ export function configuration(env: NodeJS.ProcessEnv) {
         .parse(env.PHOTO_STORAGE_MIB ?? 400) *
       1024 *
       1024,
+    // Below this much free disk space, sign-ups and photo uploads are refused.
+    minFreeDisk: count(env.MIN_FREE_DISK_MIB, 8192) * 1024 * 1024,
     secure,
     testers,
     open,
