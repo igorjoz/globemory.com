@@ -110,9 +110,14 @@ function Welcome() {
         {tr('home.alreadyHaveAnAccount')} <Link to="/login">{tr('home.signIn')}</Link>
       </div>
       <AuthorCredit />
-      <Link className="privacy-link" to="/privacy">
-        {tr('privacy.title')}
-      </Link>
+      <nav className="legal-links" aria-label={tr('legal.links')}>
+        <Link className="privacy-link" to="/privacy">
+          {tr('privacy.title')}
+        </Link>
+        <Link className="privacy-link" to="/terms">
+          {tr('terms.title')}
+        </Link>
+      </nav>
     </>
   )
 }

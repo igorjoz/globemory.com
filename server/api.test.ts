@@ -18,7 +18,7 @@ import {
   user,
   verification,
 } from './schema.js'
-import { eq } from 'drizzle-orm'
+import { eq, inArray, sql } from 'drizzle-orm'
 
 const config = testConfig()
 const alice = 'a' + Date.now() + '@example.test',
@@ -61,7 +61,11 @@ async function login(email: string, pass = password) {
   return cookie.name + '=' + cookie.value
 }
 async function register(email: string) {
-  const res = await request('', auth + 'sign-up/email', 'POST', { email, password })
+  const res = await request('', auth + 'sign-up/email', 'POST', {
+    email,
+    password,
+    acceptTerms: true,
+  })
   expect(res.statusCode, res.body).toBe(200)
   expect(res.json()).toEqual({ status: true })
   expect((await request('', auth + 'sign-in/email', 'POST', { email, password })).statusCode).toBe(
@@ -89,8 +93,13 @@ describe('two private journals', () => {
     expect((await request('', trips, 'POST', trip)).statusCode).toBe(401)
     expect((await request(a, trips, 'POST', trip, 'https://other.invalid')).statusCode).toBe(403)
     const email = 'uninvited@example.test'
-    for (const path of ['sign-up/email', 'sign-in/email'])
-      expect((await request('', auth + path, 'POST', { email, password })).statusCode).toBe(403)
+    for (const [path, extra] of [
+      ['sign-up/email', { acceptTerms: true }],
+      ['sign-in/email', {}],
+    ] as const)
+      expect(
+        (await request('', auth + path, 'POST', { email, password, ...extra })).statusCode,
+      ).toBe(403)
     expect((await request('', auth + 'request-password-reset', 'POST', { email })).json()).toEqual({
       status: true,
     })
@@ -107,6 +116,7 @@ describe('two private journals', () => {
     const duplicate = await request('', auth + 'sign-up/email', 'POST', {
       email: alice,
       password: 'another-registration-password',
+      acceptTerms: true,
     })
     expect(duplicate.statusCode).toBe(200)
     expect(duplicate.json()).toEqual({ status: true })
@@ -626,7 +636,13 @@ describe('two private journals', () => {
     config.testers.add(carol)
     const activation = async () => {
       expect(
-        (await request('', auth + 'sign-up/email', 'POST', { email: carol, password })).statusCode,
+        (
+          await request('', auth + 'sign-up/email', 'POST', {
+            email: carol,
+            password,
+            acceptTerms: true,
+          })
+        ).statusCode,
       ).toBe(200)
       return (await link(carol)).split('#')[1]
     }
@@ -726,4 +742,123 @@ describe('two private journals', () => {
     expect((await request(again, trips)).json()).toEqual([])
     expect((await request(again, marks)).json()).toEqual([])
   }, 40000)
+})
+
+describe('open registration', () => {
+  const stamp = Date.now()
+  const open = (limits: Partial<typeof config.limits> = {}) =>
+    createApp({
+      ...config,
+      open: true,
+      testers: new Set(),
+      turnstile: {
+        site: 'test-site',
+        secret: 'test-secret',
+        verify: async (token: string) => token === 'human',
+      },
+      limits: { ...config.limits, ...limits },
+    })
+  const signUp = (target: Awaited<ReturnType<typeof createApp>>, email: string, body = {}) =>
+    target.inject({
+      method: 'POST',
+      url: auth + 'sign-up/email',
+      headers: { origin: config.origin },
+      payload: { email, password, acceptTerms: true, turnstile: 'human', ...body },
+    })
+  it('accepts any address after Turnstile and the terms, and lets it sign in', async () => {
+    const target = await open()
+    try {
+      expect((await target.inject({ url: auth + 'config' })).json()).toEqual({
+        registration: 'open',
+        turnstile: 'test-site',
+      })
+      const email = 'open' + stamp + '@example.test'
+      expect((await signUp(target, email, { turnstile: undefined })).json()).toEqual({
+        code: 'CAPTCHA_FAILED',
+      })
+      expect((await signUp(target, email, { turnstile: 'bot' })).statusCode).toBe(400)
+      expect((await signUp(target, email, { acceptTerms: false })).statusCode).toBe(400)
+      expect(await db.select().from(user).where(eq(user.email, email))).toEqual([])
+      expect((await signUp(target, email)).statusCode).toBe(200)
+      const token = (await link(email)).split('#')[1]
+      const verified = await target.inject({
+        method: 'POST',
+        url: auth + 'verify-email',
+        headers: { origin: config.origin },
+        payload: { token },
+      })
+      expect(verified.statusCode).toBe(200)
+      const signedIn = await target.inject({
+        method: 'POST',
+        url: auth + 'sign-in/email',
+        headers: { origin: config.origin },
+        payload: { email, password },
+      })
+      expect(signedIn.statusCode).toBe(200)
+      const cookie = signedIn.cookies[0].name + '=' + signedIn.cookies[0].value
+      expect((await target.inject({ url: trips, headers: { cookie } })).statusCode).toBe(200)
+      // The invite-only service still refuses the same account.
+      expect((await request(cookie, trips)).statusCode).toBe(401)
+    } finally {
+      await target.close()
+    }
+  })
+  it('limits sign-ups per address, per day and by the mail quota', async () => {
+    let target = await open({ signupsPerAddress: 2 })
+    try {
+      for (const n of [1, 2])
+        expect((await signUp(target, `ip${n}-${stamp}@example.test`)).statusCode).toBe(200)
+      expect((await signUp(target, 'ip3-' + stamp + '@example.test')).json()).toEqual({
+        code: 'SIGNUP_LIMIT',
+      })
+    } finally {
+      await target.close()
+    }
+    const [{ recent }] = await db
+      .select({ recent: sql<number>`count(*)::int` })
+      .from(user)
+      .where(sql`${user.createdAt} > now() - interval '1 day'`)
+    target = await open({ signupsPerDay: recent + 1 })
+    try {
+      expect((await signUp(target, 'day1-' + stamp + '@example.test')).statusCode).toBe(200)
+      expect((await signUp(target, 'day2-' + stamp + '@example.test')).json()).toEqual({
+        code: 'SIGNUP_PAUSED',
+      })
+    } finally {
+      await target.close()
+    }
+    target = await open({ mailPerDay: 1 })
+    try {
+      expect((await signUp(target, 'mail1-' + stamp + '@example.test')).statusCode).toBe(200)
+      await link('mail1-' + stamp + '@example.test')
+      expect((await signUp(target, 'mail2-' + stamp + '@example.test')).json()).toEqual({
+        code: 'SIGNUP_PAUSED',
+      })
+    } finally {
+      await target.close()
+    }
+  })
+  it('deletes accounts that were never confirmed after the grace period', async () => {
+    const old = new Date(Date.now() - 8 * 24 * 3600_000)
+    const ids = [crypto.randomUUID(), crypto.randomUUID()]
+    await db.insert(user).values([
+      { id: ids[0], name: 'Traveler', email: 'stale' + stamp + '@example.test', createdAt: old },
+      {
+        id: ids[1],
+        name: 'Traveler',
+        email: 'kept' + stamp + '@example.test',
+        createdAt: old,
+        emailVerified: true,
+      },
+    ])
+    const target = await createApp(config)
+    try {
+      await target.ready()
+      const left = await db.select({ id: user.id }).from(user).where(inArray(user.id, ids))
+      expect(left).toEqual([{ id: ids[1] }])
+    } finally {
+      await target.close()
+      await db.delete(user).where(eq(user.id, ids[1]))
+    }
+  })
 })

@@ -8,6 +8,8 @@ import { api, ApiError, session, type Viewer } from './data/userJournal'
 import { Dialog } from './components/Dialog'
 import { JournalStatus } from './components/JournalStatus'
 import { useJournal } from './hooks/useJournal'
+import { useRegistration } from './data/registration'
+import { Turnstile } from './components/Turnstile'
 import './styles/account.css'
 
 const invalidCredentials = 'auth.checkYourEmailAndPassword'
@@ -150,9 +152,14 @@ export function AccountMenu({ viewer, compact }: { viewer: Viewer; compact?: boo
                 <Trash2 size={15} />
                 {tr('auth.deleteAccount')}
               </button>
-              <Link className="privacy-link" to="/privacy">
-                {tr('privacy.title')}
-              </Link>
+              <nav className="legal-links" aria-label={tr('legal.links')}>
+                <Link className="privacy-link" to="/privacy">
+                  {tr('privacy.title')}
+                </Link>
+                <Link className="privacy-link" to="/terms">
+                  {tr('terms.title')}
+                </Link>
+              </nav>
             </>
           )}
         </Dialog>
@@ -324,6 +331,11 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       (screen === 'login' && recentlyDeleted() ? 'auth.accountDeleted' : ''),
   )
   const [unverified, setUnverified] = useState(false)
+  const registration = useRegistration()
+  const open = registration?.registration === 'open'
+  const site = screen === 'register' ? registration?.turnstile : null
+  const [human, setHuman] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [until, setUntil] = useState<number>(location.state?.until ?? 0)
   const [now, setNow] = useState(Date.now)
   const remaining = Math.max(0, Math.ceil((until - now) / 1000))
@@ -360,11 +372,21 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       setError('auth.passwordMismatch')
       return
     }
+    if (site && !human) {
+      setError('auth.captchaRequired')
+      return
+    }
     setBusy(true)
     try {
       await api(
         'auth/' + path,
-        reset ? { token, newPassword: password } : needPassword ? { email, password } : { email },
+        reset
+          ? { token, newPassword: password }
+          : screen === 'register'
+            ? { email, password, acceptTerms: true, ...(human && { turnstile: human }) }
+            : needPassword
+              ? { email, password }
+              : { email },
       )
       if (login) {
         notify()
@@ -382,7 +404,13 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
         setNotice(forgot ? 'auth.resetSent' : 'auth.verificationSent')
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 429) setError('auth.rateLimited')
+      // Turnstile tokens are single-use: renew after every failed registration.
+      if (site) setAttempt((n) => n + 1)
+      const code = err instanceof ApiError ? err.message : ''
+      if (code === 'CAPTCHA_FAILED') setError('auth.captchaFailed')
+      else if (code === 'SIGNUP_LIMIT') setError('auth.signupLimit')
+      else if (code === 'SIGNUP_PAUSED') setError('auth.signupPaused')
+      else if (err instanceof ApiError && err.status === 429) setError('auth.rateLimited')
       else if (err instanceof ApiError && err.message === 'INVITE_REQUIRED')
         setError('auth.invitationRequired')
       else if (err instanceof ApiError && err.message === 'EMAIL_NOT_VERIFIED') {
@@ -400,7 +428,7 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       <title>{title + ' — Globemory'}</title>
       <span className="mono">
         {verify && <MailCheck size={20} />}
-        {tr('auth.closedTesting')}
+        {open ? 'Globemory' : tr('auth.closedTesting')}
       </span>
       <h1>{verify && !waiting ? tr('auth.requestANewLink') : title}</h1>
       {(login || screen === 'register') && (
@@ -429,7 +457,7 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
           {tr(notice)}
         </p>
       )}
-      {screen === 'register' && <p>{tr('auth.invitationHelp')}</p>}
+      {screen === 'register' && <p>{tr(open ? 'auth.registerHelp' : 'auth.invitationHelp')}</p>}
       {login && !notice && <p>{tr('auth.welcomeBack')}</p>}
       {waiting && (
         <>
@@ -472,6 +500,26 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
             />
           )}
           {reset && <PasswordField name="repeat" label={tr('auth.repeatPassword')} />}
+          {screen === 'register' && (
+            <label className="terms-check">
+              <input type="checkbox" name="acceptTerms" required />
+              <span>
+                {tr('auth.acceptTerms')}{' '}
+                <Link to="/terms" target="_blank">
+                  {tr('terms.title')}
+                </Link>
+                .
+              </span>
+            </label>
+          )}
+          {site && (
+            <Turnstile
+              site={site}
+              attempt={attempt}
+              onToken={setHuman}
+              onFailure={() => setError('auth.captchaUnavailable')}
+            />
+          )}
           {screen === 'register' && (
             <p className="privacy-notice">
               {tr('auth.privacyNotice')}{' '}
