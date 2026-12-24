@@ -4,7 +4,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { fromNodeHeaders } from 'better-auth/node'
 import { mailTransport } from './mail.js'
 import { z } from 'zod'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, lt } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Database } from './db.js'
 import type { Config } from './config.js'
@@ -81,6 +81,23 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
     logger: { disabled: true },
     rateLimit: { enabled: false },
   })
+  // Sessions hold the IP address and browser name. The privacy policy promises
+  // to remove them within an hour of expiry, together with expired tokens.
+  async function purge() {
+    try {
+      await db.delete(session).where(lt(session.expiresAt, new Date()))
+      await db.delete(verification).where(lt(verification.expiresAt, new Date()))
+    } catch {
+      app.log.error('Expired session cleanup failed')
+    }
+  }
+  let purger: NodeJS.Timeout | undefined
+  app.addHook('onReady', async () => {
+    await purge()
+    purger = setInterval(() => void purge(), 60 * 60 * 1000)
+    purger.unref()
+  })
+  app.addHook('onClose', async () => clearInterval(purger))
   async function current(req: FastifyRequest) {
     const data = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })
     if (!data?.user.emailVerified || !testers.has(data.user.email)) return null
