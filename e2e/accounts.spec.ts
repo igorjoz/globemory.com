@@ -268,3 +268,36 @@ test('deleting an account requires the password and signs out', async ({ page })
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toContainText('Check your email and password.')
 })
+
+test('privacy policy is linked from the home page, registration and account menu in both languages', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Privacy policy' }).click()
+  await expect(page).toHaveURL(/\/privacy$/)
+  await expect(page).toHaveTitle('Privacy policy — Globemory')
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'globemory@igorjoz.com' }).first()).toHaveAttribute(
+    'href',
+    'mailto:globemory@igorjoz.com',
+  )
+  await expect(page.getByText('My account → Delete account')).toBeVisible()
+  await page.getByRole('combobox').first().selectOption('pl')
+  await expect(page.getByRole('heading', { level: 1, name: 'Polityka prywatności' })).toBeVisible()
+  await expect(page.locator('main')).toHaveAttribute('lang', 'pl')
+  await page.getByRole('combobox').first().selectOption('en')
+  await page.goto('/register')
+  await expect(page.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+    'href',
+    '/privacy',
+  )
+  await page.goto('/login')
+  await page.getByLabel('Email address').fill('alice@example.test')
+  await page.getByLabel('Password', { exact: true }).fill('screenshots-only')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/atlas$/)
+  await expect(page.getByText('Where have you been?')).toBeVisible()
+  await page.getByRole('button', { name: 'My account' }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Privacy policy' }).click()
+  await expect(page).toHaveURL(/\/privacy$/)
+})

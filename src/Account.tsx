@@ -150,6 +150,9 @@ export function AccountMenu({ viewer, compact }: { viewer: Viewer; compact?: boo
                 <Trash2 size={15} />
                 {tr('auth.deleteAccount')}
               </button>
+              <Link className="privacy-link" to="/privacy">
+                {tr('privacy.title')}
+              </Link>
             </>
           )}
         </Dialog>
@@ -469,6 +472,15 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
             />
           )}
           {reset && <PasswordField name="repeat" label={tr('auth.repeatPassword')} />}
+          {screen === 'register' && (
+            <p className="privacy-notice">
+              {tr('auth.privacyNotice')}{' '}
+              <Link to="/privacy" target="_blank">
+                {tr('privacy.title')}
+              </Link>
+              .
+            </p>
+          )}
           {login && (
             <Link className="forgot-link" to="/forgot-password" state={{ email }}>
               {tr('auth.forgotPassword')}

@@ -596,6 +596,31 @@ describe('two private journals', () => {
     await login(alice, 'Another-test-password')
     expect((await request(b, trips)).statusCode).toBe(200)
   })
+  it('removes expired sessions with their IP addresses and expired tokens on startup', async () => {
+    const [{ id }] = await db.select({ id: user.id }).from(user).where(eq(user.email, bob))
+    const past = new Date(Date.now() - 60000)
+    const stale = crypto.randomUUID()
+    await db.insert(session).values({
+      id: stale,
+      userId: id,
+      token: stale,
+      expiresAt: past,
+      ipAddress: '192.0.2.1',
+      userAgent: 'Expired',
+    })
+    await db
+      .insert(verification)
+      .values({ id: stale, identifier: 'reset-password:' + stale, value: id, expiresAt: past })
+    const restarted = await createApp(config)
+    try {
+      await restarted.ready()
+      expect(await db.select().from(session).where(eq(session.id, stale))).toEqual([])
+      expect(await db.select().from(verification).where(eq(verification.id, stale))).toEqual([])
+      expect((await request(b, trips)).statusCode).toBe(200)
+    } finally {
+      await restarted.close()
+    }
+  })
   it('deletes an account with its journal and photo files after confirming the password', async () => {
     const carol = 'c' + Date.now() + '@example.test'
     config.testers.add(carol)

@@ -12,6 +12,7 @@ const routes = [
   'verify-email',
   'forgot-password',
   'reset-password',
+  'privacy',
   'demo',
   'design-lab',
   'design-lab/loading',
