@@ -334,3 +334,24 @@
   margin-top: 0;
   padding: 0 22px;
 }
+.privacy-link {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.privacy-link:hover {
+  color: var(--accent);
+}
+.account-form .privacy-notice {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.privacy-notice a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.account-dialog .privacy-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
