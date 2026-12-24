@@ -2,7 +2,7 @@
 
 Every journey leaves a trace.
 
-Globemory is a private travel journal in closed testing. **Explore demo** opens a fictional atlas you can search and replay. **Create account** opens account registration for [invited testers](docs/tester-invitation.md). Returning travelers can choose **Sign in**. Both links open the atlas when signed in. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places, notes and private photos. **Want to visit** keeps a separate country wish list.
+Globemory is a private travel journal and a hobby project. **Explore demo** opens a fictional atlas you can search and replay. **Create account** opens account registration. Returning travelers can choose **Sign in**. Both links open the atlas when signed in. Choose **Mark countries** to record visits from the globe or the searchable list. Changes save automatically. **Add a journey** records a route with places, notes and private photos. **Want to visit** keeps a separate country wish list.
 
 Open **Statistics** from the atlas counters or the tab beside **Want to visit**. Select a year to see the countries you visited, your journeys, places and photos. The charts distinguish first recorded visits from returns. Undated countries count towards your all-time totals and [estimated land area](ASSET_CREDITS.md#land-area-estimates). See the [desktop](docs/screenshots/statistics/1440x900.jpg) and [mobile](docs/screenshots/statistics/390x844.jpg) views.
 

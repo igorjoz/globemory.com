@@ -66,7 +66,7 @@ curl --fail http://127.0.0.1:3100/api/health
 3. Record the current symlink target. Create a fresh UTC timestamp directory under `/var/www/globemory/releases`. Copy the contents of `dist` and `ASSET_CREDITS.md` there. Retain the previous hashed chunks under `assets` so open tabs can load deferred modules.
 4. Back up the installed site snippet and install [globemory.caddy](globemory.caddy). Run `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` before `sudo systemctl reload caddy`. Restore the backup if validation or reload fails.
 5. Create a temporary symlink beside `current` pointing to the release. Replace `current` atomically using `mv -Tf`. Leave the old release in place.
-6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, sign-in screen and closed registration. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
+6. Run `node scripts/verify-release.mjs` to check HTTPS assets, SPA routes, redirects, API health and private endpoints without credentials. Verify the demo, the sign-in screen and that `GET /api/auth/config` reports the intended registration mode. With mail enabled, use the [two-device test](../ARCHITECTURE.md#two-device-check).
 7. Monitor `globemory_compose ps` and `globemory_compose logs --tail 100 api` for health, request failures and SMTP errors. Keep request bodies, token URLs and cookies out of logs.
 
 ### Stage 3 migration

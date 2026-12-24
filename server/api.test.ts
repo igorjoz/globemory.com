@@ -829,6 +829,21 @@ describe('open registration', () => {
     }
   })
   it('refuses new accounts when the disk is nearly full, but keeps sign-in working', async () => {
+    const existing = 'space' + stamp + '@example.test'
+    const before = await open()
+    try {
+      expect((await signUp(before, existing)).statusCode).toBe(200)
+      const token = (await link(existing)).split('#')[1]
+      const verified = await before.inject({
+        method: 'POST',
+        url: auth + 'verify-email',
+        headers: { origin: config.origin },
+        payload: { token },
+      })
+      expect(verified.statusCode).toBe(200)
+    } finally {
+      await before.close()
+    }
     const target = await createApp({
       ...config,
       open: true,
@@ -844,7 +859,7 @@ describe('open registration', () => {
         method: 'POST',
         url: auth + 'sign-in/email',
         headers: { origin: config.origin },
-        payload: { email: alice, password },
+        payload: { email: existing, password },
       })
       expect(signedIn.statusCode).toBe(200)
     } finally {
