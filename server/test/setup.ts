@@ -11,6 +11,7 @@ export const testConfig = () =>
     APP_ORIGIN: 'http://127.0.0.1:4173',
     PORT: '3102',
     PHOTO_ROOT: '.cache/photos-test',
+    MIN_FREE_DISK_MIB: '1',
   })
 export async function fresh() {
   const db = connect(testConfig().url)

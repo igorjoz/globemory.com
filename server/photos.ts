@@ -10,6 +10,7 @@ import { z } from 'zod'
 import type { Database } from './db.js'
 import type { Config } from './config.js'
 import { photos, stops, trips } from './schema.js'
+import { diskFull } from './disk.js'
 import { photoPath, photoWorker } from './photoWorker.js'
 
 const fail = (statusCode: number) => Object.assign(Error('Photo request failed'), { statusCode })
@@ -75,6 +76,7 @@ export function photoRoutes(app: FastifyInstance, db: Database, config: Config) 
         .where(and(eq(stops.userId, req.owner), eq(stops.id, stopId)))
       if (!stop) throw fail(404)
       if (!req.isMultipart()) throw fail(415)
+      if (await diskFull(config)) throw fail(507)
       const key = randomUUID()
       const temp = join(root, 'staging', key)
       const hash = createHash('sha256')

@@ -410,6 +410,7 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
       if (code === 'CAPTCHA_FAILED') setError('auth.captchaFailed')
       else if (code === 'SIGNUP_LIMIT') setError('auth.signupLimit')
       else if (code === 'SIGNUP_PAUSED') setError('auth.signupPaused')
+      else if (code === 'STORAGE_FULL') setError('auth.storageFull')
       else if (err instanceof ApiError && err.status === 429) setError('auth.rateLimited')
       else if (err instanceof ApiError && err.message === 'INVITE_REQUIRED')
         setError('auth.invitationRequired')

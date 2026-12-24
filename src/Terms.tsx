@@ -55,7 +55,8 @@ function Polish() {
         <li>
           Zdjęcia w formatach JPEG, PNG, WebP lub HEIC, do 25 MB każde. Na jednym koncie można
           zapisać do 200 zdjęć o łącznym rozmiarze oryginałów do 400 MB, a w jednej podróży do 100
-          zdjęć. To górne limity, a nie gwarantowana przestrzeń. Możemy je zmienić.
+          zdjęć. To górne limity, a nie gwarantowana przestrzeń. Możemy je zmienić. Gdy na serwerze
+          zaczyna brakować miejsca, wstrzymujemy zakładanie nowych kont i przesyłanie zdjęć.
         </li>
       </ul>
 
@@ -211,7 +212,8 @@ function English() {
         <li>
           Photos in JPEG, PNG, WebP or HEIC format, up to 25 MB each. An account can hold up to 200
           photos with originals totalling up to 400 MB, and a journey up to 100 photos. These are
-          upper limits, not guaranteed storage, and we may change them.
+          upper limits, not guaranteed storage, and we may change them. When the server runs low on
+          space, we pause new accounts and photo uploads.
         </li>
       </ul>
 
