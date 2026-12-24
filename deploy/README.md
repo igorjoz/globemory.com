@@ -31,6 +31,25 @@ globemory_compose run --rm --no-deps api node server/build/server/check-mail.js
 globemory_compose up -d --wait --force-recreate --no-deps api
 ```
 
+### Open registration
+
+Registration stays invite-only unless `REGISTRATION=open` is set in `mail.env`. Open registration accepts any address and still requires SMTP. Before enabling it, create a Cloudflare Turnstile widget for globemory.com and set both keys. Without them the form has no bot check. Each sign-up also has to accept the terms.
+
+```dotenv
+REGISTRATION=open
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+SIGNUPS_PER_IP_DAILY=3
+SIGNUPS_DAILY=50
+MAIL_HOURLY_LIMIT=40
+MAIL_DAILY_LIMIT=90
+UNVERIFIED_ACCOUNT_DAYS=7
+```
+
+The numbers are the defaults. The API counts successful sign-ups per IP address over 24 hours and all accounts created in the last day. It pauses registration when either limit or the daily mail limit is reached and returns `SIGNUP_LIMIT` or `SIGNUP_PAUSED`. The mail limits default below Titan Free (50 messages an hour, 100 a day to external addresses). Raise them only to match the mailbox plan. Verification and reset messages beyond the limit are skipped and logged as `Mail limit reached`. Counters live in memory and reset when the API restarts. Accounts never confirmed are deleted after `UNVERIFIED_ACCOUNT_DAYS`.
+
+Recreate the API after changing these values. `GET /api/auth/config` reports the mode and the Turnstile site key the form uses.
+
 ## Release
 
 1. Run `npm ci`, `npm run db:start` and `npm run check`. See the [development guide](../README.md) for Chromium setup. Keep the tested `dist`.

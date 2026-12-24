@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { language, tr } from './i18n'
 import { LanguagePicker } from './i18n/Language'
+import { useRegistration } from './data/registration'
 import './styles/start.css'
 import './styles/privacy.css'
 
 const contact = 'globemory@igorjoz.com'
 const Mail = () => <a href={'mailto:' + contact}>{contact}</a>
 
-function Polish() {
+type Mode = { invite: boolean; captcha: boolean }
+
+function Polish({ invite, captcha }: Mode) {
   return (
     <>
       <h1>Polityka prywatności</h1>
@@ -56,9 +59,12 @@ function Polish() {
         Po zalogowaniu zapisujemy identyfikator sesji, adres IP i nazwę przeglądarki. Usuwamy je po
         wylogowaniu, a najpóźniej godzinę po wygaśnięciu sesji, czyli 7 dni od logowania. Aby
         ograniczyć próby odgadnięcia hasła, serwer przez minutę przechowuje w pamięci liczbę żądań z
-        danego adresu IP. Logi błędów zawierają wyłącznie informacje techniczne, bez adresu IP,
-        adresu e-mail i treści wpisów. Podstawą jest nasz prawnie uzasadniony interes w ochronie
-        kont przed nadużyciami (art. 6 ust. 1 lit. f RODO).
+        danego adresu IP.
+        {!invite &&
+          ' Aby ograniczyć zakładanie kont przez boty, serwer przez dobę przechowuje w pamięci liczbę kont założonych z danego adresu IP.'}{' '}
+        Logi błędów zawierają wyłącznie informacje techniczne, bez adresu IP, adresu e-mail i treści
+        wpisów. Podstawą jest nasz prawnie uzasadniony interes w ochronie kont przed nadużyciami
+        (art. 6 ust. 1 lit. f RODO).
       </p>
       <h3>Wiadomości e-mail</h3>
       <p>
@@ -66,12 +72,16 @@ function Polish() {
         godzinę i link do zmiany hasła ważny przez 30 minut. Nie wysyłamy newslettera ani wiadomości
         marketingowych.
       </p>
-      <h3>Zaproszenia do testów</h3>
-      <p>
-        W czasie zamkniętych testów przechowujemy adresy e-mail zaproszonych osób na liście
-        testerów. Usuwamy adres z listy po zakończeniu testów albo wcześniej, jeśli o to poprosisz
-        (art. 6 ust. 1 lit. f RODO).
-      </p>
+      {invite && (
+        <>
+          <h3>Zaproszenia do testów</h3>
+          <p>
+            W czasie zamkniętych testów przechowujemy adresy e-mail zaproszonych osób na liście
+            testerów. Usuwamy adres z listy po zakończeniu testów albo wcześniej, jeśli o to
+            poprosisz (art. 6 ust. 1 lit. f RODO).
+          </p>
+        </>
+      )}
 
       <h2>3. Kto ma dostęp do danych</h2>
       <ul>
@@ -83,12 +93,30 @@ function Polish() {
           <strong>Titan</strong> (titan.email): dostawca poczty, przez którego wysyłamy wiadomości
           aktywacyjne i linki do zmiany hasła. Otrzymuje Twój adres e-mail i treść tych wiadomości.
         </li>
+        {captcha && (
+          <li>
+            <strong>Cloudflare</strong> (Turnstile): przy zakładaniu konta formularz sprawdza, czy
+            korzysta z niego człowiek, a nie bot. Przeglądarka łączy się wtedy z serwerami
+            Cloudflare, które otrzymują Twój adres IP i informacje o przeglądarce. Cloudflare, Inc.
+            ma siedzibę w USA i uczestniczy w programie EU-U.S. Data Privacy Framework. Podstawą
+            jest nasz prawnie uzasadniony interes w ochronie usługi przed nadużyciami (art. 6 ust. 1
+            lit. f RODO). Szczegóły opisuje{' '}
+            <a
+              href="https://www.cloudflare.com/privacypolicy/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              polityka prywatności Cloudflare
+            </a>
+            .
+          </li>
+        )}
       </ul>
       <p>
         Mapy i rzeźbę terenu nasz serwer pobiera z OpenFreeMap oraz z publicznego zbioru Terrain
         Tiles w Amazon Web Services. Te serwisy nie otrzymują Twojego adresu IP ani danych konta.
-        Przeglądarka nie łączy się z żadnymi serwisami zewnętrznymi, a czcionki są dostarczane z
-        naszego serwera.
+        {captcha ? 'Poza formularzem rejestracji przeglądarka' : 'Przeglądarka'} nie łączy się z
+        żadnymi serwisami zewnętrznymi, a czcionki są dostarczane z naszego serwera.
       </p>
       <p>
         Administrator ma techniczny dostęp do serwera. Nie przegląda Twoich wpisów ani zdjęć, chyba
@@ -105,6 +133,7 @@ function Polish() {
         </li>
         <li>Sesje: do wylogowania, a najpóźniej godzinę po wygaśnięciu, czyli po 7 dniach.</li>
         <li>Linki w wiadomościach e-mail: godzinę (aktywacja) lub 30 minut (zmiana hasła).</li>
+        <li>Konto, którego adresu nigdy nie potwierdzono: 7 dni od założenia.</li>
       </ul>
 
       <h2>5. Jak chronimy dane</h2>
@@ -157,7 +186,7 @@ function Polish() {
   )
 }
 
-function English() {
+function English({ invite, captcha }: Mode) {
   return (
     <>
       <h1>Privacy policy</h1>
@@ -204,20 +233,27 @@ function English() {
         When you sign in we store a session identifier, your IP address and browser name. We delete
         them when you sign out, or at most an hour after the session expires, 7 days after sign-in.
         To limit password guessing, the server keeps a count of requests per IP address in memory
-        for one minute. Error logs contain only technical details, without IP addresses, email
-        addresses or journal content. The legal basis is our legitimate interest in protecting
-        accounts from abuse (Article 6(1)(f) GDPR).
+        for one minute.
+        {!invite &&
+          ' To limit sign-ups by bots, it also keeps a count of accounts created from each IP address in memory for one day.'}{' '}
+        Error logs contain only technical details, without IP addresses, email addresses or journal
+        content. The legal basis is our legitimate interest in protecting accounts from abuse
+        (Article 6(1)(f) GDPR).
       </p>
       <h3>Email</h3>
       <p>
         We only send messages you need to use your account: an activation link valid for one hour
         and a password reset link valid for 30 minutes. We don’t send newsletters or marketing.
       </p>
-      <h3>Testing invitations</h3>
-      <p>
-        During closed testing we keep the email addresses of invited people on a tester list. We
-        remove an address when testing ends, or earlier if you ask (Article 6(1)(f) GDPR).
-      </p>
+      {invite && (
+        <>
+          <h3>Testing invitations</h3>
+          <p>
+            During closed testing we keep the email addresses of invited people on a tester list. We
+            remove an address when testing ends, or earlier if you ask (Article 6(1)(f) GDPR).
+          </p>
+        </>
+      )}
 
       <h2>3. Who has access</h2>
       <ul>
@@ -229,12 +265,29 @@ function English() {
           <strong>Titan</strong> (titan.email): email provider that delivers activation and password
           reset messages. It receives your email address and the content of these messages.
         </li>
+        {captcha && (
+          <li>
+            <strong>Cloudflare</strong> (Turnstile): when you create an account, the form checks
+            that you are a person and not a bot. Your browser then connects to Cloudflare servers,
+            which receive your IP address and browser information. Cloudflare, Inc. is based in the
+            USA and participates in the EU-U.S. Data Privacy Framework. The legal basis is our
+            legitimate interest in protecting the service from abuse (Article 6(1)(f) GDPR). See{' '}
+            <a
+              href="https://www.cloudflare.com/privacypolicy/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Cloudflare’s privacy policy
+            </a>
+            .
+          </li>
+        )}
       </ul>
       <p>
         Our server fetches map and terrain tiles from OpenFreeMap and from the public Terrain Tiles
         dataset on Amazon Web Services. These services don’t receive your IP address or account
-        data. Your browser doesn’t connect to any third-party services, and fonts are served from
-        our own server.
+        data. {captcha ? 'Apart from the registration form, your browser' : 'Your browser'} doesn’t
+        connect to any third-party services, and fonts are served from our own server.
       </p>
       <p>
         The controller has technical access to the server but doesn’t look at your entries or photos
@@ -251,6 +304,7 @@ function English() {
         </li>
         <li>Sessions: until you sign out, or at most an hour after they expire after 7 days.</li>
         <li>Email links: one hour (activation) or 30 minutes (password reset).</li>
+        <li>An account whose address was never confirmed: 7 days after it was created.</li>
       </ul>
 
       <h2>5. How we protect data</h2>
@@ -305,6 +359,11 @@ function English() {
 
 export default function Privacy() {
   const pl = language() === 'pl'
+  const registration = useRegistration()
+  const mode = {
+    invite: registration?.registration !== 'open',
+    captcha: !!registration?.turnstile,
+  }
   return (
     <main className="privacy-page" lang={pl ? 'pl' : 'en'}>
       <title>{tr('privacy.title') + ' — Globemory'}</title>
@@ -319,7 +378,7 @@ export default function Privacy() {
         <Link className="privacy-back" to="/">
           <ArrowLeft size={16} /> {tr('privacy.back')}
         </Link>
-        {pl ? <Polish /> : <English />}
+        {pl ? <Polish {...mode} /> : <English {...mode} />}
       </article>
     </main>
   )

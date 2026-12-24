@@ -26,6 +26,7 @@ test('registration, two devices, recovery, and a private journal without WebGL',
   await expect(page.getByText('Closed testing')).toBeVisible()
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Create password', { exact: true }).fill(password)
+  await page.getByRole('checkbox', { name: /I accept the/ }).check()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByText('Check your inbox')).toBeVisible()
   await expect(page.getByText(email)).toBeVisible()
@@ -116,6 +117,7 @@ test('closed registration, email recovery and small screens', async ({ page }) =
   await expect(page).toHaveTitle('Create your account — Globemory')
   await page.getByLabel('Email address').fill('outside@example.test')
   await page.getByLabel('Create password', { exact: true }).fill(password)
+  await page.getByRole('checkbox', { name: /I accept the/ }).check()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('alert')).toContainText('invited testers only')
   for (const route of [
@@ -159,6 +161,7 @@ test('inbox countdown, password visibility and correcting the recipient', async 
   await expect(passwordField).toHaveAttribute('type', 'text')
   await page.getByRole('button', { name: 'Hide password' }).click()
   await expect(passwordField).toHaveAttribute('type', 'password')
+  await page.getByRole('checkbox', { name: /I accept the/ }).check()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('button', { name: /Resend in/ })).toBeDisabled()
   await page.clock.fastForward(61000)
@@ -214,6 +217,7 @@ test('failed sign-in offers registration and duplicate sign-up offers recovery',
   await page.getByRole('alert').getByRole('link', { name: 'Create an account' }).click()
   await expect(page.getByLabel('Email address')).toHaveValue(existing)
   await page.getByLabel('Create password', { exact: true }).fill('not-the-password')
+  await page.getByRole('checkbox', { name: /I accept the/ }).check()
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByText(/If your email needs confirmation/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Forgot password?' })).toBeVisible()
@@ -230,7 +234,7 @@ test('deleting an account requires the password and signs out', async ({ page })
   const signUp = () =>
     page.request.post('/api/auth/sign-up/email', {
       headers,
-      data: { email: address, password: secret },
+      data: { email: address, password: secret, acceptTerms: true },
     })
   expect((await signUp()).status()).toBe(200)
   await page.goto(await link(address))
@@ -300,4 +304,49 @@ test('privacy policy is linked from the home page, registration and account menu
   await page.getByRole('button', { name: 'My account' }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Privacy policy' }).click()
   await expect(page).toHaveURL(/\/privacy$/)
+})
+
+test('open registration requires the terms and explains daily limits', async ({ page }) => {
+  await page.route('**/api/auth/config', (route) =>
+    route.fulfill({ json: { registration: 'open', turnstile: null } }),
+  )
+  let sent: Record<string, unknown> | undefined
+  let reply = { status: 429, json: { code: 'SIGNUP_PAUSED' } }
+  await page.route('**/api/auth/sign-up/email', (route) => {
+    sent = route.request().postDataJSON()
+    return route.fulfill(reply)
+  })
+  await page.goto('/register')
+  await expect(page.getByText('Enter your email address and choose a password.')).toBeVisible()
+  await expect(page.getByText('Closed testing')).toHaveCount(0)
+  await page.getByLabel('Email address').fill('new@example.test')
+  await page.getByLabel('Create password', { exact: true }).fill('a-long-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  expect(sent).toBeUndefined()
+  await page.getByRole('checkbox', { name: /I accept the Terms of service/ }).check()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Registration is paused for today. Please try again tomorrow.',
+  )
+  expect(sent).toEqual({
+    email: 'new@example.test',
+    password: 'a-long-password',
+    acceptTerms: true,
+  })
+  reply = { status: 429, json: { code: 'SIGNUP_LIMIT' } }
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('alert')).toContainText('Too many accounts were created')
+  await expect(page.getByRole('link', { name: 'Terms of service' })).toHaveAttribute(
+    'href',
+    '/terms',
+  )
+  await page.goto('/terms')
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of service' })).toBeVisible()
+  await expect(page.getByText('Testing invitations')).toHaveCount(0)
+  await page.goto('/privacy')
+  await expect(page.getByText('Testing invitations')).toHaveCount(0)
+  await expect(page.getByText('An account whose address was never confirmed')).toBeVisible()
+  await page.getByRole('combobox').first().selectOption('pl')
+  await page.goto('/terms')
+  await expect(page.getByRole('heading', { level: 1, name: 'Regulamin' })).toBeVisible()
 })

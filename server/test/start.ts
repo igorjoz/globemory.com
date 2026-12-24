@@ -11,7 +11,7 @@ const app = await createApp(config)
 const seeded = await app.inject({
   url: '/api/auth/sign-up/email',
   method: 'POST',
-  payload: { email: 'alice@example.test', password: 'screenshots-only' },
+  payload: { email: 'alice@example.test', password: 'screenshots-only', acceptTerms: true },
   headers: { origin: config.origin },
 })
 if (seeded.statusCode !== 200) throw Error('Failed to seed test viewer')

@@ -15,10 +15,10 @@ globemory.com {
 
 	reverse_proxy /api/* 127.0.0.1:3100
 
-	@routes path /atlas /atlas/ /login /login/ /register /register/ /verify-email /verify-email/ /forgot-password /forgot-password/ /reset-password /reset-password/ /privacy /privacy/ /demo /demo/ /design-lab /design-lab/ /design-lab/loading /design-lab/loading/ /design-lab/refinement /design-lab/refinement/ /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
+	@routes path /atlas /atlas/ /login /login/ /register /register/ /verify-email /verify-email/ /forgot-password /forgot-password/ /reset-password /reset-password/ /privacy /privacy/ /terms /terms/ /demo /demo/ /design-lab /design-lab/ /design-lab/loading /design-lab/loading/ /design-lab/refinement /design-lab/refinement/ /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
 	rewrite @routes /index.html
 
-	@entry path / /index.html /atlas /atlas/ /login /login/ /register /register/ /verify-email /verify-email/ /forgot-password /forgot-password/ /reset-password /reset-password/ /privacy /privacy/ /demo /demo/ /design-lab /design-lab/ /design-lab/loading /design-lab/loading/ /design-lab/refinement /design-lab/refinement/ /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
+	@entry path / /index.html /atlas /atlas/ /login /login/ /register /register/ /verify-email /verify-email/ /forgot-password /forgot-password/ /reset-password /reset-password/ /privacy /privacy/ /terms /terms/ /demo /demo/ /design-lab /design-lab/ /design-lab/loading /design-lab/loading/ /design-lab/refinement /design-lab/refinement/ /modern-atlas /modern-atlas/ /living-atlas /living-atlas/ /cinematic-earth /cinematic-earth/ /expedition-journal /expedition-journal/ /signature-atlas /signature-atlas/
 	header @entry Cache-Control "no-cache"
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 	@media path /photos/* /geo/*

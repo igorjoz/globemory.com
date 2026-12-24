@@ -13,6 +13,7 @@ const routes = [
   'forgot-password',
   'reset-password',
   'privacy',
+  'terms',
   'demo',
   'design-lab',
   'design-lab/loading',

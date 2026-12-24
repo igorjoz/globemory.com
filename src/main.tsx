@@ -20,6 +20,7 @@ const LoadingLab = lazy(() => import('./lab/LoadingLab'))
 const Lab = lazy(() => import('./lab/Lab'))
 const Start = lazy(() => import('./Start'))
 const Privacy = lazy(() => import('./Privacy'))
+const Terms = lazy(() => import('./Terms'))
 function AppRoutes() {
   useTranslation()
   return (
@@ -33,6 +34,7 @@ function AppRoutes() {
         )}
         <Route path="/atlas" element={<Start atlas />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/demo" element={<Explorer key="demo" demo />} />
         <Route path="/design-lab/refinement" element={<RefinementLab />} />
         <Route path="/design-lab/loading" element={<LoadingLab />} />

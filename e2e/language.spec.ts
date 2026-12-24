@@ -18,6 +18,7 @@ test('automatic preferences, stored override, draft and prototype isolation', as
     await expect(page.locator('.start-light')).toBeInViewport({ ratio: 1 })
   }
   await page.getByRole('link', { name: 'Załóż konto' }).click()
+  await page.getByRole('checkbox', { name: /Akceptuję/ }).check()
   await page.getByRole('button', { name: 'Załóż konto' }).click()
   await expect(page.getByLabel('Adres e-mail')).toHaveJSProperty(
     'validationMessage',
@@ -65,6 +66,7 @@ test('Polish activation, sign-in, countries, journey and recovery mail', async (
   await page.goto('/register')
   await page.getByLabel('Adres e-mail').fill(email)
   await page.getByLabel('Utwórz hasło', { exact: true }).fill(password)
+  await page.getByRole('checkbox', { name: /Akceptuję/ }).check()
   await page.getByRole('button', { name: 'Załóż konto' }).click()
   await expect(page.getByRole('heading', { name: 'Sprawdź pocztę' })).toBeVisible()
   await page.goto(await link(email, false, true))
