@@ -7,7 +7,17 @@ import { createApp } from './app.js'
 import { fresh, testConfig } from './test/setup.js'
 import { link } from './test/mail.js'
 import { connect } from './db.js'
-import { photos, user } from './schema.js'
+import {
+  account,
+  marks as markRows,
+  photos,
+  plans,
+  session,
+  stops,
+  trips as tripRows,
+  user,
+  verification,
+} from './schema.js'
 import { eq } from 'drizzle-orm'
 
 const config = testConfig()
@@ -586,4 +596,109 @@ describe('two private journals', () => {
     await login(alice, 'Another-test-password')
     expect((await request(b, trips)).statusCode).toBe(200)
   })
+  it('deletes an account with its journal and photo files after confirming the password', async () => {
+    const carol = 'c' + Date.now() + '@example.test'
+    config.testers.add(carol)
+    const activation = async () => {
+      expect(
+        (await request('', auth + 'sign-up/email', 'POST', { email: carol, password })).statusCode,
+      ).toBe(200)
+      return (await link(carol)).split('#')[1]
+    }
+    const verify = (token: string) => request('', auth + 'verify-email', 'POST', { token })
+    const oldLink = await activation()
+    expect((await verify(oldLink)).statusCode).toBe(200)
+    const c = await login(carol)
+    const other = await login(carol)
+    expect((await request(c, marks + '/FRA', 'PUT', { year: 2024 })).statusCode).toBe(200)
+    expect(
+      (await request(c, '/api/v1/country-plans/JPN', 'PUT', { note: 'Kyoto' })).statusCode,
+    ).toBe(200)
+    const entry = (await request(c, trips, 'POST', trip)).json()
+    const jpeg = await sharp({
+      create: { width: 320, height: 200, channels: 3, background: 'blue' },
+    })
+      .jpeg()
+      .toBuffer()
+    const uploaded = await app.inject({
+      method: 'POST',
+      url: '/api/v1/stops/' + entry.stops[0].id + '/photos',
+      headers: {
+        cookie: c,
+        origin: config.origin,
+        'idempotency-key': crypto.randomUUID(),
+        'content-type': 'multipart/form-data; boundary=example',
+      },
+      payload: Buffer.concat([
+        Buffer.from(
+          '--example\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\nContent-Type: image/jpeg\r\n\r\n',
+        ),
+        jpeg,
+        Buffer.from('\r\n--example--\r\n'),
+      ]),
+    })
+    expect(uploaded.statusCode, uploaded.body).toBe(202)
+    const photo = uploaded.json().id
+    const files = [
+      'originals/' + photo,
+      'display/' + photo + '.webp',
+      'thumbnails/' + photo + '.webp',
+    ]
+    await expect
+      .poll(async () => (await request(c, '/api/v1/photos/' + photo)).json().status, {
+        timeout: 20000,
+      })
+      .toBe('ready')
+    for (const file of files) expect(existsSync(config.photoRoot + '/' + file)).toBe(true)
+    await request('', auth + 'request-password-reset', 'POST', { email: carol })
+    const resetToken = (await link(carol, true)).split('#')[1]
+    const [{ id }] = await db.select({ id: user.id }).from(user).where(eq(user.email, carol))
+    const remove = (cookie: string, body: object) =>
+      request(cookie, auth + 'delete-account', 'POST', body)
+    expect((await remove('', { password })).statusCode).toBe(401)
+    expect((await remove(c, { password: 'Not-the-password' })).json()).toEqual({
+      code: 'INVALID_PASSWORD',
+    })
+    expect((await remove(c, {})).statusCode).toBe(400)
+    expect((await remove(c, { password, userId: 'other' })).statusCode).toBe(400)
+    expect((await request(c, trips)).statusCode).toBe(200)
+    const before = (await request(b, trips)).json()
+    const deleted = await remove(c, { password })
+    expect(deleted.statusCode, deleted.body).toBe(200)
+    expect(deleted.cookies.every((cookie) => cookie.value === '' && cookie.maxAge === 0)).toBe(true)
+    for (const cookie of [c, other]) expect((await request(cookie, trips)).statusCode).toBe(401)
+    expect((await request(c, '/api/v1/photos/' + photo + '/display')).statusCode).toBe(401)
+    expect(await db.select().from(user).where(eq(user.id, id))).toEqual([])
+    for (const table of [session, account, markRows, plans, tripRows, stops, photos])
+      expect(await db.select().from(table).where(eq(table.userId, id))).toEqual([])
+    expect(await db.select().from(verification).where(eq(verification.value, id))).toEqual([])
+    expect(
+      (
+        await request('', auth + 'reset-password', 'POST', {
+          token: resetToken,
+          newPassword: 'Restored-password',
+        })
+      ).statusCode,
+    ).toBe(400)
+    await expect
+      .poll(() => files.some((file) => existsSync(config.photoRoot + '/' + file)), {
+        timeout: 6000,
+      })
+      .toBe(false)
+    expect((await request(b, trips)).json()).toEqual(before)
+    expect((await remove(c, { password })).statusCode).toBe(401)
+    expect(
+      (await request('', auth + 'sign-in/email', 'POST', { email: carol, password })).statusCode,
+    ).toBe(401)
+    // The address is free again. A link from the deleted account must not
+    // verify the new registration, which starts with an empty atlas.
+    const newLink = await activation()
+    expect((await verify(oldLink)).json()).toEqual({ code: 'INVALID_TOKEN' })
+    expect((await db.select().from(user).where(eq(user.email, carol)))[0].emailVerified).toBe(false)
+    expect((await verify(newLink)).statusCode).toBe(200)
+    expect((await verify(oldLink)).statusCode).toBe(401)
+    const again = await login(carol)
+    expect((await request(again, trips)).json()).toEqual([])
+    expect((await request(again, marks)).json()).toEqual([])
+  }, 40000)
 })

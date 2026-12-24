@@ -4,6 +4,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { fromNodeHeaders } from 'better-auth/node'
 import { mailTransport } from './mail.js'
 import { z } from 'zod'
+import { and, eq } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Database } from './db.js'
 import type { Config } from './config.js'
@@ -86,14 +87,47 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
     return { id: data.user.id, email: data.user.email }
   }
   app.get('/api/auth/get-session', async (req) => ({ user: await current(req) }))
+  const limit = {
+    rateLimit: { max: secure ? 12 : 150, timeWindow: '1 minute', groupId: 'accounts' },
+  }
+  // Permanent deletion requires the current password, even in a fresh session.
+  // Deleting the user row cascades to sessions, credentials and every journal
+  // table. The photos trigger queues each stored file for the cleanup worker.
+  app.post('/api/auth/delete-account', { config: limit }, async (req, reply) => {
+    const viewer = await current(req)
+    if (!viewer) return reply.code(401).send({ code: 'SIGN_IN_REQUIRED' })
+    const body = z.strictObject({ password: z.string().min(1).max(128) }).parse(req.body)
+    const context = await auth.$context
+    const [credential] = await db
+      .select({ hash: account.password })
+      .from(account)
+      .where(and(eq(account.userId, viewer.id), eq(account.providerId, 'credential')))
+    if (
+      !credential?.hash ||
+      !(await context.password.verify({ hash: credential.hash, password: body.password }))
+    )
+      return reply.code(400).send({ code: 'INVALID_PASSWORD' })
+    await db.transaction(async (tx) => {
+      await tx.delete(verification).where(eq(verification.value, viewer.id))
+      await tx.delete(user).where(eq(user.id, viewer.id))
+    })
+    const { sessionToken, sessionData, dontRememberToken } = context.authCookies
+    reply.header(
+      'set-cookie',
+      [sessionToken, sessionData, dontRememberToken].map(
+        ({ name }) =>
+          name + '=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : ''),
+      ),
+    )
+    app.log.info({ operation: 'delete-account' }, 'Account deleted')
+    return { status: true }
+  })
   // Only expose the operations used by this UI. Never accept arbitrary callback URLs or profile fields.
   for (const path of Object.keys(routes) as (keyof typeof routes)[]) {
     app.post(
       '/api/auth/' + path,
       {
-        config: {
-          rateLimit: { max: secure ? 12 : 150, timeWindow: '1 minute', groupId: 'accounts' },
-        },
+        config: limit,
       },
       async (req, reply) => {
         const body = routes[path].parse(req.body)

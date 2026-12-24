@@ -5,6 +5,7 @@ import { user } from '../schema.js'
 import { eq } from 'drizzle-orm'
 const config = testConfig()
 config.testers.add('polish@example.test')
+config.testers.add('deleted@example.test')
 await fresh()
 const app = await createApp(config)
 const seeded = await app.inject({
