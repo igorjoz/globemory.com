@@ -29,6 +29,12 @@ function notify() {
   }
 }
 
+// The atlas also redirects to /login once the session is gone, and that
+// navigation can win the race and drop the location state. Remember the
+// deletion in this tab so the login screen confirms it either way.
+let deletedAt = 0
+const recentlyDeleted = () => Date.now() - deletedAt < 15000
+
 function DeleteAccount({ cancel }: { cancel: () => void }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
@@ -42,8 +48,9 @@ function DeleteAccount({ cancel }: { cancel: () => void }) {
       await api('auth/delete-account', {
         password: new FormData(event.currentTarget).get('password'),
       })
-      notify()
+      deletedAt = Date.now()
       navigate('/login', { replace: true, state: { notice: 'auth.accountDeleted' } })
+      notify()
     } catch (err) {
       setBusy(false)
       if (err instanceof ApiError && err.status === 401) {
@@ -309,7 +316,10 @@ function Credentials({ screen, token }: { screen: AccountScreen; token: string }
   const [email, setEmail] = useState<string>(location.state?.email ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<Message | ''>('')
-  const [notice, setNotice] = useState<Message | ''>(location.state?.notice ?? '')
+  const [notice, setNotice] = useState<Message | ''>(
+    location.state?.notice ??
+      (screen === 'login' && recentlyDeleted() ? 'auth.accountDeleted' : ''),
+  )
   const [unverified, setUnverified] = useState(false)
   const [until, setUntil] = useState<number>(location.state?.until ?? 0)
   const [now, setNow] = useState(Date.now)

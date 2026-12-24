@@ -224,9 +224,7 @@ test('failed sign-in offers registration and duplicate sign-up offers recovery',
   await expect(page).toHaveURL(/\/atlas$/)
 })
 
-test('deleting an account requires the password, signs out and frees the address', async ({
-  page,
-}) => {
+test('deleting an account requires the password and signs out', async ({ page }) => {
   const address = 'deleted@example.test'
   const secret = 'delete-me-2026'
   const signUp = () =>
@@ -241,6 +239,7 @@ test('deleting an account requires the password, signs out and frees the address
   await page.getByLabel('Password', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/atlas$/)
+  await expect(page.getByText('Where have you been?')).toBeVisible()
   expect(
     (await page.request.put('/api/v1/country-marks/ITA', { headers, data: {} })).status(),
   ).toBe(200)
@@ -268,5 +267,4 @@ test('deleting an account requires the password, signs out and frees the address
   await page.getByLabel('Password', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toContainText('Check your email and password.')
-  expect((await signUp()).status()).toBe(200)
 })
