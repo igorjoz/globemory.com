@@ -901,6 +901,44 @@ describe('open registration', () => {
       await target.close()
     }
   })
+  it('tells the owner once about each new account and keeps mail for account links', async () => {
+    const mailpit = 'http://127.0.0.1:18025/api/v1/'
+    const owner = 'owner' + stamp + '@example.test'
+    const notices = async () =>
+      (
+        (await (
+          await fetch(mailpit + 'search?query=' + encodeURIComponent('to:' + owner))
+        ).json()) as { messages: { ID: string; Subject: string }[] }
+      ).messages
+    config.notify = owner
+    let target = await open({})
+    try {
+      const email = 'notice1-' + stamp + '@example.test'
+      expect((await signUp(target, email)).statusCode).toBe(200)
+      await expect.poll(async () => (await notices()).length, { timeout: 5000 }).toBe(1)
+      const [{ ID, Subject }] = await notices()
+      expect(Subject).toBe('Nowe konto w Globemory')
+      const { Text } = (await (await fetch(mailpit + 'message/' + ID)).json()) as { Text: string }
+      expect(Text).toMatch(/Liczba wszystkich kont: \d+/)
+      expect(Text).not.toContain(email)
+      // Registering a taken address creates no account and sends no notice.
+      await signUp(target, email)
+      await target.close()
+      // Half of three messages leaves room for one notice, then only for links.
+      target = await open({ mailPerDay: 3 })
+      for (const n of [2, 3]) {
+        const next = 'notice' + n + '-' + stamp + '@example.test'
+        expect((await signUp(target, next)).statusCode).toBe(200)
+        await link(next)
+        await expect.poll(async () => (await notices()).length, { timeout: 5000 }).toBe(2)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      expect(await notices()).toHaveLength(2)
+    } finally {
+      config.notify = null
+      await target.close()
+    }
+  })
   it('deletes accounts that were never confirmed after the grace period', async () => {
     const old = new Date(Date.now() - 8 * 24 * 3600_000)
     const ids = [crypto.randomUUID(), crypto.randomUUID()]
