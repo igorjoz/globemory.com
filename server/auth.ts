@@ -65,8 +65,8 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
   const mailHour = new Window(hour)
   const mailDay = new Window(day)
   const signups = new Map<string, Window>()
-  const mailAvailable = () =>
-    mailHour.count() < limits.mailPerHour && mailDay.count() < limits.mailPerDay
+  const mailAvailable = (share = 1) =>
+    mailHour.count() < limits.mailPerHour * share && mailDay.count() < limits.mailPerDay * share
   async function send(to: string, token: string, reset: boolean, request?: Request) {
     if (!allowed(to) || !smtp || !transport) return
     if (!mailAvailable()) {
@@ -91,6 +91,32 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
       app.log.error({ operation: path }, 'SMTP delivery failed')
     }
   }
+  // Tells the owner about a new account without naming it: the privacy policy
+  // does not list the owner's mailbox provider as a recipient of user data.
+  // Notices stop at half of the mail quota to leave room for account links.
+  async function notifyOwner() {
+    if (!config.notify || !smtp || !transport) return
+    if (!mailAvailable(0.5)) {
+      app.log.warn({ operation: 'sign-up-notice' }, 'Mail reserved for account links')
+      return
+    }
+    mailHour.add()
+    mailDay.add()
+    try {
+      const [{ total }] = await db.select({ total: count() }).from(user)
+      await transport.sendMail({
+        from: { name: 'Globemory', address: smtp.from },
+        to: config.notify,
+        subject: 'Nowe konto w Globemory',
+        text:
+          'Ktoś właśnie założył konto w Globemory. Adres e-mail czeka jeszcze na potwierdzenie.\n\n' +
+          'Liczba wszystkich kont: ' +
+          total,
+      })
+    } catch {
+      app.log.error({ operation: 'sign-up-notice' }, 'Sign-up notice failed')
+    }
+  }
   const auth = betterAuth({
     baseURL: origin,
     secret: config.secret,
@@ -100,6 +126,15 @@ export function accounts(app: FastifyInstance, db: Database, config: Config) {
       schema: { user, session, account, verification },
       transaction: true,
     }),
+    databaseHooks: {
+      user: {
+        create: {
+          after: async () => {
+            void notifyOwner()
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,

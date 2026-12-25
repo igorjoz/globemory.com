@@ -62,6 +62,8 @@ export function configuration(env: NodeJS.ProcessEnv) {
     secure,
     testers,
     open,
+    // The owner's address for new account notices. Empty turns them off.
+    notify: env.NOTIFY_EMAIL?.trim() ? z.email().parse(env.NOTIFY_EMAIL.trim()) : null,
     turnstile: turnstileSite
       ? {
           site: turnstileSite,

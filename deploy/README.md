@@ -31,6 +31,10 @@ globemory_compose run --rm --no-deps api node server/build/server/check-mail.js
 globemory_compose up -d --wait --force-recreate --no-deps api
 ```
 
+### New account notices
+
+Set `NOTIFY_EMAIL` in `mail.env` to one address to receive a short message whenever an account is created, before its address is confirmed. The message gives the total number of accounts and leaves out the new user's address. Leave it empty to turn notices off. Notices count towards the mail limits below and stop at half of them, so account links still go out.
+
 ### Open registration
 
 Registration stays invite-only unless `REGISTRATION=open` is set in `mail.env`. Open registration accepts any address and still requires SMTP. Before enabling it, create a Cloudflare Turnstile widget for globemory.com and set both keys. Without them the form has no bot check. Each sign-up also has to accept the terms.
